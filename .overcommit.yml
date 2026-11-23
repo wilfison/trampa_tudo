@@ -1,0 +1,49 @@
+# Hooks de Git do Trampa Tudo.
+# Instale uma vez por máquina com `bundle exec overcommit --install`. Depois de alterar este
+# arquivo ou .git-hooks/, rode `bundle exec overcommit --sign` (o Overcommit recusa config não
+# assinada).
+#
+# Configuração padrão estendida por este arquivo:
+# https://github.com/sds/overcommit/blob/main/config/default.yml
+
+PreCommit:
+  # Só reprova ofensa em linha alterada no commit.
+  RuboCop:
+    enabled: true
+    on_warn: fail
+    command: ['bin/rubocop']
+    problem_on_unmodified_line: ignore
+
+  TrailingWhitespace:
+    enabled: true
+    exclude:
+      - '**/db/*schema.rb'
+
+PrePush:
+  ProtectedBranches:
+    enabled: true
+    # Push normal passa; bloqueia apenas delete e force-push.
+    destructive_only: true
+    branches: ['main']
+
+CommitMsg:
+  TextWidth:
+    enabled: true
+    on_warn: fail
+    max_subject_width: 75
+    min_subject_width: 0
+    max_body_width: 150
+  SingleLineSubject:
+    enabled: false
+  EmptyMessage:
+    enabled: false
+  CapitalizedSubject:
+    enabled: false
+  TrailingPeriod:
+    enabled: false
+  # Conventional Commits, mais os commits automáticos: merge, revert e fixup/squash.
+  MessageFormat:
+    enabled: true
+    pattern: '\A(?:Merge|Revert|fixup!|squash!).*|\A(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([\w\-./ ]+\))?!?: .+'
+    expected_pattern_message: '<tipo>(<escopo>): <descrição>  ex: feat(auth): adiciona login'
+    sample_message: 'feat(auth): adiciona login'
