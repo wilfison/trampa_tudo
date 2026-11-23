@@ -16,8 +16,9 @@ bin/dev                        # foreman com Procfile.dev: web, js (esbuild), cs
 bin/rails test                 # testes (Minitest)
 bin/rails test test/models/user_test.rb:12   # um arquivo / um teste pela linha
 bin/rails test:system          # testes de sistema (Capybara + Selenium)
-bin/rubocop                    # estilo (rubocop-rails-omakase)
-bin/ci                         # pipeline local completa (config/ci.rb): rubocop, bundler-audit, yarn audit, brakeman, testes, seeds
+bin/rubocop                    # estilo Ruby (rubocop-rails-omakase)
+bin/haml-lint                  # estilo dos templates HAML (.haml-lint.yml)
+bin/ci                         # pipeline local completa (config/ci.rb): rubocop, haml-lint, bundler-audit, yarn audit, brakeman, testes, seeds
 ```
 
 Ao rodar `bin/dev` em background, encerre também os processos filhos (`nodemon`, `esbuild`) ao terminar: eles sobrevivem à morte do foreman.
@@ -32,12 +33,14 @@ Ao rodar `bin/dev` em background, encerre também os processos filhos (`nodemon`
 
 ## Frontend
 
+Templates em HAML (`haml-rails`): os generators já criam `.haml`. ERB só para formatos não HTML, como `pwa/manifest.json.erb`. O haml-lint também roda o RuboCop no Ruby embutido nos templates, com o `.rubocop.yml` do projeto.
+
 jsbundling (esbuild) + cssbundling (sass + autoprefixer), saída em `app/assets/builds/` servida pelo Propshaft. Bootstrap 5 + Bootstrap Icons via npm (`app/assets/stylesheets/application.bootstrap.scss`), Turbo + Stimulus em `app/javascript/`. Os avisos de depreciação do sass vêm do próprio Bootstrap e podem ser ignorados.
 
 ## Git hooks (Overcommit)
 
 Configurados em `.overcommit.yml`. Depois de alterar esse arquivo, rode `bundle exec overcommit --sign`.
 
-- pre-commit: RuboCop (só linhas alteradas) e espaço em branco no fim da linha.
+- pre-commit: RuboCop e haml-lint (ambos só em linhas alteradas) e espaço em branco no fim da linha.
 - commit-msg: Conventional Commits obrigatório, `<tipo>(<escopo>): <descrição>`, com tipos `build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test`. Assunto até 75 colunas, corpo até 150.
 - pre-push: bloqueia force-push e remoção da `main`.

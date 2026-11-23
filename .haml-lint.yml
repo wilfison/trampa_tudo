@@ -1,0 +1,6 @@
+# Configuração padrão: https://github.com/sds/haml-lint/blob/main/config/default.yml
+# O linter RuboCop do haml-lint usa o .rubocop.yml do projeto para o Ruby dos templates.
+
+linters:
+  LineLength:
+    max: 120

@@ -18,6 +18,9 @@ gem "stimulus-rails"
 gem "cssbundling-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+# HAML templates [https://github.com/haml/haml-rails]
+gem "haml", "~> 7.5"
+gem "haml-rails", "~> 3.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -60,6 +63,9 @@ group :development, :test do
 
   # Git hooks manager [https://github.com/sds/overcommit]
   gem "overcommit", require: false
+
+  # HAML linter [https://github.com/sds/haml-lint]
+  gem "haml_lint", require: false
 end
 
 group :development do
