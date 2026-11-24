@@ -37,6 +37,10 @@ Templates em HAML (`haml-rails`): os generators já criam `.haml`. ERB só para 
 
 jsbundling (esbuild) + cssbundling (sass + autoprefixer), saída em `app/assets/builds/` servida pelo Propshaft. Bootstrap 5 + Bootstrap Icons via npm (`app/assets/stylesheets/application.bootstrap.scss`), Turbo + Stimulus em `app/javascript/`. Os avisos de depreciação do sass vêm do próprio Bootstrap e podem ser ignorados.
 
+## Git
+
+- Só crie branch quando o usuário pedir. Sem pedido, trabalhe na branch atual.
+
 ## Git hooks (Overcommit)
 
 Configurados em `.overcommit.yml`. Depois de alterar esse arquivo, rode `bundle exec overcommit --sign`.
