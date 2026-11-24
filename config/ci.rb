@@ -5,6 +5,8 @@ CI.run do
 
   step "Style: Ruby", "bin/rubocop"
   step "Style: HAML", "bin/haml-lint"
+  step "Style: JavaScript", "yarn lint"
+  step "Style: Prettier", "yarn format:check"
 
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Yarn vulnerability audit", "yarn audit"

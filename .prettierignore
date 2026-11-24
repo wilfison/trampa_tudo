@@ -1,0 +1,20 @@
+# Dependências
+node_modules
+vendor
+
+# Saídas de build
+public
+app/assets/builds
+tmp
+log
+storage
+coverage
+
+# Configuração e código fora do frontend
+config
+db
+bin
+
+# Arquivos minificados
+*.min.js
+*.bundle.js

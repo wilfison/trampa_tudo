@@ -20,6 +20,18 @@ PreCommit:
     command: ['bin/haml-lint']
     problem_on_unmodified_line: ignore
 
+  # ESLint 9+ não traz mais o formato compact, que o Overcommit exige: vem do
+  # eslint-formatter-compact. O include não aceita chaves ({js,mjs}): um padrão por extensão.
+  EsLint:
+    enabled: true
+    on_warn: fail
+    required_executable: 'node_modules/.bin/eslint'
+    command: ['node_modules/.bin/eslint']
+    include:
+      - 'app/javascript/**/*.js'
+      - 'app/javascript/**/*.mjs'
+      - '*.config.mjs'
+
   TrailingWhitespace:
     enabled: true
     exclude:

@@ -19,7 +19,9 @@ bin/rails test:system          # testes de sistema (Capybara + Selenium, Chrome 
 bin/lint-changed [-a]          # RuboCop + haml-lint nos arquivos alterados (falha se não houver nenhum)
 bin/rubocop                    # estilo Ruby (rubocop-rails-omakase)
 bin/haml-lint                  # estilo dos templates HAML (.haml-lint.yml)
-bin/ci                         # pipeline local completa (config/ci.rb): rubocop, haml-lint, bundler-audit, yarn audit, brakeman, testes, seeds
+yarn lint [--fix]              # ESLint em app/javascript e nos *.config.mjs (eslint.config.mjs, com o Prettier como regra)
+yarn format / format:check     # Prettier no JS e no SCSS (.prettierrc: aspas simples, sem ponto e vírgula, 100 colunas)
+bin/ci                         # pipeline local completa (config/ci.rb): rubocop, haml-lint, eslint, prettier, bundler-audit, yarn audit, brakeman, testes, seeds
 bin/rails dev:usuario_teste[sem_celular]     # cria User de dev (com celular por padrão); JSON {email, senha, usuario_id, perfil, localidade}
 bin/rails dev:info             # localidades com ids, contagens e usuários de dev do banco de dev
 ```
@@ -94,6 +96,6 @@ Views usam os componentes `ui.*` (`app/components/ui/`, helper `ui`): regras, ca
 
 Configurados em `.overcommit.yml`. Depois de alterar esse arquivo, rode `bundle exec overcommit --sign`.
 
-- pre-commit: RuboCop e haml-lint (ambos só em linhas alteradas) e espaço em branco no fim da linha.
+- pre-commit: RuboCop e haml-lint (ambos só em linhas alteradas), ESLint nos JS alterados e espaço em branco no fim da linha. O `include` do Overcommit não expande chaves (`*.{js,mjs}`): use um padrão por extensão.
 - commit-msg: Conventional Commits obrigatório, `<tipo>(<escopo>): <descrição>`, com tipos `build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test`. Assunto até 75 colunas, corpo até 150.
 - pre-push: bloqueia force-push e remoção da `main`.

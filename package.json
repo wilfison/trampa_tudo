@@ -10,7 +10,11 @@
     "build": "node esbuild.config.mjs",
     "build:css:compile": "sass ./app/assets/stylesheets/application.bootstrap.scss:./tmp/css/application.css --style=compressed --no-source-map --load-path=node_modules --quiet-deps --silence-deprecation=import",
     "build:css:prefix": "postcss ./tmp/css/application.css --use=autoprefixer --no-map -o ./app/assets/builds/application.css",
-    "build:css": "yarn build:css:compile && yarn build:css:prefix"
+    "build:css": "yarn build:css:compile && yarn build:css:prefix",
+    "lint": "eslint app/javascript/ esbuild.config.mjs eslint.config.mjs",
+    "lint:fix": "eslint app/javascript/ esbuild.config.mjs eslint.config.mjs --fix",
+    "format": "prettier \"app/javascript/**/*.{js,mjs}\" \"app/assets/stylesheets/**/*.{css,scss}\" \"*.config.mjs\" --write",
+    "format:check": "prettier \"app/javascript/**/*.{js,mjs}\" \"app/assets/stylesheets/**/*.{css,scss}\" \"*.config.mjs\" --check"
   },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
@@ -24,7 +28,14 @@
     "sass": "^1.108.2"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-formatter-compact": "^9.0.1",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
   },
   "browserslist": [
     "defaults"
