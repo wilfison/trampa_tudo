@@ -5,6 +5,15 @@ class JobPostingsController < ApplicationController
 
   def show
     @job_posting = JobPosting.includes(:user, :locality).find(params[:id])
+    # A ação é pública: authenticated? retoma a sessão, se houver.
+    return unless authenticated?
+
+    @owner = @job_posting.user == Current.user
+    if @owner
+      @job_applications = @job_posting.job_applications.includes(user: :locality).order(:created_at).load
+    else
+      @job_application = @job_posting.job_applications.find_by(user: Current.user)
+    end
   end
 
   def new

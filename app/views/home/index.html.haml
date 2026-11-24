@@ -17,6 +17,9 @@
             %span
               = ui.icon("person", class: "me-1")
               = job_posting.user.name
+            %span
+              = ui.icon("people", class: "me-1")
+              = pluralize(job_posting.job_applications_count, "candidatura", plural: "candidaturas")
             %span{ title: l(job_posting.created_at, format: :long) }
               há #{time_ago_in_words(job_posting.created_at)}
 - else

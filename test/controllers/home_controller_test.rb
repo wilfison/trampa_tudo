@@ -10,6 +10,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select ".list-group-item:first-child", /Pacoval/
     assert_select ".list-group-item:first-child", /João Lima/
     assert_select ".list-group-item:first-child", /CLT/
+    assert_select ".list-group-item:first-child", /0 candidaturas/
+    assert_select ".list-group-item:last-child", /2 candidaturas/
   end
 
   test "mostra no máximo o teto de vagas" do
@@ -26,7 +28,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "sem vagas mostra o aviso" do
-    JobPosting.delete_all
+    JobPosting.destroy_all
 
     get root_path
 

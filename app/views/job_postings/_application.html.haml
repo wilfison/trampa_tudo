@@ -1,0 +1,16 @@
+-# Candidatura de quem não é o dono: botão de candidatar ou de retirar.
+- if !authenticated?
+  -# O POST sem login cai no login e volta para esta vaga (JobApplicationsController#request_authentication).
+  = ui.button "Entre para se candidatar", url: job_posting_job_application_path(job_posting), method: :post,
+                                          variant: :primary, icon: "box-arrow-in-right"
+- elsif job_application
+  = ui.alert(variant: :success) do
+    .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
+      %span
+        = ui.icon("check-circle", class: "me-1")
+        Você se candidatou em #{l(job_application.created_at, format: :long)}.
+      = ui.button "Retirar candidatura", url: job_posting_job_application_path(job_posting), method: :delete,
+                                         size: :sm, icon: "x-lg", confirm: "Retirar sua candidatura?"
+- else
+  = ui.button "Candidatar-se", url: job_posting_job_application_path(job_posting), method: :post,
+                               variant: :primary, icon: "send"

@@ -1,0 +1,10 @@
+# Dois candidatos na vaga da maria: o Bullet só vê N+1 com 2 ou mais.
+joao_pedreiro:
+  job_posting: pedreiro
+  user: joao
+  created_at: <%= 1.day.ago %>
+
+ana_pedreiro:
+  job_posting: pedreiro
+  user: ana
+  created_at: <%= 2.hours.ago %>

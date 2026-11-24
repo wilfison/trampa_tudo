@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Visão geral
 
-TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. O projeto está na etapa 1: já existem localização (`Municipality`, `Locality`, com seed de Prainha/PA), usuários (login, cadastro, perfil) e vagas (`JobPosting`, CRUD só do dono, lista na home); falta a candidatura (`JobApplication`).
+TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. A etapa 1 (MVP) está concluída: localização (`Municipality`, `Locality`, com seed de Prainha/PA), usuários (login, cadastro, perfil), vagas (`JobPosting`, CRUD só do dono, lista na home) e candidaturas (`JobApplication`, em um clique, com lista de candidatos para o dono). A próxima é a etapa 2.
 
 `docs/plano.md` descreve a ideia inicial e as etapas planejadas (MVP → verificação de e-mail e proteção contra abuso → contato → categorias/busca → admin completo → login Google; deploy por último). **É um guia, não uma especificação:** nenhuma decisão de lá é final e qualquer uma pode mudar antes da implementação. Confirme com o usuário antes de tratar algo do plano como requisito fechado.
 
@@ -15,7 +15,7 @@ bin/setup --skip-server        # bundle, yarn, db:prepare (idempotente)
 bin/dev                        # foreman com Procfile.dev: web, js (esbuild), css (sass), css_prefix (postcss), jobs (Solid Queue)
 bin/suite [CAMINHOS] [--fail-fast]           # testes (Minitest); imprime só o total e as falhas (log em tmp/suite.log)
 bin/suite test/models/user_test.rb:12        # um arquivo / um teste pela linha
-bin/rails test:system          # testes de sistema (Capybara + Selenium)
+bin/rails test:system          # testes de sistema (Capybara + Selenium, Chrome headless; remendo do reset em test/application_system_test_case.rb)
 bin/lint-changed [-a]          # RuboCop + haml-lint nos arquivos alterados (falha se não houver nenhum)
 bin/rubocop                    # estilo Ruby (rubocop-rails-omakase)
 bin/haml-lint                  # estilo dos templates HAML (.haml-lint.yml)

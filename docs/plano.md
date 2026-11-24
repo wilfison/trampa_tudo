@@ -63,17 +63,17 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] O município da vaga vem da localidade (`locality.municipality`), sem coluna própria
   - [x] CRUD; só o dono edita e apaga
   - [x] Home lista as vagas em estilo fórum: título, localidade, tipo, autor e data
-  - [ ] Número de candidaturas na home (vem com `JobApplication`)
-- [ ] `JobApplication`: `job_posting_id`, `user_id`
-  - [ ] Índice único em `(job_posting_id, user_id)`
-  - [ ] Validação: o dono não se candidata à própria vaga
-  - [ ] `counter_cache` em `job_postings.job_applications_count`
-  - [ ] O candidato pode retirar a candidatura
-- [ ] Página da vaga: botão "Candidatar-se"; para o dono, lista de candidatos (nome, localidade e bio)
-- [ ] Layout base: cabeçalho, lista, formulários, mensagens flash
-- [ ] Testes de model e um teste de sistema do fluxo principal
+  - [x] Número de candidaturas na home (vem com `JobApplication`)
+- [x] `JobApplication`: `job_posting_id`, `user_id`
+  - [x] Índice único em `(job_posting_id, user_id)`
+  - [x] Validação: o dono não se candidata à própria vaga
+  - [x] `counter_cache` em `job_postings.job_applications_count`
+  - [x] O candidato pode retirar a candidatura (apaga o registro)
+- [x] Página da vaga: botão "Candidatar-se"; para o dono, lista de candidatos (nome, localidade e bio)
+- [x] Layout base: cabeçalho, lista, formulários, mensagens flash
+- [x] Testes de model e um teste de sistema do fluxo principal
 
-**Pronto quando:** dois usuários conseguem completar o fluxo postar → candidatar → ver candidato.
+**Pronto quando:** dois usuários conseguem completar o fluxo postar → candidatar → ver candidato. Concluída: coberto pelo teste de sistema `test/system/job_flow_test.rb`.
 
 ## Etapa 2 - Verificação de e-mail e proteção contra abuso
 

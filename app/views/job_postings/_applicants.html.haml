@@ -1,0 +1,20 @@
+-# Lista de candidatos, só para o dono da vaga.
+= ui.card(title: "Candidatos", body: false) do |card|
+  - card.actions do
+    = ui.badge job_applications.size.to_s
+  - if job_applications.any?
+    .list-group.list-group-flush
+      - job_applications.each do |job_application|
+        - applicant = job_application.user
+        .list-group-item.py-3.d-flex.gap-3
+          = ui.avatar applicant.name, seed: applicant.id
+          .flex-grow-1
+            .fw-semibold= applicant.name
+            .small.text-body-secondary
+              = ui.icon("geo-alt", class: "me-1")
+              = applicant.locality.name
+              · candidatou-se há #{time_ago_in_words(job_application.created_at)}
+            - if applicant.bio
+              %p.mb-0.mt-1= applicant.bio
+  - else
+    %p.mb-0.p-3.text-body-secondary Ainda não há candidatos.

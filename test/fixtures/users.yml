@@ -13,3 +13,11 @@ joao:
   email_address: joao@example.com
   password_digest: <%= password_digest %>
   locality: pacoval
+
+ana:
+  name: Ana Costa
+  email_address: ana.costa@example.com
+  password_digest: <%= password_digest %>
+  phone: "+5593992345678"
+  locality: sede
+  bio: Ajudante de obra com experiência.

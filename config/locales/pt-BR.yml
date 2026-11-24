@@ -6,6 +6,11 @@ pt-BR:
           attributes:
             phone:
               mobile_phone: "precisa ser um celular com DDD, ex.: (93) 99999-9999"
+        job_application:
+          attributes:
+            base:
+              own_job_posting: Você não pode se candidatar à própria vaga.
+              already_applied: Você já se candidatou a esta vaga.
     models:
       municipality:
         one: Município
@@ -19,6 +24,9 @@ pt-BR:
       job_posting:
         one: Vaga
         other: Vagas
+      job_application:
+        one: Candidatura
+        other: Candidaturas
     attributes:
       municipality:
         name: Nome
@@ -46,6 +54,12 @@ pt-BR:
         employment_type: Tipo
         work_mode: Modalidade
         salary: Salário
+        job_applications: Candidaturas
+        job_applications_count: Candidaturas
+      job_application:
+        job_posting: Vaga
+        user: Candidato
+        user_id: Candidato
       job_posting/employment_type:
         clt: CLT
         temporario: Temporário

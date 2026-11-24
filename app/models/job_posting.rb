@@ -6,6 +6,7 @@ class JobPosting < ApplicationRecord
 
   belongs_to :user
   belongs_to :locality
+  has_many :job_applications, dependent: :destroy
 
   # Valores em string, legíveis no banco. Com validate: true, um valor fora da
   # lista vira erro de validação em vez de ArgumentError.

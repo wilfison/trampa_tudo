@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :job_postings, dependent: :destroy
+  has_many :job_applications, dependent: :destroy
   belongs_to :locality
 
   normalizes :name, with: ->(name) { name.squish }

@@ -7,7 +7,9 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ], path: "cadastro", path_names: { new: "" }
   resource :profile, only: %i[ edit update ], path: "perfil", path_names: { edit: "" }
   # A lista de vagas é a home (root), por isso não há index.
-  resources :job_postings, except: :index, path: "vagas", path_names: { new: "nova", edit: "editar" }
+  resources :job_postings, except: :index, path: "vagas", path_names: { new: "nova", edit: "editar" } do
+    resource :job_application, only: %i[ create destroy ], path: "candidatura"
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

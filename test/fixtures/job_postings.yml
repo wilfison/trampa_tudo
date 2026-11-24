@@ -6,6 +6,7 @@ pedreiro:
   employment_type: diaria
   work_mode: presencial
   salary: R$ 80 por dia
+  job_applications_count: 2
   created_at: <%= 2.days.ago %>
 
 cozinheira:

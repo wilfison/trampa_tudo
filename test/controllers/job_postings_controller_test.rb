@@ -32,6 +32,47 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{edit_job_posting_path(@job_posting)}']"
   end
 
+  test "visitante vê o botão de entrar para se candidatar" do
+    get job_posting_path(@job_posting)
+
+    assert_select "form[action='#{job_posting_job_application_path(@job_posting)}'] button", /Entre para se candidatar/
+    assert_select "h2", text: "Candidatos", count: 0
+  end
+
+  test "quem não se candidatou vê o botão de candidatar" do
+    sign_in_as @owner
+    job_posting = job_postings(:cozinheira)
+
+    get job_posting_path(job_posting)
+
+    assert_select "form[action='#{job_posting_job_application_path(job_posting)}'] button", /Candidatar-se/
+    assert_select "h2", text: "Candidatos", count: 0
+  end
+
+  test "candidato vê a candidatura e o botão de retirar, mas não a lista" do
+    sign_in_as users(:joao)
+
+    get job_posting_path(@job_posting)
+
+    assert_select ".alert-success", /Você se candidatou/
+    assert_select "form[action='#{job_posting_job_application_path(@job_posting)}'] input[value='delete']"
+    assert_select "h2", text: "Candidatos", count: 0
+  end
+
+  test "o dono vê os candidatos com nome, localidade e bio" do
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+
+    assert_select "h2", "Candidatos"
+    assert_select ".list-group-item", 2
+    assert_select ".list-group-item:first-child", /João Lima/
+    assert_select ".list-group-item:first-child", /Pacoval/
+    assert_select ".list-group-item:last-child", /Ana Costa/
+    assert_select ".list-group-item:last-child", /Ajudante de obra com experiência/
+    assert_select "form[action='#{job_posting_job_application_path(@job_posting)}']", 0
+  end
+
   test "new exige login" do
     get new_job_posting_path
 
