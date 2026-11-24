@@ -92,6 +92,10 @@ Views usam os componentes `ui.*` (`app/components/ui/`, helper `ui`): regras, ca
 
 - Só crie branch quando o usuário pedir. Sem pedido, trabalhe na branch atual.
 
+## Hook do Claude Code
+
+`.claude/hooks/lint-on-save.sh` (PostToolUse em Edit/Write) corrige o arquivo recém gravado: `rubocop -A` em Ruby, `haml-lint -a` em HAML, `eslint --fix` em `.js`/`.mjs` e `prettier --write` em `.scss`/`.css`. Só o que o auto-correct não resolveu volta como `additionalContext`; o hook nunca bloqueia a edição.
+
 ## Git hooks (Overcommit)
 
 Configurados em `.overcommit.yml`. Depois de alterar esse arquivo, rode `bundle exec overcommit --sign`.
