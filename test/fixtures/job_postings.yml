@@ -1,0 +1,18 @@
+pedreiro:
+  title: Ajudante de pedreiro
+  description: Obra na rua principal, de segunda a sexta.
+  user: maria
+  locality: sede
+  employment_type: diaria
+  work_mode: presencial
+  salary: R$ 80 por dia
+  created_at: <%= 2.days.ago %>
+
+cozinheira:
+  title: Cozinheira para restaurante
+  description: Almoço de terça a domingo.
+  user: joao
+  locality: pacoval
+  employment_type: clt
+  work_mode: presencial
+  created_at: <%= 1.day.ago %>

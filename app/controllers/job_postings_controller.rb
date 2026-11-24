@@ -1,0 +1,49 @@
+# Vagas. Ler é livre; criar exige login; editar e apagar, só o dono.
+class JobPostingsController < ApplicationController
+  allow_unauthenticated_access only: :show
+  before_action :set_own_job_posting, only: %i[ edit update destroy ]
+
+  def show
+    @job_posting = JobPosting.includes(:user, :locality).find(params[:id])
+  end
+
+  def new
+    @job_posting = Current.user.job_postings.new(locality_id: Current.user.locality_id)
+  end
+
+  def create
+    @job_posting = Current.user.job_postings.new(job_posting_params)
+
+    if @job_posting.save
+      redirect_to @job_posting, notice: "Vaga publicada.", status: :see_other
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @job_posting.update(job_posting_params)
+      redirect_to @job_posting, notice: "Vaga atualizada.", status: :see_other
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    @job_posting.destroy!
+    redirect_to root_path, notice: "Vaga excluída.", status: :see_other
+  end
+
+  private
+    # Busca só entre as vagas do usuário logado: vaga de outro dá 404.
+    def set_own_job_posting
+      @job_posting = Current.user.job_postings.find(params[:id])
+    end
+
+    def job_posting_params
+      params.expect(job_posting: %i[ title description locality_id employment_type work_mode salary ])
+    end
+end

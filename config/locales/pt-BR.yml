@@ -16,6 +16,9 @@ pt-BR:
       user:
         one: Usuário
         other: Usuários
+      job_posting:
+        one: Vaga
+        other: Vagas
     attributes:
       municipality:
         name: Nome
@@ -34,3 +37,22 @@ pt-BR:
         locality: Localidade
         locality_id: Localidade
         bio: Bio
+      job_posting:
+        title: Título
+        description: Descrição
+        user: Autor
+        locality: Localidade
+        locality_id: Localidade
+        employment_type: Tipo
+        work_mode: Modalidade
+        salary: Salário
+      job_posting/employment_type:
+        clt: CLT
+        temporario: Temporário
+        freela: Freela
+        bico: Bico
+        diaria: Diária
+      job_posting/work_mode:
+        presencial: Presencial
+        remoto: Remoto
+        hibrido: Híbrido

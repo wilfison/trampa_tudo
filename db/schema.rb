@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_011751) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "job_postings", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description", null: false
+    t.bigint "user_id", null: false
+    t.bigint "locality_id", null: false
+    t.string "employment_type", null: false
+    t.string "work_mode", default: "presencial", null: false
+    t.string "salary"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_job_postings_on_created_at"
+    t.index ["locality_id"], name: "index_job_postings_on_locality_id"
+    t.index ["user_id"], name: "index_job_postings_on_user_id"
+  end
 
   create_table "localities", force: :cascade do |t|
     t.string "name", null: false
@@ -53,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_011751) do
     t.index ["locality_id"], name: "index_users_on_locality_id"
   end
 
+  add_foreign_key "job_postings", "localities"
+  add_foreign_key "job_postings", "users"
   add_foreign_key "localities", "municipalities"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "localities"

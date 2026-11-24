@@ -1,0 +1,35 @@
+require "test_helper"
+
+class HomeControllerTest < ActionDispatch::IntegrationTest
+  test "lista as vagas sem login, a mais nova primeiro" do
+    get root_path
+
+    assert_response :success
+    assert_select ".list-group-item", 2
+    assert_select ".list-group-item:first-child a", "Cozinheira para restaurante"
+    assert_select ".list-group-item:first-child", /Pacoval/
+    assert_select ".list-group-item:first-child", /João Lima/
+    assert_select ".list-group-item:first-child", /CLT/
+  end
+
+  test "mostra no máximo o teto de vagas" do
+    original_limit = HomeController::JOB_POSTINGS_LIMIT
+    HomeController.send(:remove_const, :JOB_POSTINGS_LIMIT)
+    HomeController.const_set(:JOB_POSTINGS_LIMIT, 1)
+
+    get root_path
+
+    assert_select ".list-group-item", 1
+  ensure
+    HomeController.send(:remove_const, :JOB_POSTINGS_LIMIT)
+    HomeController.const_set(:JOB_POSTINGS_LIMIT, original_limit)
+  end
+
+  test "sem vagas mostra o aviso" do
+    JobPosting.delete_all
+
+    get root_path
+
+    assert_select ".card", /Ainda não há vagas publicadas/
+  end
+end

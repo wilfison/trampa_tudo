@@ -1,0 +1,6 @@
+.row.justify-content-center
+  .col-md-10.col-lg-8
+    = ui.page_header(title: "Publicar vaga", icon: "plus-lg",
+                     subtitle: "A vaga aparece na lista da página inicial para todo mundo.")
+
+    = render "form", job_posting: @job_posting, submit_label: "Publicar"

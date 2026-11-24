@@ -58,11 +58,12 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] Normalizar telefone em E.164 com `normalizes` (só dígitos, prefixo `+55`), sem gem
   - [x] Validar como celular brasileiro por regex: DDD, 9 e oito dígitos
   - [x] Página "Meu perfil" para editar os dados
-- [ ] `JobPosting`: `title`, `description`, `user_id`, `locality_id`, `employment_type` (CLT, freela, bico...), `work_mode` (presencial, remoto, híbrido), `salary` (texto livre, opcional)
-  - [ ] A localidade vem pré-selecionada com a do autor, mas ele pode escolher qualquer outra
-  - [ ] O município da vaga vem da localidade (`locality.municipality`), sem coluna própria
-  - [ ] CRUD; só o dono edita e apaga
-  - [ ] Home lista as vagas em estilo fórum: título, localidade, tipo, autor, data, número de candidaturas
+- [x] `JobPosting`: `title`, `description`, `user_id`, `locality_id`, `employment_type` (CLT, temporário, freela, bico, diária), `work_mode` (presencial, remoto, híbrido), `salary` (texto livre, opcional)
+  - [x] A localidade vem pré-selecionada com a do autor, mas ele pode escolher qualquer outra
+  - [x] O município da vaga vem da localidade (`locality.municipality`), sem coluna própria
+  - [x] CRUD; só o dono edita e apaga
+  - [x] Home lista as vagas em estilo fórum: título, localidade, tipo, autor e data
+  - [ ] Número de candidaturas na home (vem com `JobApplication`)
 - [ ] `JobApplication`: `job_posting_id`, `user_id`
   - [ ] Índice único em `(job_posting_id, user_id)`
   - [ ] Validação: o dono não se candidata à própria vaga

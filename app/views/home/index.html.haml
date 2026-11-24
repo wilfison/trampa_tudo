@@ -1,5 +1,24 @@
 = ui.page_header(title: "Vagas", icon: "briefcase", tab_title: "TrampaTudo",
-                 subtitle: "Vagas de emprego, freelas e bicos em Prainha e comunidades.")
+                 subtitle: "Vagas de emprego, freelas e bicos em Prainha e comunidades.") do |header|
+  - header.actions do
+    = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
 
-= ui.card do
-  %p.mb-0.text-body-secondary Ainda não há vagas publicadas.
+- if @job_postings.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @job_postings.each do |job_posting|
+        .list-group-item.py-3
+          = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+          .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
+            %span
+              = ui.icon("geo-alt", class: "me-1")
+              = job_posting.locality.name
+            = ui.badge enum_label(job_posting, :employment_type), variant: :primary
+            %span
+              = ui.icon("person", class: "me-1")
+              = job_posting.user.name
+            %span{ title: l(job_posting.created_at, format: :long) }
+              há #{time_ago_in_words(job_posting.created_at)}
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Ainda não há vagas publicadas.

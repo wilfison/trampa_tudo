@@ -1,6 +1,7 @@
 class Locality < ApplicationRecord
   belongs_to :municipality
   has_many :users, dependent: :restrict_with_error
+  has_many :job_postings, dependent: :restrict_with_error
 
   normalizes :name, with: ->(name) { name.squish }
 

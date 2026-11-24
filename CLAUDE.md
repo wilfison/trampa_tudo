@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Visão geral
 
-TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. O projeto está no início da etapa 1: já existem os models de localização (`Municipality`, `Locality`, com seed de Prainha/PA), mas ainda não há usuários, vagas nem controllers próprios.
+TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. O projeto está na etapa 1: já existem localização (`Municipality`, `Locality`, com seed de Prainha/PA), usuários (login, cadastro, perfil) e vagas (`JobPosting`, CRUD só do dono, lista na home); falta a candidatura (`JobApplication`).
 
 `docs/plano.md` descreve a ideia inicial e as etapas planejadas (MVP → verificação de e-mail e proteção contra abuso → contato → categorias/busca → admin completo → login Google; deploy por último). **É um guia, não uma especificação:** nenhuma decisão de lá é final e qualquer uma pode mudar antes da implementação. Confirme com o usuário antes de tratar algo do plano como requisito fechado.
 

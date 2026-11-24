@@ -1,0 +1,32 @@
+= form_with model: job_posting do |form|
+  = render "shared/form_errors", record: job_posting
+
+  = ui.section(title: "Dados da vaga") do
+    .mb-3
+      = form.label :title, class: "form-label"
+      = form.text_field :title, required: true, maxlength: JobPosting::TITLE_MAX_LENGTH, class: "form-control",
+                                placeholder: "Ex.: Ajudante de pedreiro"
+    .mb-3
+      = form.label :description, class: "form-label"
+      = form.text_area :description, required: true, rows: 6, maxlength: JobPosting::DESCRIPTION_MAX_LENGTH,
+                                     class: "form-control", aria: { describedby: "description-help" }
+      .form-text#description-help
+        Conte o que a pessoa vai fazer, horário, requisitos e como é o trabalho.
+    .row
+      .col-sm-6.mb-3
+        = form.label :employment_type, class: "form-label"
+        = enum_select(form, :employment_type, prompt: "Selecione o tipo")
+      .col-sm-6.mb-3
+        = form.label :work_mode, class: "form-label"
+        = enum_select(form, :work_mode, prompt: "Selecione a modalidade")
+    .mb-3
+      = form.label :locality_id, class: "form-label"
+      = locality_select(form)
+    .mb-0
+      = form.label :salary, class: "form-label"
+      = form.text_field :salary, maxlength: JobPosting::SALARY_MAX_LENGTH, class: "form-control",
+                                 placeholder: "Ex.: R$ 80 por dia, a combinar", aria: { describedby: "salary-help" }
+      .form-text#salary-help Opcional.
+
+  = ui.button submit_label, variant: :success, type: :submit, icon: "check-lg",
+                            data: { turbo_submits_with: "Salvando..." }
