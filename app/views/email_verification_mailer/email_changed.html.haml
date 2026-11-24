@@ -1,0 +1,7 @@
+%p Olá, #{@user.name}.
+%p
+  O e-mail da sua conta no TrampaTudo foi trocado para
+  = succeed "." do
+    %strong= @user.email_address
+%p
+  Se foi você, não precisa fazer nada. Se não foi, alguém entrou na sua conta com a sua senha.

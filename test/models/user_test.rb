@@ -62,4 +62,23 @@ class UserTest < ActiveSupport::TestCase
   test "localidade com usuários não pode ser apagada" do
     assert_not localities(:sede).destroy
   end
+
+  test "trocar o e-mail invalida o link de redefinição de senha já enviado" do
+    user = users(:maria)
+    token = user.password_reset_token
+    assert_equal user, User.find_by_password_reset_token(token)
+
+    user.update!(email_address: "maria.nova@example.com")
+
+    assert_nil User.find_by_password_reset_token(token)
+  end
+
+  test "trocar a senha invalida o link de redefinição de senha" do
+    user = users(:maria)
+    token = user.password_reset_token
+
+    user.update!(password: "outrasenha123")
+
+    assert_nil User.find_by_password_reset_token(token)
+  end
 end

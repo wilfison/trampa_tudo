@@ -20,6 +20,7 @@ namespace :dev do
       email_address: "dev_#{sufixo}@example.com",
       password: senha,
       locality: locality,
+      email_verified_at: Time.current,
       phone: ("+55939#{rand(10**8).to_s.rjust(8, '0')}" if perfil == "completo")
     )
 

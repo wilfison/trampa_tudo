@@ -79,12 +79,12 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 **Objetivo:** só contas verificadas postam ou se candidatam, e já existe o mínimo para conter abuso antes de liberar o contato.
 
-- [ ] Verificação de e-mail por código de 6 dígitos
-  - [ ] Guardar só o digest do código, com expiração (ex.: 15 minutos)
-  - [ ] Limite de tentativas por código
-  - [ ] `rate_limit` no reenvio e na conferência
-  - [ ] `users.email_verified_at`
-  - [ ] Trocar o e-mail exige nova verificação
+- [x] Verificação de e-mail por código de 6 dígitos
+  - [x] Guardar só o digest do código (HMAC com chave do app), com expiração de 15 minutos
+  - [x] Limite de 5 tentativas por código
+  - [x] `rate_limit` no reenvio e na conferência
+  - [x] `users.email_verified_at`
+  - [x] Trocar o e-mail (no perfil, com a senha atual) exige nova verificação
 - [ ] Concern `RequiresCompleteProfile` nos controllers de postar e candidatar
   - [ ] Exige e-mail verificado e celular
   - [ ] Redireciona para "Complete seu perfil" e volta à ação original depois

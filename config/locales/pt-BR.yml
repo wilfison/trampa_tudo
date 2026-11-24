@@ -6,6 +6,8 @@ pt-BR:
           attributes:
             phone:
               mobile_phone: "precisa ser um celular com DDD, ex.: (93) 99999-9999"
+            base:
+              wrong_current_password: Senha atual está incorreta.
         job_application:
           attributes:
             base:
@@ -41,6 +43,7 @@ pt-BR:
         email_address: E-mail
         password: Senha
         password_confirmation: Confirmação da senha
+        current_password: Senha atual
         phone: Celular
         locality: Localidade
         locality_id: Localidade

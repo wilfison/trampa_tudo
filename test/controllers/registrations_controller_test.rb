@@ -1,6 +1,8 @@
 require "test_helper"
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   test "new" do
     get new_registration_path
 
@@ -8,18 +10,21 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[locality_id]'] option", text: "Prainha (Sede)"
   end
 
-  test "cria a conta e já entra" do
+  test "cria a conta, já entra e pede a confirmação do e-mail" do
     assert_difference -> { User.count } do
-      post registration_path, params: { user: {
-        name: "Ana Paula", email_address: "ana@example.com", password: "segredo123",
-        password_confirmation: "segredo123", phone: "(93) 99876-5432", locality_id: localities(:pacoval).id
-      } }
+      assert_enqueued_emails 1 do
+        post registration_path, params: { user: {
+          name: "Ana Paula", email_address: "ana@example.com", password: "segredo123",
+          password_confirmation: "segredo123", phone: "(93) 99876-5432", locality_id: localities(:pacoval).id
+        } }
+      end
     end
 
     user = User.last
     assert_equal "+5593998765432", user.phone
     assert_equal localities(:pacoval), user.locality
-    assert_redirected_to root_path
+    assert_not user.email_verified?
+    assert_redirected_to email_verification_path
     assert cookies[:session_id].present?
   end
 

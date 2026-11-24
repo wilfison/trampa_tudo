@@ -1,0 +1,8 @@
+Olá, #{@user.name}.
+\
+Use este código para confirmar seu e-mail no TrampaTudo:
+= @code
+\
+O código vale por #{distance_of_time_in_words(0, User::EmailVerification::CODE_EXPIRES_IN)}.
+Se você pediu mais de um código, só o mais recente vale.
+Se você não criou conta nem trocou o e-mail no TrampaTudo, ignore esta mensagem.

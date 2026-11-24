@@ -12,7 +12,17 @@
           = form.text_field :name, required: true, autocomplete: "name", maxlength: 100, class: "form-control"
         .mb-3
           = form.label :email_address, class: "form-label"
-          = form.email_field :email_address, disabled: true, class: "form-control"
+          = form.email_field :email_address, required: true, autocomplete: "email", class: "form-control",
+                                             aria: { describedby: "email-help" }
+          .form-text#email-help
+            Ao trocar o e-mail, informe sua senha atual. Enviamos um código para confirmar o novo endereço.
+        .mb-3
+          - wrong_password = @user.errors.added?(:base, :wrong_current_password)
+          = label_tag "user[current_password]", User.human_attribute_name(:current_password), class: "form-label"
+          = password_field_tag "user[current_password]", nil, autocomplete: "current-password", maxlength: 72,
+                               id: "user_current_password",
+                               class: token_list("form-control", "is-invalid": wrong_password)
+          .form-text Só é pedida se você trocar o e-mail.
         .mb-3
           = form.label :locality_id, class: "form-label"
           = locality_select(form)

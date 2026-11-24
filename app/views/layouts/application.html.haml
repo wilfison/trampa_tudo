@@ -41,6 +41,10 @@
             = ui.button "Criar conta", url: new_registration_path, variant: :primary
     = ui.flash_messages(flash)
     %main.container.pb-5
+      - if authenticated? && !Current.user.email_verified? && controller_name != "email_verifications"
+        = ui.alert(variant: :warning, icon: true, class: "site-verify-email") do
+          Confirme seu e-mail: em breve isso será necessário para publicar vagas e se candidatar.
+          = link_to "Digitar o código", email_verification_path, class: "alert-link"
       = yield
     -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
     = yield :modals

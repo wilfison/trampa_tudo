@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ProfilesControllerTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   setup { @user = users(:maria) }
 
   test "exige login" do
@@ -34,11 +36,60 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Faço bolos.", @user.bio
   end
 
-  test "não troca o e-mail pelo perfil" do
+  test "salvar sem trocar o e-mail não pede senha nem desfaz a verificação" do
     sign_in_as @user
 
-    patch profile_path, params: { user: { name: "Maria", email_address: "outro@example.com" } }
+    assert_no_enqueued_emails do
+      patch profile_path, params: { user: { name: "Maria", email_address: "Maria@Example.com " } }
+    end
 
+    assert_redirected_to edit_profile_path
+    assert @user.reload.email_verified?
+  end
+
+  test "troca o e-mail com a senha atual e pede a confirmação do novo" do
+    sign_in_as @user
+
+    other_session = @user.sessions.create!
+
+    assert_enqueued_email_with EmailVerificationMailer, :code, args: [ @user ] do
+      assert_enqueued_email_with EmailVerificationMailer, :email_changed, args: [ @user, "maria@example.com" ] do
+        patch profile_path, params: { user: { email_address: "maria.nova@example.com", current_password: "password" } }
+      end
+    end
+
+    assert_redirected_to email_verification_path
+    assert_not Session.exists?(other_session.id)
+    assert cookies[:session_id].present?
+    get edit_profile_path
+    assert_response :success
+    @user.reload
+    assert_equal "maria.nova@example.com", @user.email_address
+    assert_not @user.email_verified?
+  end
+
+  test "não troca o e-mail com a senha errada" do
+    sign_in_as @user
+
+    assert_no_enqueued_emails do
+      patch profile_path, params: { user: { email_address: "maria.nova@example.com", current_password: "errada" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select ".alert-danger", /Senha atual está incorreta/
+    assert_select "input.is-invalid#user_current_password"
+    @user.reload
+    assert_equal "maria@example.com", @user.email_address
+    assert @user.email_verified?
+  end
+
+  test "não troca para um e-mail de outra conta" do
+    sign_in_as @user
+
+    patch profile_path, params: { user: { email_address: "joao@example.com", current_password: "password" } }
+
+    assert_response :unprocessable_content
+    assert_select ".alert-danger", /E-mail já está em uso/
     assert_equal "maria@example.com", @user.reload.email_address
   end
 

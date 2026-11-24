@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Visão geral
 
-TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. A etapa 1 (MVP) está concluída: localização (`Municipality`, `Locality`, com seed de Prainha/PA), usuários (login, cadastro, perfil), vagas (`JobPosting`, CRUD só do dono, lista na home) e candidaturas (`JobApplication`, em um clique, com lista de candidatos para o dono). A próxima é a etapa 2.
+TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. A etapa 1 (MVP) está concluída: localização (`Municipality`, `Locality`, com seed de Prainha/PA), usuários (login, cadastro, perfil), vagas (`JobPosting`, CRUD só do dono, lista na home) e candidaturas (`JobApplication`, em um clique, com lista de candidatos para o dono). A etapa 2 está em andamento: já há verificação de e-mail por código de 6 dígitos (`User::EmailVerification`, `EmailVerificationsController`), que ainda não bloqueia nada; o gate de perfil completo vem em seguida.
 
 `docs/plano.md` descreve a ideia inicial e as etapas planejadas (MVP → verificação de e-mail e proteção contra abuso → contato → categorias/busca → admin completo → login Google; deploy por último). **É um guia, não uma especificação:** nenhuma decisão de lá é final e qualquer uma pode mudar antes da implementação. Confirme com o usuário antes de tratar algo do plano como requisito fechado.
 
@@ -93,9 +93,16 @@ jsbundling + cssbundling, saída em `app/assets/builds/` servida pelo Propshaft:
 
 Views usam os componentes `ui.*` (`app/components/ui/`, helper `ui`): regras, catálogo e como criar um novo em `docs/componentes-ui.md`.
 
+## Comentários no código
+
+- Só comente o que o código não diz sozinho: o porquê de uma decisão, uma armadilha ou uma restrição externa (ex.: "o Turbo não segue redirect para `tel:`").
+- Não comente o que o nome do método ou a própria linha já explicam, nem narre o passo a passo ou repita o que está nos testes.
+- Na dúvida, prefira um nome melhor a um comentário.
+
 ## Git
 
 - Só crie branch quando o usuário pedir. Sem pedido, trabalhe na branch atual.
+- Só faça commit quando o usuário pedir. Ao terminar uma tarefa, deixe as mudanças no working tree e sugira a mensagem do commit.
 
 ## Hook do Claude Code
 

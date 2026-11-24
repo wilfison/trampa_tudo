@@ -1,10 +1,18 @@
 class User < ApplicationRecord
+  include EmailVerification
+
   BIO_MAX_LENGTH = 280
   PASSWORD_MIN_LENGTH = 8
   # Celular brasileiro em E.164: +55, DDD (sem zero) e 9 seguido de oito dígitos.
   MOBILE_PHONE_FORMAT = /\A\+55[1-9]{2}9\d{8}\z/
 
   has_secure_password
+  # O token padrão só depende da senha: com o e-mail nele, trocar o e-mail
+  # invalida o link de redefinição já enviado ao endereço antigo.
+  generates_token_for :password_reset, expires_in: ActiveModel::SecurePassword::DEFAULT_RESET_TOKEN_EXPIRES_IN do
+    [ password_salt&.last(10), email_address ]
+  end
+
   has_many :sessions, dependent: :destroy
   has_many :job_postings, dependent: :destroy
   has_many :job_applications, dependent: :destroy

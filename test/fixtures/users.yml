@@ -7,6 +7,7 @@ maria:
   phone: "+5593991234567"
   locality: sede
   bio: Cozinheira e diarista.
+  email_verified_at: <%= 1.day.ago.to_fs(:db) %>
 
 joao:
   name: João Lima
@@ -21,3 +22,4 @@ ana:
   phone: "+5593992345678"
   locality: sede
   bio: Ajudante de obra com experiência.
+  email_verified_at: <%= 1.day.ago.to_fs(:db) %>

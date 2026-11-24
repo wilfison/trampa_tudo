@@ -5,6 +5,9 @@ Rails.application.routes.draw do
   resources :passwords, only: %i[ new create edit update ], param: :token, path: "senhas",
                         path_names: { new: "esqueci", edit: "redefinir" }
   resource :registration, only: %i[ new create ], path: "cadastro", path_names: { new: "" }
+  resource :email_verification, only: %i[ show create ], path: "confirmar-email" do
+    post :resend, path: "reenviar"
+  end
   resource :profile, only: %i[ edit update ], path: "perfil", path_names: { edit: "" }
   # A lista de vagas é a home (root), por isso não há index.
   resources :job_postings, except: :index, path: "vagas", path_names: { new: "nova", edit: "editar" } do

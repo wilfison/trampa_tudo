@@ -13,7 +13,8 @@ class RegistrationsController < ApplicationController
 
     if @user.save
       start_new_session_for @user
-      redirect_to after_authentication_url, notice: "Conta criada. Boas-vindas, #{@user.name}!"
+      EmailVerificationMailer.code(@user).deliver_later
+      redirect_to email_verification_path, notice: "Conta criada. Enviamos um código para o seu e-mail."
     else
       render :new, status: :unprocessable_content
     end
