@@ -1,2 +1,20 @@
 pt-BR:
   hello: "Olá, mundo"
+
+  activerecord:
+    models:
+      municipality:
+        one: Município
+        other: Municípios
+      locality:
+        one: Localidade
+        other: Localidades
+    attributes:
+      municipality:
+        name: Nome
+        state: UF
+        localities: Localidades
+      locality:
+        name: Nome
+        municipality: Município
+        position: Posição

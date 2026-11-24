@@ -1,9 +1,18 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Idempotente: roda em qualquer ambiente sem duplicar registros.
+# Só define a posição ao criar, para não desfazer ajustes feitos depois.
+
+prainha = Municipality.find_or_create_by!(name: "Prainha", state: "PA")
+
+# A sede (área urbana) fica no topo com position 0. As comunidades usam o
+# padrão da coluna (1) e saem por nome (Locality.ordered: position, name).
+prainha.localities.find_or_create_by!(name: "Prainha (Sede)") { it.position = 0 }
+
+[
+  "Jutuarana",
+  "Pacoval",
+  "Santa Maria do Uruará",
+  "São Judas Tadeu",
+  "Vista Alegre do Cupim"
+].each do |name|
+  prainha.localities.find_or_create_by!(name: name)
+end

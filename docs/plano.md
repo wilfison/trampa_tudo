@@ -48,9 +48,9 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 - [x] `rails new trampa_tudo -d postgresql`, dotenv e `database.yml`
 - [x] pt-BR desde o início: `rails-i18n`, `config.i18n.default_locale = :"pt-BR"` e `config.time_zone = "Brasilia"`
 - [ ] Localização
-  - [ ] `Municipality`: `name`, `state` (UF), índice único em `(name, state)`
-  - [ ] `Locality`: `name`, `municipality_id`, `position` (ordem na lista, com a cidade primeiro), índice único em `(municipality_id, name)`
-  - [ ] Seed idempotente cria Prainha/PA, a localidade "Cidade" e as comunidades
+  - [x] `Municipality`: `name`, `state` (UF), índice único em `(name, state)`
+  - [x] `Locality`: `name`, `municipality_id`, `position` (ordem na lista, com a cidade primeiro), índice único em `(municipality_id, name)`
+  - [x] Seed idempotente cria Prainha/PA, a localidade "Prainha (Sede)" e as comunidades
   - [ ] Formulários mostram só o select de localidade; sem select de município enquanto houver um só
 - [ ] `bin/rails g authentication` (gera `User`, `Session`, login e reset de senha)
 - [ ] Cadastro: o generator não cria signup, então adicionar `RegistrationsController`
