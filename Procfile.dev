@@ -1,4 +1,5 @@
 web: env RUBY_DEBUG_OPEN=true bin/rails server
-js: yarn build --watch=forever
-css: yarn watch:css
+js: yarn build --watch
+css: yarn build:css:compile --watch
+css_prefix: yarn build:css:prefix --watch
 jobs: bin/jobs
