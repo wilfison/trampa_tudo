@@ -6,17 +6,24 @@
 # Estado em tmp/dev-browser/ (ignorado pelo git).
 #
 # Uso:
-#   bin/dev-browser up [--sem-celular] [--novo-usuario] [--visivel]
+#   bin/dev-browser up [--sem-celular] [--novo-usuario] [--visivel] [--limpar-mail]
 #                                         sobe o servidor (ou reinicia o que ja roda), cria usuario e loga;
 #                                         --sem-celular loga com conta sem celular (perfil incompleto);
-#                                         --visivel abre a janela do navegador (padrao e headless)
+#                                         --visivel abre a janela do navegador (padrao e headless);
+#                                         --limpar-mail esvazia a caixa do MailHog
 #   bin/dev-browser shot NOME             screenshot em tmp/screenshots/NOME.png
 #   bin/dev-browser text SELETOR          textContent de cada elemento do seletor CSS, um por linha
 #                                         (ignora text-transform: confere o texto real sem screenshot)
-#   bin/dev-browser goto CAMINHO          abre CAMINHO do app (ex.: /perfil)
+#   bin/dev-browser goto CAMINHO|URL      abre CAMINHO do app (ex.: /perfil) ou URL completa (ex.: a do mail link)
 #   bin/dev-browser eval 'EXPRESSAO JS'   avalia na pagina e imprime so o resultado em JSON
 #                                         (Promise e esperada: new Promise(r => setTimeout(r, 500)))
-#   bin/dev-browser mail [N]              ultimos N e-mails (padrao 1) capturados pelo MailHog, em texto
+#   bin/dev-browser mail [N] [--todos]    ultimos N e-mails (padrao 1) do usuario logado, em texto;
+#                                         --todos nao filtra pelo destinatario
+#   bin/dev-browser mail espera [SEG]     aguarda e-mail novo do usuario (padrao 30s) e imprime os que chegaram
+#   bin/dev-browser mail codigo           aguarda e-mail novo e imprime so o codigo de 6 digitos
+#   bin/dev-browser mail link             aguarda e-mail novo e imprime so os links, um por linha
+#                                         (codigo/link: --ultimo usa o mais recente sem esperar;
+#                                         --timeout SEG muda a espera)
 #   bin/dev-browser bullet                avisos do Bullet (N+1, eager load sem uso) desde o up
 #   bin/dev-browser status                porta, servidor, usuario e pagina atual
 #   bin/dev-browser down                  mostra os avisos do Bullet, fecha navegador, derruba o servidor e limpa
@@ -42,6 +49,8 @@ CRED_FILE="$STATE_DIR/credenciais"
 SHOTS_DIR="tmp/screenshots"
 BULLET_LOG="log/bullet.log"
 BULLET_OFFSET="$STATE_DIR/bullet.offset"
+MAIL_MARK="$STATE_DIR/mail.total"
+MAIL_TIMEOUT=30
 
 # Credenciais: 3 linhas (email, senha, perfil). Perfil completo ou sem_celular.
 LOGIN_PATH="/sessao/entrar"
@@ -173,9 +182,14 @@ texto() {
 abrir() {
   local caminho="${1:-}"
   [ -n "$caminho" ] || { echo "informe o caminho (ex.: /perfil)" >&2; return 1; }
-  [ "${caminho#/}" = "$caminho" ] && caminho="/$caminho"
+  local url
+  case "$caminho" in
+    http://*|https://*) url="$caminho" ;;
+    /*) url="$BASE_URL$caminho" ;;
+    *) url="$BASE_URL/$caminho" ;;
+  esac
 
-  playwright-cli goto "$BASE_URL$caminho" > /dev/null 2>&1 || { echo "goto: falhou ao abrir $caminho" >&2; return 1; }
+  playwright-cli goto "$url" > /dev/null 2>&1 || { echo "goto: falhou ao abrir $caminho" >&2; return 1; }
   echo "pagina: $(playwright-cli --raw eval 'location.pathname + location.search' 2>/dev/null | jq -r '.' 2>/dev/null)"
 }
 
@@ -189,35 +203,143 @@ avaliar() {
   echo "$saida" | jq '.' 2>/dev/null || echo "$saida"
 }
 
-# Le a API do MailHog e imprime cabecalhos e a parte text/plain de cada e-mail,
-# decodificada (quoted-printable ou base64), para conferir texto e links.
-emails() {
-  local quantidade="${1:-1}"
-  local json
-  json="$(curl -s --max-time 5 "$MAILHOG_URL/api/v2/messages?limit=$quantidade")" \
-    || { echo "mail: MailHog fora do ar em $MAILHOG_URL" >&2; return 1; }
+# E-mail (MailHog). Com usuario de dev logado, tudo filtra pelo destinatario dele
+# (/api/v2/search?kind=to), para nao pegar e-mail de outra conta ou de rodada anterior.
+# O total de e-mails do usuario fica marcado em MAIL_MARK: `espera`, `codigo` e `link`
+# aguardam um e-mail alem dessa marca (deliver_later chega segundos depois do clique) e
+# avancam a marca, para a proxima chamada nao devolver o mesmo e-mail.
+mail_destinatario() {
+  [ "${MAIL_TODOS:-}" = "1" ] && return 0
+  [ -f "$CRED_FILE" ] && sed -n 1p "$CRED_FILE"
+}
 
-  echo "$json" | ruby -rjson -e '
+mail_buscar() {
+  local limite="$1" destinatario url
+  destinatario="$(mail_destinatario)"
+  if [ -n "$destinatario" ]; then
+    url="$MAILHOG_URL/api/v2/search?kind=to&query=$(jq -rn --arg s "$destinatario" '$s|@uri')&limit=$limite"
+  else
+    url="$MAILHOG_URL/api/v2/messages?limit=$limite"
+  fi
+  curl -sf --max-time 5 "$url" || { echo "mail: MailHog fora do ar em $MAILHOG_URL" >&2; return 1; }
+}
+
+mail_total() {
+  mail_buscar 1 | jq -r '.total // 0'
+}
+
+marcar_mail() {
+  local total
+  total="$(mail_total 2>/dev/null)" || total=0
+  echo "${total:-0}" > "$MAIL_MARK"
+}
+
+limpar_mail() {
+  curl -sf --max-time 5 -X DELETE "$MAILHOG_URL/api/v1/messages" > /dev/null \
+    && echo "mail: caixa do MailHog esvaziada" \
+    || echo "mail: nao consegui esvaziar o MailHog em $MAILHOG_URL" >&2
+}
+
+# Espera um e-mail alem da marca e devolve quantos chegaram (avanca a marca).
+esperar_mail() {
+  local limite="${1:-$MAIL_TIMEOUT}" base total
+  base="$(cat "$MAIL_MARK" 2>/dev/null || echo 0)"
+  for _ in $(seq 1 "$limite"); do
+    total="$(mail_total)" || return 1
+    if [ "$total" -gt "$base" ]; then
+      echo "$total" > "$MAIL_MARK"
+      echo $(( total - base ))
+      return 0
+    fi
+    sleep 1
+  done
+  local para
+  para="$(mail_destinatario)"
+  echo "mail: nenhum e-mail novo${para:+ para $para} em ${limite}s (o ultimo ja lido aparece em bin/dev-browser mail)" >&2
+  return 1
+}
+
+# Imprime os e-mails do JSON da API conforme o modo: texto (cabecalhos e parte
+# text/plain decodificada), codigo (6 digitos do mais recente) ou link (URLs do mais recente).
+mail_render() {
+  ruby -rjson -e '
+    modo = ARGV.fetch(0)
     decode = ->(body, encoding) do
       case encoding.to_s.downcase
-      when "quoted-printable" then body.unpack1("M").force_encoding("UTF-8")
-      when "base64" then body.unpack1("m").force_encoding("UTF-8")
-      else body
+      when "quoted-printable" then body.unpack1("M").force_encoding("UTF-8").scrub
+      when "base64" then body.unpack1("m").force_encoding("UTF-8").scrub
+      else body.dup.force_encoding("UTF-8").scrub
       end
     end
+    folhas = ->(part) do
+      filhas = part.dig("MIME", "Parts")
+      filhas&.any? ? filhas.flat_map { |filha| folhas.call(filha) } : [ part ]
+    end
+    texto = ->(item) do
+      parts = folhas.call(item.merge("Headers" => item.dig("Content", "Headers"), "Body" => item.dig("Content", "Body")))
+      tipo = ->(part) { part.dig("Headers", "Content-Type").to_a.first.to_s }
+      part = parts.find { |p| tipo.call(p).start_with?("text/plain") } ||
+             parts.find { |p| tipo.call(p).start_with?("text/html") } || parts.first
+      decode.call(part["Body"].to_s, part.dig("Headers", "Content-Transfer-Encoding")&.first).strip
+    end
+
     items = JSON.parse($stdin.read).fetch("items")
     abort "mail: nenhum e-mail no MailHog" if items.empty?
-    items.each do |item|
-      headers = item.dig("Content", "Headers")
-      parts = item.dig("MIME", "Parts") || [ item["Content"] ]
-      text = parts.find { |part| part.dig("Headers", "Content-Type").to_a.first.to_s.start_with?("text/plain") } || parts.first
-      puts "data: #{item["Created"]}"
-      %w[From To Subject].each { |name| puts "#{name.downcase}: #{headers[name]&.join(", ")}" }
-      puts
-      puts decode.call(text["Body"].to_s, text.dig("Headers", "Content-Transfer-Encoding")&.first).strip
-      puts "-" * 40
+
+    case modo
+    when "texto"
+      items.each do |item|
+        headers = item.dig("Content", "Headers")
+        puts "data: #{item["Created"]}"
+        %w[From To Subject].each { |name| puts "#{name.downcase}: #{headers[name]&.join(", ")}" }
+        puts
+        puts texto.call(item)
+        puts "-" * 40
+      end
+    when "codigo"
+      codigo = texto.call(items.first)[/(?<!\d)\d{6}(?!\d)/]
+      abort "mail: o e-mail mais recente nao tem codigo de 6 digitos" unless codigo
+      puts codigo
+    when "link"
+      links = texto.call(items.first).scan(%r{https?://[^\s<>"\x27)\]]+}).uniq
+      abort "mail: o e-mail mais recente nao tem link" if links.empty?
+      puts links
     end
-  '
+  ' "$1"
+}
+
+emails() {
+  local acao="${1:-}" ultimo="" limite="$MAIL_TIMEOUT"
+  case "$acao" in
+    espera|codigo|link) shift ;;
+    *) acao="listar" ;;
+  esac
+
+  local args=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --todos) MAIL_TODOS=1 ;;
+      --ultimo) ultimo=1 ;;
+      --timeout) limite="${2:-}"; shift ;;
+      *) args+=("$1") ;;
+    esac
+    shift
+  done
+
+  case "$acao" in
+    listar)
+      mail_buscar "${args[0]:-1}" | mail_render texto
+      ;;
+    espera)
+      local novos
+      novos="$(esperar_mail "${args[0]:-$limite}")" || return 1
+      mail_buscar "$novos" | mail_render texto
+      ;;
+    codigo|link)
+      if [ -z "$ultimo" ]; then esperar_mail "$limite" > /dev/null || return 1; fi
+      mail_buscar 1 | mail_render "$acao"
+      ;;
+  esac
 }
 
 status() {
@@ -288,29 +410,33 @@ case "${1:-}" in
     perfil="completo"
     novo=""
     headed=""
+    limpar=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --sem-celular) perfil="sem_celular"; shift ;;
         --novo-usuario) novo="--novo-usuario"; shift ;;
         --visivel|--headed) headed="--headed"; shift ;;
+        --limpar-mail) limpar="1"; shift ;;
         *) echo "opcao desconhecida: $1" >&2; exit 1 ;;
       esac
     done
     subir_servidor && criar_usuario "$perfil" "$novo" && logar "$headed" || exit 1
     mkdir -p "$SHOTS_DIR"
     marcar_bullet
+    [ -n "$limpar" ] && limpar_mail
+    marcar_mail
     echo "pronto: $BASE_URL (screenshots em $SHOTS_DIR)"
     ;;
   shot) screenshot "${2:-}" && avisar_bullet ;;
   text) texto "${2:-}" ;;
   goto) abrir "${2:-}" && avisar_bullet ;;
   eval) avaliar "${2:-}" ;;
-  mail) emails "${2:-}" ;;
+  mail) shift; emails "$@" ;;
   bullet) bullet ;;
   status) status ;;
   down) down ;;
   *)
-    sed -n '3,30p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,36p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac
