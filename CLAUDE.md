@@ -13,15 +13,56 @@ TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam
 ```sh
 bin/setup --skip-server        # bundle, yarn, db:prepare (idempotente)
 bin/dev                        # foreman com Procfile.dev: web, js (esbuild), css (sass), css_prefix (postcss), jobs (Solid Queue)
-bin/rails test                 # testes (Minitest)
-bin/rails test test/models/user_test.rb:12   # um arquivo / um teste pela linha
+bin/suite [CAMINHOS] [--fail-fast]           # testes (Minitest); imprime só o total e as falhas (log em tmp/suite.log)
+bin/suite test/models/user_test.rb:12        # um arquivo / um teste pela linha
 bin/rails test:system          # testes de sistema (Capybara + Selenium)
+bin/lint-changed [-a]          # RuboCop + haml-lint nos arquivos alterados (falha se não houver nenhum)
 bin/rubocop                    # estilo Ruby (rubocop-rails-omakase)
 bin/haml-lint                  # estilo dos templates HAML (.haml-lint.yml)
 bin/ci                         # pipeline local completa (config/ci.rb): rubocop, haml-lint, bundler-audit, yarn audit, brakeman, testes, seeds
+bin/rails dev:usuario_teste[sem_celular]     # cria User de dev (com celular por padrão); JSON {email, senha, usuario_id, perfil, localidade}
+bin/rails dev:info             # localidades com ids, contagens e usuários de dev do banco de dev
 ```
 
 Ao rodar `bin/dev` em background, encerre também os processos filhos (`esbuild`, `sass`, `postcss`) ao terminar: eles sobrevivem à morte do foreman.
+
+### Navegador
+
+Para verificar tela, use sempre `bin/dev-browser` (playwright-cli, skill em `.claude/skills/playwright-cli`). Nada de passo manual (`rails server`, criar usuário, login digitado).
+
+```sh
+bin/dev-browser up                   # sobe o servidor na porta 3000 (ou reinicia o que já roda), cria usuário de dev e loga
+bin/dev-browser up --sem-celular     # loga com conta sem celular (perfil incompleto)
+bin/dev-browser up --visivel         # igual, com a janela do navegador aberta (padrão é headless)
+bin/dev-browser goto /perfil         # abre um caminho do app
+bin/dev-browser shot nome-da-tela    # salva tmp/screenshots/nome-da-tela.png
+bin/dev-browser text '.page-title'   # textContent de cada elemento (confere texto sem screenshot)
+bin/dev-browser eval 'expr JS'       # só o resultado em JSON
+bin/dev-browser mail [N]             # últimos N e-mails do MailHog, decodificados (texto e links)
+bin/dev-browser bullet               # avisos do Bullet (N+1, eager load sem uso) desde o up; goto e shot avisam quando surgem
+bin/dev-browser down                 # mostra os avisos do Bullet, fecha o navegador, derruba só o servidor que ele subiu e limpa tmp/screenshots
+```
+
+- Depois do `up`, `playwright-cli click/fill/snapshot` normal.
+- Aviso do Bullet em código da tarefa: corrija antes de fechar. Em test, N+1 falha o teste de integração (`Bullet.raise`), mas o Bullet só vê N+1 com 2 ou mais registros: teste de tela que lista ou percorre associação precisa deles.
+- Com o `bin/dev` no ar, os jobs (e-mails com `deliver_later`) rodam no processo `jobs` do foreman, que o `up` não recarrega. Mudou config ou mailer: reinicie o `bin/dev` antes de conferir e-mail.
+
+### Ler banco de dev
+
+Leitura (contagem, id, exemplo, schema): `bin/query` (atalho da skill `gkg:rails-query`). Só leitura, volta JSON. Não use `bin/rails runner '...'` para isso; `runner` só para criar ou mudar dado de teste.
+
+```sh
+bin/query 'User.count'
+bin/query --sql 'SELECT locality_id, COUNT(*) FROM users GROUP BY locality_id'
+bin/query schema users
+```
+
+### Shell (zsh)
+
+O Bash roda em zsh. Duas armadilhas:
+
+- `echo ===` quebra com "== not found" (o zsh expande `=cmd`). Use `echo "==="`.
+- Glob sem match aborta o comando (`grep --include=*.rb`). Padrão para o programa vai entre aspas (`--include='*.rb'`); glob para o shell começa com `setopt nullglob;`.
 
 ## Configuração e banco
 

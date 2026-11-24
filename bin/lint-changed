@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+#
+# Roda RuboCop e haml-lint nos arquivos alterados em relacao ao HEAD (staged, nao staged e
+# novos nao rastreados). Falha quando nao ha arquivo para checar: uma lista vazia quase
+# sempre e engano (branch errada, arquivo fora do git) e passaria como "lint ok".
+#
+# Uso:
+#   bin/lint-changed           checa os arquivos alterados
+#   bin/lint-changed -a        corrige o que for autocorrigivel antes de reportar
+
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+
+corrigir=""
+[ "${1:-}" = "-a" ] && corrigir="1"
+
+mapfile -t alterados < <(
+  { git diff --name-only --diff-filter=d HEAD; git ls-files --others --exclude-standard; } | sort -u
+)
+
+rb=()
+haml=()
+for arquivo in "${alterados[@]}"; do
+  [ -f "$arquivo" ] || continue
+  case "$arquivo" in
+    *.haml) haml+=("$arquivo") ;;
+    *.rb|*.rake|Gemfile|*.gemspec|*.ru) rb+=("$arquivo") ;;
+  esac
+done
+
+if [ ${#rb[@]} -eq 0 ] && [ ${#haml[@]} -eq 0 ]; then
+  echo "lint-changed: nenhum arquivo Ruby ou HAML alterado em relacao ao HEAD" >&2
+  exit 1
+fi
+
+status=0
+
+if [ ${#rb[@]} -gt 0 ]; then
+  echo "rubocop: ${#rb[@]} arquivo(s)"
+  [ -n "$corrigir" ] && bin/rubocop -a --force-exclusion "${rb[@]}" > /dev/null
+  bin/rubocop --format simple --force-exclusion "${rb[@]}" || status=1
+fi
+
+if [ ${#haml[@]} -gt 0 ]; then
+  echo "haml-lint: ${#haml[@]} arquivo(s)"
+  [ -n "$corrigir" ] && bin/haml-lint -a "${haml[@]}" > /dev/null
+  bin/haml-lint "${haml[@]}" || status=1
+fi
+
+exit $status

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#
+# Consulta somente leitura ao banco local, com saida JSON ({columns, rows, meta}).
+# Atalho para a skill gkg:rails-query: resolve o caminho do plugin (que muda a cada
+# atualizacao do marketplace) e repassa os argumentos. No Rails >= 8.2 usa o
+# `bin/rails query` nativo.
+#
+# Uso:
+#   bin/query 'User.count'
+#   bin/query --sql 'SELECT locality_id, COUNT(*) FROM users GROUP BY locality_id'
+#   bin/query schema users
+#   RAILS_ENV=test bin/query 'Locality.count'
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+[ $# -gt 0 ] || { sed -n '3,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+
+versao="$(grep -E '^    rails \(' Gemfile.lock | grep -oE '[0-9]+\.[0-9]+' | head -1)"
+if [ "$(printf '%s\n8.2\n' "$versao" | sort -V | head -1)" = "8.2" ]; then
+  exec bin/rails query "$@"
+fi
+
+plugin="${CLAUDE_PLUGIN_ROOT:-}"
+if [ -z "$plugin" ]; then
+  plugin="$(ruby -rjson -e 'puts JSON.parse(File.read(File.expand_path("~/.claude/plugins/installed_plugins.json"))).dig("plugins", "gkg@gkg-ai-marketplace", 0, "installPath")' 2>/dev/null || true)"
+fi
+script="$plugin/skills/rails-query/scripts/consulta.rb"
+[ -f "$script" ] || { echo "query: script da skill rails-query nao encontrado ($script)" >&2; exit 1; }
+
+# O runner imprime avisos do app antes do JSON: fica so a ultima linha.
+saida="$(bin/rails runner "$script" "$@" 2>&1)" || { echo "$saida" | tail -n 20 >&2; exit 1; }
+echo "$saida" | tail -n 1

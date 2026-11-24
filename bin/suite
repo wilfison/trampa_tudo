@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# Roda os testes (Minitest) e imprime so o resumo: a linha de totais e os comandos
+# `bin/rails test arquivo:linha` dos testes que falharam. A saida completa (com o
+# build de JS e CSS do test:prepare) fica no log.
+#
+# Uso:
+#   bin/suite                          testes de model, controller, helper e componentes
+#   bin/suite test/models              so os caminhos informados
+#   bin/suite test/models/user_test.rb:12
+#   bin/suite --fail-fast              repassa opcoes ao bin/rails test (comecam com -)
+#
+# Testes de sistema ficam de fora, como no bin/rails test: rode bin/suite test/system.
+# Variaveis: SUITE_LOG (padrao tmp/suite.log).
+
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+
+log="${SUITE_LOG:-tmp/suite.log}"
+mkdir -p "$(dirname "$log")"
+
+inicio=$(date +%s)
+
+bin/rails test "$@" > "$log" 2>&1
+status=$?
+
+grep -E '^[0-9]+ runs?, [0-9]+ assertions?' "$log" | tail -1
+falhas="$(grep -E '^bin/rails test ' "$log" | sort -u)"
+if [ -n "$falhas" ]; then
+  echo "falhas:"
+  echo "$falhas"
+elif [ $status -ne 0 ]; then
+  echo "suite: saiu com status $status sem testes falhando; fim do log:"
+  tail -n 20 "$log"
+fi
+echo "tempo: $(( $(date +%s) - inicio ))s, log completo em $log"
+exit $status
