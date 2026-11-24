@@ -4,22 +4,28 @@ App web em Ruby on Rails onde pessoas criam conta, postam vagas de emprego e se 
 
 Cada etapa termina com um app funcional. As etapas seguintes adicionam recursos e melhoram o que já existe.
 
+Por enquanto o projeto é uma prova de conceito: o deploy em produção fica para o fim (ver "Futuro").
+
 ## Decisões do projeto
 
 - **Conta única:** qualquer usuário pode postar vagas e se candidatar.
-- **Candidatura em um clique:** sem mensagem nem currículo.
-- **Contato:** o dono da vaga vê o nome do candidato e os botões "Ligar" e "WhatsApp". O número não aparece na tela. Cada clique registra a tentativa de contato (contador + data e hora da última).
-- **Requisitos para postar ou se candidatar:** e-mail verificado por código, CPF válido e celular.
-- **Vagas:** podem ter data limite e podem ser encerradas pelo dono.
+- **Candidatura em um clique:** sem mensagem nem currículo. O dono da vaga decide quem contatar pelo perfil do candidato (nome, localidade e uma bio curta).
+- **Contato:** o dono da vaga vê o perfil do candidato e os botões "Ligar" e "WhatsApp". O número não aparece na tela. Cada clique registra a tentativa de contato (contador + data e hora da última). O candidato é avisado, ao se candidatar, de que o dono poderá contatá-lo por telefone.
+- **Requisitos para postar ou se candidatar:** e-mail verificado por código e celular.
+- **Sem CPF:** validar só os dígitos não prova identidade e traz atrito e dado sensível sem benefício real. Pode voltar se houver validação em serviço externo (ver "Futuro").
+- **Localização:** o app atende um único município (Prainha/PA), dividido em localidades: a cidade (área urbana) e as comunidades. Usuário e vaga escolhem só a localidade (a vaga sugere a do autor, que pode trocar por qualquer outra); o município não aparece como escolha enquanto houver apenas um. O model `Municipality` existe desde o início para permitir expansão depois, sem ser prioridade.
+- **Vagas:** sempre têm prazo (padrão de 30 dias, renovável) e podem ser encerradas pelo dono. Assim nenhuma vaga fica aberta para sempre.
+- **Proteção contra abuso antes do contato:** verificação de e-mail, limites de uso e moderação mínima vêm antes de o app expor o telefone dos candidatos.
 - **Fora do escopo por enquanto:** verificação do celular por SMS.
 
 ## Stack
 
-- Rails 8, PostgreSQL (container Docker), configuração via `dotenv-rails`
-- Hotwire (Turbo + Stimulus)
+- Rails 8, PostgreSQL (container Docker), configuração via gem `dotenv`
+- Hotwire (Turbo + Stimulus), templates em HAML, Bootstrap 5
 - Autenticação nativa (`bin/rails g authentication`)
 - Solid Queue para envio de e-mails
-- Gems previstas: `phonelib`, `cpf_cnpj`, `pg_search`, `pagy`, `omniauth-google-oauth2`
+- Gems previstas: `rails-i18n`, `pagy`, `omniauth-google-oauth2`
+- Sem gem, com implementação própria: validação de telefone, busca full-text, autorização (checagens no controller), slug (`to_param`) e painel de admin
 
 ## Nomes dos models
 
@@ -28,6 +34,8 @@ Cada etapa termina com um app funcional. As etapas seguintes adicionam recursos 
 | `User` | Conta |
 | `JobPosting` | Vaga |
 | `JobApplication` | Candidatura |
+| `Municipality` | Município (só Prainha/PA no início) |
+| `Locality` | Localidade do município: a cidade (área urbana) ou uma comunidade |
 
 `JobPosting` e `JobApplication` evitam confusão com `ApplicationJob` (Active Job) e com a classe `Application` do próprio app.
 
@@ -37,46 +45,38 @@ Cada etapa termina com um app funcional. As etapas seguintes adicionam recursos 
 
 **Objetivo:** criar conta, postar vaga, se candidatar e ver os candidatos.
 
-- [ ] `rails new trampa_tudo -d postgresql`, dotenv e `database.yml`
+- [x] `rails new trampa_tudo -d postgresql`, dotenv e `database.yml`
+- [ ] pt-BR desde o início: `rails-i18n`, `config.i18n.default_locale = :"pt-BR"` e `config.time_zone = "Brasilia"`
+- [ ] Localização
+  - [ ] `Municipality`: `name`, `state` (UF), índice único em `(name, state)`
+  - [ ] `Locality`: `name`, `municipality_id`, `position` (ordem na lista, com a cidade primeiro), índice único em `(municipality_id, name)`
+  - [ ] Seed idempotente cria Prainha/PA, a localidade "Cidade" e as comunidades
+  - [ ] Formulários mostram só o select de localidade; sem select de município enquanto houver um só
 - [ ] `bin/rails g authentication` (gera `User`, `Session`, login e reset de senha)
 - [ ] Cadastro: o generator não cria signup, então adicionar `RegistrationsController`
-- [ ] `User`: `name`, `email_address`, `password_digest`, `phone`
-  - [ ] Normalizar telefone em E.164 com `phonelib` e validar como celular brasileiro
-- [ ] `JobPosting`: `title`, `description`, `user_id`
+- [ ] `User`: `name`, `email_address`, `password_digest`, `phone`, `locality_id`, `bio` (opcional, curta)
+  - [ ] Normalizar telefone em E.164 com `normalizes` (só dígitos, prefixo `+55`), sem gem
+  - [ ] Validar como celular brasileiro por regex: DDD, 9 e oito dígitos
+  - [ ] Página "Meu perfil" para editar os dados
+- [ ] `JobPosting`: `title`, `description`, `user_id`, `locality_id`, `employment_type` (CLT, freela, bico...), `work_mode` (presencial, remoto, híbrido), `salary` (texto livre, opcional)
+  - [ ] A localidade vem pré-selecionada com a do autor, mas ele pode escolher qualquer outra
+  - [ ] O município da vaga vem da localidade (`locality.municipality`), sem coluna própria
   - [ ] CRUD; só o dono edita e apaga
-  - [ ] Home lista as vagas em estilo fórum: título, autor, data, número de candidaturas
+  - [ ] Home lista as vagas em estilo fórum: título, localidade, tipo, autor, data, número de candidaturas
 - [ ] `JobApplication`: `job_posting_id`, `user_id`
   - [ ] Índice único em `(job_posting_id, user_id)`
   - [ ] Validação: o dono não se candidata à própria vaga
   - [ ] `counter_cache` em `job_postings.job_applications_count`
-- [ ] Página da vaga: botão "Candidatar-se"; para o dono, lista de candidatos (só nome)
+  - [ ] O candidato pode retirar a candidatura
+- [ ] Página da vaga: botão "Candidatar-se"; para o dono, lista de candidatos (nome, localidade e bio)
 - [ ] Layout base: cabeçalho, lista, formulários, mensagens flash
 - [ ] Testes de model e um teste de sistema do fluxo principal
 
 **Pronto quando:** dois usuários conseguem completar o fluxo postar → candidatar → ver candidato.
 
-## Etapa 2 - Contato e ciclo de vida da vaga
+## Etapa 2 - Verificação de e-mail e proteção contra abuso
 
-**Objetivo:** o dono consegue contatar candidatos e as vagas têm prazo e encerramento.
-
-- [ ] `JobApplication`: `contact_attempts_count` (default 0) e `last_contact_attempt_at`
-- [ ] `POST /job_applications/:id/contact?channel=phone|whatsapp`
-  - [ ] Autorizar apenas o dono da vaga
-  - [ ] Incrementar o contador e gravar a data
-  - [ ] Redirecionar para `tel:+55...` ou `https://wa.me/55...` (`allow_other_host: true`)
-  - [ ] Usar `data-turbo="false"` nos botões, porque o Turbo não segue redirect para `tel:`
-- [ ] Lista de candidatos mostra tentativas e data da última
-- [ ] `JobPosting`: `deadline_on` (opcional) e `closed_at`
-  - [ ] Scope `open`: `closed_at` nulo e prazo nulo ou não vencido
-  - [ ] Home mostra só vagas abertas; candidatura bloqueada em vaga fechada
-  - [ ] Ação "Encerrar vaga" para o dono
-- [ ] Páginas "Minhas vagas" e "Minhas candidaturas"
-
-**Atenção:** os links `tel:` e `wa.me` revelam o número ao dono no momento do clique. O número não é exibido no app, mas não fica de fato oculto.
-
-## Etapa 3 - Verificação de e-mail e CPF
-
-**Objetivo:** só contas completas postam ou se candidatam.
+**Objetivo:** só contas verificadas postam ou se candidatam, e já existe o mínimo para conter abuso antes de liberar o contato.
 
 - [ ] Verificação de e-mail por código de 6 dígitos
   - [ ] Guardar só o digest do código, com expiração (ex.: 15 minutos)
@@ -84,35 +84,61 @@ Cada etapa termina com um app funcional. As etapas seguintes adicionam recursos 
   - [ ] `rate_limit` no reenvio e na conferência
   - [ ] `users.email_verified_at`
   - [ ] Trocar o e-mail exige nova verificação
-- [ ] CPF
-  - [ ] Validar dígitos com `cpf_cnpj`
-  - [ ] `encrypts :cpf, deterministic: true` (Active Record Encryption) e índice único
-  - [ ] Nunca exibir o CPF completo; filtrar dos logs (`filter_parameters`)
 - [ ] Concern `RequiresCompleteProfile` nos controllers de postar e candidatar
-  - [ ] Exige e-mail verificado, CPF e celular
+  - [ ] Exige e-mail verificado e celular
   - [ ] Redireciona para "Complete seu perfil" e volta à ação original depois
 - [ ] Navegação e leitura das vagas continuam livres
+- [ ] `rate_limit` em cadastro, login, criação de vaga e candidatura
+- [ ] Admin mínimo
+  - [ ] `users.admin` (boolean) e namespace `/admin` protegido
+  - [ ] Remover vaga
+  - [ ] Suspender conta (`users.suspended_at`): bloqueia login e esconde as vagas
+- [ ] LGPD básica
+  - [ ] Páginas de termos de uso e política de privacidade, com aceite no cadastro
+  - [ ] Excluir a própria conta: apaga também as vagas e candidaturas do usuário
+
+## Etapa 3 - Contato e ciclo de vida da vaga
+
+**Objetivo:** o dono consegue contatar candidatos e as vagas têm prazo e encerramento.
+
+- [ ] Aviso no botão "Candidatar-se": o dono da vaga poderá ligar ou mandar WhatsApp
+- [ ] `JobApplication`: `contact_attempts_count` (default 0) e `last_contact_attempt_at`
+- [ ] `POST /job_applications/:id/contact?channel=phone|whatsapp`
+  - [ ] Autorizar apenas o dono da vaga
+  - [ ] Incrementar o contador e gravar a data
+  - [ ] Redirecionar para `tel:+55...` ou `https://wa.me/55...` (`allow_other_host: true`)
+  - [ ] Usar `data-turbo="false"` nos botões, porque o Turbo não segue redirect para `tel:`
+- [ ] Lista de candidatos mostra tentativas e data da última
+- [ ] `JobPosting`: `deadline_on` (obrigatório, padrão hoje + 30 dias, máximo 60) e `closed_at`
+  - [ ] Scope `open`: `closed_at` nulo e prazo não vencido
+  - [ ] Home mostra só vagas abertas; candidatura bloqueada em vaga fechada
+  - [ ] Ações "Encerrar vaga" e "Renovar prazo" para o dono
+- [ ] Páginas "Minhas vagas" e "Minhas candidaturas" (esta mostra se cada vaga segue aberta ou foi encerrada)
+
+**Atenção:** os links `tel:` e `wa.me` revelam o número ao dono no momento do clique. O número não é exibido no app, mas não fica de fato oculto.
 
 ## Etapa 4 - Categorias e busca
 
 **Objetivo:** encontrar vagas como em seções de um fórum.
 
 - [ ] `Category` (`name`, `slug`) com seeds iniciais; `job_postings.category_id`
-- [ ] `job_postings.city` e `job_postings.state` (UF)
 - [ ] Home com seções por categoria e página de cada categoria
-- [ ] Busca full-text em título e descrição com `pg_search`
-- [ ] Filtros: categoria, UF/cidade, abertas/encerradas
+- [ ] Busca full-text em título e descrição, sem gem
+  - [ ] Scope em `JobPosting` com `to_tsvector('portuguese', ...)` e `websearch_to_tsquery`
+  - [ ] Extensão `unaccent` do PostgreSQL para ignorar acentos
+- [ ] Filtros: categoria, localidade, tipo, modalidade, abertas/encerradas
 - [ ] Paginação com `pagy`
 - [ ] Índices para os filtros e para a busca (GIN)
+- [ ] SEO
+  - [ ] URL da vaga com slug (`/vagas/123-titulo-da-vaga`)
+  - [ ] Meta tags e marcação `JobPosting` do schema.org (JSON-LD), para aparecer no Google Vagas
 
-## Etapa 5 - Painel de admin
+## Etapa 5 - Admin completo e denúncias
 
-**Objetivo:** moderar o conteúdo.
+**Objetivo:** moderar o conteúdo com fila e histórico.
 
-- [ ] `users.admin` (boolean) e namespace `/admin` protegido
 - [ ] Listar e buscar usuários e vagas
-- [ ] Encerrar ou remover vaga
-- [ ] Suspender conta (`users.suspended_at`): bloqueia login e esconde as vagas
+- [ ] Encerrar vaga (além de remover, que já existe desde a etapa 2)
 - [ ] CRUD de categorias
 - [ ] `Report`: denúncia de vaga por usuários, com fila de moderação
 - [ ] `AdminAction`: log de quem fez o quê e quando
@@ -127,13 +153,15 @@ Cada etapa termina com um app funcional. As etapas seguintes adicionam recursos 
 - [ ] Se já existe conta com o mesmo e-mail, pedir login por senha antes de vincular
 - [ ] Vincular e desvincular no perfil (não desvincular se a conta não tiver senha)
 - [ ] `password_digest` passa a ser opcional
-- [ ] Conta criada pelo Google ainda passa pelo gate de CPF e celular da etapa 3
+- [ ] Conta criada pelo Google ainda passa pelo gate de celular da etapa 2
 
 ---
 
 ## Futuro
 
+- Mais municípios: select de município nos formulários e filtros, e home por município
+- Deploy em produção (Kamal já vem configurado no Rails 8); exige contratar hospedagem e um provedor de envio de e-mail
 - Verificação do celular por SMS ou WhatsApp (`users.phone_verified_at`)
+- CPF, se houver validação em serviço externo que justifique coletar o dado
 - Notificações por e-mail (nova candidatura, vaga encerrada)
-- Deploy em produção (Kamal já vem configurado no Rails 8)
 - Contato sem revelar o número (chat interno ou número mascarado)

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam a vagas de outros, com layout simples no estilo fórum. O projeto acabou de ser gerado: ainda não há models, controllers nem migrations próprias.
 
-`docs/plano.md` descreve a ideia inicial e as etapas planejadas (MVP → contato → verificação de e-mail/CPF → categorias/busca → admin → login Google). **É um guia, não uma especificação:** nenhuma decisão de lá é final e qualquer uma pode mudar antes da implementação. Confirme com o usuário antes de tratar algo do plano como requisito fechado. Algumas partes já divergem do que foi implementado (ex.: o plano cita `dotenv-rails`, mas o projeto usa a gem `dotenv`).
+`docs/plano.md` descreve a ideia inicial e as etapas planejadas (MVP → verificação de e-mail e proteção contra abuso → contato → categorias/busca → admin completo → login Google; deploy por último). **É um guia, não uma especificação:** nenhuma decisão de lá é final e qualquer uma pode mudar antes da implementação. Confirme com o usuário antes de tratar algo do plano como requisito fechado.
 
 ## Comandos
 
