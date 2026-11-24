@@ -24,4 +24,7 @@
     = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
 
   %body
+    = ui.flash_messages(flash)
     = yield
+    -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
+    = yield :modals

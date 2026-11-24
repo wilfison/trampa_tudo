@@ -1,0 +1,36 @@
+// Iniciais da pessoa (ui.avatar). O tamanho sai das classes avatar-*.
+.avatar {
+  --tt-avatar-size: 2.5rem;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tt-avatar-size);
+  height: var(--tt-avatar-size);
+  border-radius: 50%;
+  font-size: calc(var(--tt-avatar-size) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.avatar-xs {
+  --tt-avatar-size: 1.5rem;
+}
+
+.avatar-sm {
+  --tt-avatar-size: 2rem;
+}
+
+.avatar-md {
+  --tt-avatar-size: 2.5rem;
+}
+
+.avatar-lg {
+  --tt-avatar-size: 3.5rem;
+}
+
+.avatar-xl {
+  --tt-avatar-size: 5rem;
+}

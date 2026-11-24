@@ -1,0 +1,19 @@
+// Flash flutuante no canto inferior direito (ui.flash_messages).
+.notification {
+  position: fixed;
+  bottom: 5.4em;
+  right: 1.3em;
+  z-index: $zindex-toast;
+  max-width: 28rem;
+  box-shadow: $box-shadow;
+  animation: slide-left 10s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@media (max-width: 768px) {
+  .notification {
+    right: 1.3rem;
+    left: 1.3rem;
+    bottom: 1.4em;
+    animation: slide-top 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
+}

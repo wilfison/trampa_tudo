@@ -1,0 +1,80 @@
+// Cabeçalho da página (ui.page_header):
+// título com ícone, subtítulo e ações à direita.
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  > .bi {
+    margin: 0;
+    color: $primary;
+    font-size: 1.25rem;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+}
+
+.page-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--bs-secondary-color);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Linha de filtro, busca e botões acima de uma listagem (ui.page_toolbar).
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+// Card com título à esquerda e ações à direita no cabeçalho (ui.card).
+.card-header-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  .card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+// Seção de formulário em card (ui.section).
+.form-section {
+  margin-bottom: 1.5rem;
+}

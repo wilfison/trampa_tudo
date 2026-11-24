@@ -1,2 +1,19 @@
-@import 'bootstrap/scss/bootstrap';
-@import 'bootstrap-icons/font/bootstrap-icons';
+@charset "utf-8";
+
+// Compilado pelo sass do npm (yarn build:css, cssbundling-rails) para
+// tmp/css/application.css; o autoprefixer (postcss) grava o resultado em
+// app/assets/builds/application.css.
+
+// Funções e variáveis do Bootstrap antes do resto, para os parts usarem
+// $gray-*, $box-shadow e os mixins (button-variant).
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons";
+
+// Classes do TrampaTudo usadas pelos componentes ui.* (docs/componentes-ui.md).
+@import "./parts/animations";
+@import "./parts/buttons";
+@import "./parts/layout";
+@import "./parts/miscs";
+@import "./parts/notification";

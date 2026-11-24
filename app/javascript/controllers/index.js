@@ -4,5 +4,8 @@
 
 import { application } from "./application"
 
+import DestroyConfirmController from "./destroy_confirm_controller"
+application.register("destroy-confirm", DestroyConfirmController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)

@@ -12,7 +12,7 @@ TrampaTudo: app Rails 8.1 onde usuários postam vagas de emprego e se candidatam
 
 ```sh
 bin/setup --skip-server        # bundle, yarn, db:prepare (idempotente)
-bin/dev                        # foreman com Procfile.dev: web, js (esbuild), css (sass+postcss), jobs (Solid Queue)
+bin/dev                        # foreman com Procfile.dev: web, js (esbuild), css (sass), css_prefix (postcss), jobs (Solid Queue)
 bin/rails test                 # testes (Minitest)
 bin/rails test test/models/user_test.rb:12   # um arquivo / um teste pela linha
 bin/rails test:system          # testes de sistema (Capybara + Selenium)
@@ -21,7 +21,7 @@ bin/haml-lint                  # estilo dos templates HAML (.haml-lint.yml)
 bin/ci                         # pipeline local completa (config/ci.rb): rubocop, haml-lint, bundler-audit, yarn audit, brakeman, testes, seeds
 ```
 
-Ao rodar `bin/dev` em background, encerre também os processos filhos (`nodemon`, `esbuild`) ao terminar: eles sobrevivem à morte do foreman.
+Ao rodar `bin/dev` em background, encerre também os processos filhos (`esbuild`, `sass`, `postcss`) ao terminar: eles sobrevivem à morte do foreman.
 
 ## Configuração e banco
 
@@ -35,7 +35,13 @@ Ao rodar `bin/dev` em background, encerre também os processos filhos (`nodemon`
 
 Templates em HAML (`haml-rails`): os generators já criam `.haml`. ERB só para formatos não HTML, como `pwa/manifest.json.erb`. O haml-lint também roda o RuboCop no Ruby embutido nos templates, com o `.rubocop.yml` do projeto.
 
-jsbundling (esbuild) + cssbundling (sass + autoprefixer), saída em `app/assets/builds/` servida pelo Propshaft. Bootstrap 5 + Bootstrap Icons via npm (`app/assets/stylesheets/application.bootstrap.scss`), Turbo + Stimulus em `app/javascript/`. Os avisos de depreciação do sass vêm do próprio Bootstrap e podem ser ignorados.
+jsbundling + cssbundling, saída em `app/assets/builds/` servida pelo Propshaft:
+
+- JS: `yarn build` roda o `esbuild.config.mjs` (entrada `app/javascript/application.js`, minifica só com `RAILS_ENV=production`; `--watch` no `bin/dev`).
+- CSS: `yarn build:css` compila o sass em `tmp/css/application.css` (com `--quiet-deps`, que cala os avisos do Bootstrap) e o autoprefixer (postcss) grava em `app/assets/builds/application.css`. No `bin/dev` cada etapa tem o próprio `--watch`.
+- Bootstrap 5 + Bootstrap Icons via npm (`app/assets/stylesheets/application.bootstrap.scss`, com as classes do projeto em `parts/`), Turbo + Stimulus em `app/javascript/`.
+
+Views usam os componentes `ui.*` (`app/components/ui/`, helper `ui`): regras, catálogo e como criar um novo em `docs/componentes-ui.md`.
 
 ## Git
 
