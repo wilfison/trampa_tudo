@@ -58,7 +58,11 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # Host dos links e remetente dos e-mails: ENV ou credentials (AppConfig), como
+  # o banco. Sem eles o boot em produção falha em vez de mandar links para
+  # example.com.
+  config.action_mailer.default_url_options = { host: AppConfig.fetch("TT_APP_HOST", :app, :host), protocol: "https" }
+  config.action_mailer.default_options = { from: AppConfig.fetch("TT_MAILER_FROM", :mailer, :from) }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {

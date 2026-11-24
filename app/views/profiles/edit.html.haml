@@ -1,0 +1,31 @@
+.row.justify-content-center
+  .col-md-8.col-lg-6
+    = ui.page_header(title: "Meu perfil", icon: "person",
+                     subtitle: "Quem publica uma vaga vê seu nome, sua localidade e sua bio quando você se candidata.")
+
+    = form_with model: @user, url: profile_path do |form|
+      = render "shared/form_errors", record: @user
+
+      = ui.section(title: "Seus dados") do
+        .mb-3
+          = form.label :name, class: "form-label"
+          = form.text_field :name, required: true, autocomplete: "name", maxlength: 100, class: "form-control"
+        .mb-3
+          = form.label :email_address, class: "form-label"
+          = form.email_field :email_address, disabled: true, class: "form-control"
+        .mb-3
+          = form.label :locality_id, class: "form-label"
+          = locality_select(form)
+        .mb-3
+          = form.label :phone, class: "form-label"
+          = form.telephone_field :phone, value: phone_field_value(@user), autocomplete: "tel-national",
+                                 placeholder: "(93) 99999-9999", class: "form-control"
+        .mb-0
+          = form.label :bio, class: "form-label"
+          = form.text_area :bio, rows: 3, maxlength: User::BIO_MAX_LENGTH, class: "form-control",
+                                 aria: { describedby: "bio-help" }
+          .form-text#bio-help
+            Fale um pouco sobre você e o que sabe fazer (até #{User::BIO_MAX_LENGTH} caracteres).
+
+      = ui.button "Salvar", variant: :success, type: :submit, icon: "check-lg",
+                            data: { turbo_submits_with: "Salvando..." }

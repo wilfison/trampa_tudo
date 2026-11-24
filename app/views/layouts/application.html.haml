@@ -1,10 +1,10 @@
 !!!
 %html{ lang: I18n.locale }
   %head
-    %title= content_for(:title) || "Trampa Tudo"
+    %title= content_for(:title) || "TrampaTudo"
     %meta{ name: "viewport", content: "width=device-width,initial-scale=1" }
     %meta{ name: "apple-mobile-web-app-capable", content: "yes" }
-    %meta{ name: "application-name", content: "Trampa Tudo" }
+    %meta{ name: "application-name", content: "TrampaTudo" }
     %meta{ name: "mobile-web-app-capable", content: "yes" }
     = csrf_meta_tags
     = csp_meta_tag
@@ -24,7 +24,23 @@
     = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
 
   %body
+    %nav.navbar.navbar-expand.bg-body-tertiary.border-bottom.mb-4
+      .container
+        = link_to root_path, class: "navbar-brand fw-bold" do
+          = ui.icon("briefcase", class: "text-primary me-1")
+          TrampaTudo
+        .d-flex.align-items-center.gap-2
+          - if authenticated?
+            = ui.dropdown(label: Current.user.name, icon: "person-circle", menu_end: true,
+                          class: "site-user-menu") do |menu|
+              = menu.item "Meu perfil", edit_profile_path, icon: "person"
+              = menu.divider
+              = menu.item "Sair", session_path, icon: "box-arrow-right", method: :delete
+          - else
+            = ui.button "Entrar", url: new_session_path, icon: "box-arrow-in-right"
+            = ui.button "Criar conta", url: new_registration_path, variant: :primary
     = ui.flash_messages(flash)
-    = yield
+    %main.container.pb-5
+      = yield
     -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
     = yield :modals

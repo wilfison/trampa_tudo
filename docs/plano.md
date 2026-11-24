@@ -47,17 +47,17 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 - [x] `rails new trampa_tudo -d postgresql`, dotenv e `database.yml`
 - [x] pt-BR desde o início: `rails-i18n`, `config.i18n.default_locale = :"pt-BR"` e `config.time_zone = "Brasilia"`
-- [ ] Localização
+- [x] Localização
   - [x] `Municipality`: `name`, `state` (UF), índice único em `(name, state)`
   - [x] `Locality`: `name`, `municipality_id`, `position` (ordem na lista, com a cidade primeiro), índice único em `(municipality_id, name)`
   - [x] Seed idempotente cria Prainha/PA, a localidade "Prainha (Sede)" e as comunidades
-  - [ ] Formulários mostram só o select de localidade; sem select de município enquanto houver um só
-- [ ] `bin/rails g authentication` (gera `User`, `Session`, login e reset de senha)
-- [ ] Cadastro: o generator não cria signup, então adicionar `RegistrationsController`
-- [ ] `User`: `name`, `email_address`, `password_digest`, `phone`, `locality_id`, `bio` (opcional, curta)
-  - [ ] Normalizar telefone em E.164 com `normalizes` (só dígitos, prefixo `+55`), sem gem
-  - [ ] Validar como celular brasileiro por regex: DDD, 9 e oito dígitos
-  - [ ] Página "Meu perfil" para editar os dados
+  - [x] Formulários mostram só o select de localidade; sem select de município enquanto houver um só
+- [x] `bin/rails g authentication` (gera `User`, `Session`, login e reset de senha)
+- [x] Cadastro: o generator não cria signup, então adicionar `RegistrationsController`
+- [x] `User`: `name`, `email_address`, `password_digest`, `phone`, `locality_id`, `bio` (opcional, até 280 caracteres); localidade obrigatória e celular opcional no cadastro (o gate da etapa 2 cobra o celular)
+  - [x] Normalizar telefone em E.164 com `normalizes` (só dígitos, prefixo `+55`), sem gem
+  - [x] Validar como celular brasileiro por regex: DDD, 9 e oito dígitos
+  - [x] Página "Meu perfil" para editar os dados
 - [ ] `JobPosting`: `title`, `description`, `user_id`, `locality_id`, `employment_type` (CLT, freela, bico...), `work_mode` (presencial, remoto, híbrido), `salary` (texto livre, opcional)
   - [ ] A localidade vem pré-selecionada com a do autor, mas ele pode escolher qualquer outra
   - [ ] O município da vaga vem da localidade (`locality.municipality`), sem coluna própria

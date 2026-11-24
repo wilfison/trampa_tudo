@@ -1,0 +1,15 @@
+<% password_digest = BCrypt::Password.create("password") %>
+
+maria:
+  name: Maria Souza
+  email_address: maria@example.com
+  password_digest: <%= password_digest %>
+  phone: "+5593991234567"
+  locality: sede
+  bio: Cozinheira e diarista.
+
+joao:
+  name: João Lima
+  email_address: joao@example.com
+  password_digest: <%= password_digest %>
+  locality: pacoval

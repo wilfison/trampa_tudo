@@ -1,0 +1,65 @@
+require "test_helper"
+
+class UserTest < ActiveSupport::TestCase
+  def build_user(**attributes)
+    User.new(name: "Ana", email_address: "ana@example.com", password: "segredo123",
+             locality: localities(:sede), **attributes)
+  end
+
+  test "é válido com nome, e-mail, senha e localidade" do
+    assert build_user.valid?
+  end
+
+  test "exige nome e localidade" do
+    user = build_user(name: " ", locality: nil)
+
+    assert_not user.valid?
+    assert_includes user.errors[:name], "não pode ficar em branco"
+    assert user.errors[:locality].any?
+  end
+
+  test "normaliza o e-mail e não repete" do
+    user = build_user(email_address: " MARIA@Example.com ")
+
+    assert_equal "maria@example.com", user.email_address
+    assert_not user.valid?
+    assert user.errors[:email_address].any?
+  end
+
+  test "celular é opcional" do
+    assert build_user(phone: "").valid?
+    assert_nil build_user(phone: " ").phone
+  end
+
+  test "normaliza o celular em E.164" do
+    assert_equal "+5593991234567", build_user(phone: "(93) 99123-4567").phone
+    assert_equal "+5593991234567", build_user(phone: "+55 93 99123-4567").phone
+    assert_equal "+5593991234567", build_user(phone: "5593991234567").phone
+  end
+
+  test "aceita só celular brasileiro com DDD" do
+    assert build_user(phone: "93991234567").valid?
+
+    [ "9912345678", "9391234567", "0393991234567", "03991234567", "939912345678" ].each do |phone|
+      user = build_user(phone: phone)
+
+      assert_not user.valid?, "#{phone} não deveria ser válido"
+      assert_includes user.errors[:phone], "precisa ser um celular com DDD, ex.: (93) 99999-9999"
+    end
+  end
+
+  test "bio é opcional e curta" do
+    assert_nil build_user(bio: "  ").bio
+    assert build_user(bio: "a" * User::BIO_MAX_LENGTH).valid?
+    assert_not build_user(bio: "a" * (User::BIO_MAX_LENGTH + 1)).valid?
+  end
+
+  test "senha tem no mínimo 8 caracteres" do
+    assert_not build_user(password: "1234567").valid?
+    assert build_user(password: "12345678").valid?
+  end
+
+  test "localidade com usuários não pode ser apagada" do
+    assert_not localities(:sede).destroy
+  end
+end

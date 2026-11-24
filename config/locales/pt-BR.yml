@@ -1,7 +1,11 @@
 pt-BR:
-  hello: "Olá, mundo"
-
   activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            phone:
+              mobile_phone: "precisa ser um celular com DDD, ex.: (93) 99999-9999"
     models:
       municipality:
         one: Município
@@ -9,6 +13,9 @@ pt-BR:
       locality:
         one: Localidade
         other: Localidades
+      user:
+        one: Usuário
+        other: Usuários
     attributes:
       municipality:
         name: Nome
@@ -18,3 +25,12 @@ pt-BR:
         name: Nome
         municipality: Município
         position: Posição
+      user:
+        name: Nome
+        email_address: E-mail
+        password: Senha
+        password_confirmation: Confirmação da senha
+        phone: Celular
+        locality: Localidade
+        locality_id: Localidade
+        bio: Bio

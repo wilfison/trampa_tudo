@@ -1,0 +1,43 @@
+.row.justify-content-center
+  .col-md-8.col-lg-6
+    = ui.page_header(title: "Criar conta", icon: "person-plus",
+                     subtitle: "Com uma conta você posta vagas e se candidata às vagas de outras pessoas.")
+
+    = form_with model: @user, url: registration_path do |form|
+      = render "shared/form_errors", record: @user
+
+      = ui.section(title: "Seus dados") do
+        .mb-3
+          = form.label :name, class: "form-label"
+          = form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 100,
+                            class: "form-control"
+        .mb-3
+          = form.label :email_address, class: "form-label"
+          = form.email_field :email_address, required: true, autocomplete: "username", class: "form-control"
+        .mb-3
+          = form.label :locality_id, class: "form-label"
+          = locality_select(form)
+        .mb-0
+          = form.label :phone, class: "form-label"
+          = form.telephone_field :phone, value: phone_field_value(@user), autocomplete: "tel-national",
+                                 placeholder: "(93) 99999-9999",
+                                 class: "form-control", aria: { describedby: "phone-help" }
+          .form-text#phone-help Opcional por enquanto. Celular com DDD.
+
+      = ui.section(title: "Senha") do
+        .mb-3
+          = form.label :password, class: "form-label"
+          = form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+                                minlength: User::PASSWORD_MIN_LENGTH,
+                                class: "form-control"
+        .mb-0
+          = form.label :password_confirmation, class: "form-label"
+          = form.password_field :password_confirmation, required: true, autocomplete: "new-password",
+                                maxlength: 72, minlength: User::PASSWORD_MIN_LENGTH, class: "form-control"
+
+      = ui.button "Criar conta", variant: :primary, type: :submit, class: "w-100",
+                                 data: { turbo_submits_with: "Criando..." }
+
+    %p.text-center.small.mt-3
+      Já tem conta?
+      = link_to "Entrar", new_session_path

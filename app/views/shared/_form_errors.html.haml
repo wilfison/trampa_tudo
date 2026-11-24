@@ -1,0 +1,8 @@
+- if record.errors.any?
+  = ui.alert(variant: :danger) do
+    %p.mb-1.fw-semibold
+      = ui.icon("x-circle", class: "me-1")
+      Corrija os campos abaixo:
+    %ul.mb-0
+      - record.errors.full_messages.each do |message|
+        %li= message

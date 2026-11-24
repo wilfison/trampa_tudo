@@ -27,6 +27,7 @@ Ao rodar `bin/dev` em background, encerre também os processos filhos (`esbuild`
 
 - PostgreSQL roda em container Docker em `127.0.0.1:5432`.
 - Credenciais vêm de `TT_DATABASE_HOST`, `TT_DATABASE_PORT` (opcional, padrão 5432), `TT_DATABASE_USERNAME` e `TT_DATABASE_PASSWORD`, lidas do `.env` (gitignored; modelo em `.env.example`) pela gem `dotenv`, carregada só em development/test.
+- Em production, o boot também exige `TT_APP_HOST` (host dos links nos e-mails) e `TT_MAILER_FROM` (remetente), ou `credentials.app.host` / `credentials.mailer.from`. Development e test usam valores fixos nos arquivos de ambiente.
 - `config/app_config.rb` (`AppConfig.fetch` / `fetch_with_default`) lê a variável de ENV e, se ausente, cai em `Rails.application.credentials` pelo caminho indicado (ex.: `:database, :host`); levanta `KeyError` se nenhum existir. Use esse helper para novas configurações sensíveis. Ele é carregado em `config/application.rb` antes do Rails, por isso funciona no ERB do `database.yml`.
 - Multi-database: em development há `primary` (`trampa_tudo_development`), `queue` (Solid Queue, `db/queue_migrate`/`queue_schema.rb`) e `cable` (Solid Cable). Production adiciona `cache` (Solid Cache). Test usa um único banco (`trampa_tudo_test`).
 - Solid Queue é o adapter de Active Job em development e production; em produção roda dentro do Puma (`SOLID_QUEUE_IN_PUMA`, deploy via Kamal em `config/deploy.yml`).

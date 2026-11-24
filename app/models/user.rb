@@ -1,0 +1,31 @@
+class User < ApplicationRecord
+  BIO_MAX_LENGTH = 280
+  PASSWORD_MIN_LENGTH = 8
+  # Celular brasileiro em E.164: +55, DDD (sem zero) e 9 seguido de oito dígitos.
+  MOBILE_PHONE_FORMAT = /\A\+55[1-9]{2}9\d{8}\z/
+
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+  belongs_to :locality
+
+  normalizes :name, with: ->(name) { name.squish }
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :phone, with: ->(phone) { normalize_phone(phone) }
+  normalizes :bio, with: ->(bio) { bio.strip.presence }
+
+  validates :name, presence: true, length: { maximum: 100 }
+  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  validates :phone, format: { with: MOBILE_PHONE_FORMAT, allow_nil: true, message: :mobile_phone }
+  validates :bio, length: { maximum: BIO_MAX_LENGTH }
+  validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
+
+  # Só dígitos, com +55 na frente. Aceita o número com ou sem o 55 do país
+  # (12 ou 13 dígitos começando com 55); vazio vira nil.
+  def self.normalize_phone(phone)
+    digits = phone.gsub(/\D/, "")
+    return if digits.empty?
+
+    digits = digits.delete_prefix("55") if digits.start_with?("55") && digits.length >= 12
+    "+55#{digits}"
+  end
+end

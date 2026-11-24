@@ -1,0 +1,13 @@
+.row.justify-content-center
+  .col-md-7.col-lg-5
+    = ui.page_header(title: "Esqueci minha senha", icon: "key",
+                     subtitle: "Enviamos um link para você criar uma nova senha.")
+
+    = ui.card do
+      = form_with url: passwords_path do |form|
+        .mb-3
+          = form.label :email_address, "E-mail", class: "form-label"
+          = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+                             value: params[:email_address], class: "form-control"
+        = ui.button "Enviar link", variant: :primary, type: :submit, class: "w-100",
+                                   data: { turbo_submits_with: "Enviando..." }

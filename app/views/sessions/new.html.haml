@@ -1,0 +1,20 @@
+.row.justify-content-center
+  .col-md-7.col-lg-5
+    = ui.page_header(title: "Entrar", icon: "box-arrow-in-right")
+
+    = ui.card do |card|
+      = form_with url: session_path do |form|
+        .mb-3
+          = form.label :email_address, "E-mail", class: "form-label"
+          = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+                             value: params[:email_address], class: "form-control"
+        .mb-3
+          = form.label :password, "Senha", class: "form-label"
+          = form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
+                                class: "form-control"
+        = ui.button "Entrar", variant: :primary, type: :submit, class: "w-100",
+                              data: { turbo_submits_with: "Entrando..." }
+      - card.footer do
+        .d-flex.justify-content-between.small
+          = link_to "Esqueci minha senha", new_password_path(email_address: params[:email_address])
+          = link_to "Criar conta", new_registration_path
