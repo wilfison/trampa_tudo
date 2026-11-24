@@ -31,8 +31,19 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # E-mails vão para o SMTP local (MailHog, interface em http://localhost:8025),
+  # que captura tudo sem entregar. Sem autenticação nem STARTTLS, como no sirca.
+  # Falha de envio aparece no log do job (Solid Queue) em vez de sumir.
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: AppConfig.fetch_with_default("TT_SMTP_ADDRESS", :smtp, :address, default: "localhost"),
+    port: AppConfig.fetch_with_default("TT_SMTP_PORT", :smtp, :port, default: 1025).to_i,
+    authentication: nil,
+    enable_starttls_auto: false,
+    open_timeout: 5,
+    read_timeout: 5
+  }
+  config.action_mailer.raise_delivery_errors = true
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
