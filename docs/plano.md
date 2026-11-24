@@ -46,7 +46,7 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 **Objetivo:** criar conta, postar vaga, se candidatar e ver os candidatos.
 
 - [x] `rails new trampa_tudo -d postgresql`, dotenv e `database.yml`
-- [ ] pt-BR desde o início: `rails-i18n`, `config.i18n.default_locale = :"pt-BR"` e `config.time_zone = "Brasilia"`
+- [x] pt-BR desde o início: `rails-i18n`, `config.i18n.default_locale = :"pt-BR"` e `config.time_zone = "Brasilia"`
 - [ ] Localização
   - [ ] `Municipality`: `name`, `state` (UF), índice único em `(name, state)`
   - [ ] `Locality`: `name`, `municipality_id`, `position` (ordem na lista, com a cidade primeiro), índice único em `(municipality_id, name)`
