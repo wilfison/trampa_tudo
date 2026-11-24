@@ -4,6 +4,17 @@
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
+  # N+1 falha o teste de integração (passa pelo middleware do Bullet). Ele só
+  # detecta N+1 com 2 ou mais registros: teste de tela que lista precisa deles.
+  # Eager load sem uso e counter cache ficam só no aviso de development, para
+  # não quebrar teste por sugestão de otimização.
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.raise = true
+    Bullet.unused_eager_loading_enable = false
+    Bullet.counter_cache_enable = false
+  end
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # While tests run files are not watched, reloading is not necessary.

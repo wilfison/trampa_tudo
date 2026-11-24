@@ -1,6 +1,15 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  # Bullet (N+1, eager load sem uso, counter cache faltando). Sem footer nem
+  # alerta: o aviso sai em log/bullet.log e no `bin/dev-browser bullet`, e o HTML
+  # injetado apareceria nos screenshots e no `text` da verificação visual.
+  config.after_initialize do
+    Bullet.enable        = true
+    Bullet.bullet_logger = true
+    Bullet.rails_logger  = true
+  end
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.

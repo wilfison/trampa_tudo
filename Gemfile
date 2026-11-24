@@ -68,6 +68,9 @@ group :development, :test do
 
   # HAML linter [https://github.com/sds/haml-lint]
   gem "haml_lint", require: false
+
+  # Detecta N+1 e eager load sem uso [https://github.com/flyerhzm/bullet]
+  gem "bullet"
 end
 
 group :development do
