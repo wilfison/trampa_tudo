@@ -6,14 +6,14 @@
 
 // Funções e variáveis do Bootstrap antes do resto, para os parts usarem
 // $gray-*, $box-shadow e os mixins (button-variant).
-@import "bootstrap/scss/functions";
-@import "bootstrap/scss/variables";
-@import "bootstrap/scss/bootstrap";
-@import "bootstrap-icons/font/bootstrap-icons";
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons';
 
 // Classes do TrampaTudo usadas pelos componentes ui.* (docs/componentes-ui.md).
-@import "./parts/animations";
-@import "./parts/buttons";
-@import "./parts/layout";
-@import "./parts/miscs";
-@import "./parts/notification";
+@import './parts/animations';
+@import './parts/buttons';
+@import './parts/layout';
+@import './parts/miscs';
+@import './parts/notification';

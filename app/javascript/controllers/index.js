@@ -2,10 +2,10 @@
 // Run that command whenever you add a new controller or create them with
 // ./bin/rails generate stimulus controllerName
 
-import { application } from "./application"
+import { application } from './application'
 
-import DestroyConfirmController from "./destroy_confirm_controller"
-application.register("destroy-confirm", DestroyConfirmController)
+import DestroyConfirmController from './destroy_confirm_controller'
+application.register('destroy-confirm', DestroyConfirmController)
 
-import HelloController from "./hello_controller"
-application.register("hello", HelloController)
+import HelloController from './hello_controller'
+application.register('hello', HelloController)
