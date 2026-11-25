@@ -1,6 +1,8 @@
 # Candidatar-se e retirar a candidatura, sempre do usuário logado.
 class JobApplicationsController < ApplicationController
+  # Antes do gate: vaga inexistente dá 404 em vez de virar a página de retorno.
   before_action :set_job_posting
+  require_complete_profile only: :create
 
   def create
     job_application = @job_posting.job_applications.new(user: Current.user)
@@ -22,11 +24,19 @@ class JobApplicationsController < ApplicationController
   end
 
   private
-    # Sem login, volta para a página da vaga depois de entrar. O padrão guarda
-    # request.url, que aqui é um POST/DELETE sem rota GET.
+    # Depois de entrar ou de completar o perfil, volta para a página da vaga: o
+    # padrão guarda request.url, que aqui é um POST/DELETE sem rota GET.
     def request_authentication
-      session[:return_to_after_authenticating] = job_posting_url(params[:job_posting_id])
+      session[:return_to_after_authenticating] = job_posting_return_url
       redirect_to new_session_path
+    end
+
+    def return_url_after_completing_profile
+      job_posting_return_url
+    end
+
+    def job_posting_return_url
+      job_posting_url(params[:job_posting_id])
     end
 
     def set_job_posting

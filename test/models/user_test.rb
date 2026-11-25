@@ -81,4 +81,12 @@ class UserTest < ActiveSupport::TestCase
 
     assert_nil User.find_by_password_reset_token(token)
   end
+
+  test "perfil completo exige e-mail confirmado e celular" do
+    assert users(:maria).profile_complete?
+    assert_not users(:lucas).profile_complete?
+
+    users(:lucas).email_verified_at = Time.current
+    assert_not users(:lucas).profile_complete?
+  end
 end

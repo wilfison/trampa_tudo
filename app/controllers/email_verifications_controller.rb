@@ -12,7 +12,11 @@ class EmailVerificationsController < ApplicationController
   def create
     case result = Current.user.verify_email_code(params[:code])
     when :verified
-      redirect_to after_authentication_url, notice: "E-mail confirmado."
+      if completing_profile?
+        redirect_to_next_profile_step Current.user, notice: "E-mail confirmado."
+      else
+        redirect_to after_authentication_url, notice: "E-mail confirmado."
+      end
     else
       flash.now[:alert] = failure_message(result)
       render :show, status: :unprocessable_content
@@ -26,7 +30,13 @@ class EmailVerificationsController < ApplicationController
 
   private
     def redirect_verified_user
-      redirect_to root_path, notice: "Seu e-mail já está confirmado." if Current.user.email_verified?
+      return unless Current.user.email_verified?
+
+      if completing_profile?
+        redirect_to_next_profile_step Current.user
+      else
+        redirect_to root_path, notice: "Seu e-mail já está confirmado."
+      end
     end
 
     def failure_message(result)

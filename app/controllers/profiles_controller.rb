@@ -10,6 +10,9 @@ class ProfilesController < ApplicationController
   end
 
   def update
+    # Current.user ainda tem os dados de antes do update: perfil já completo é
+    # chave de retorno esquecida de um fluxo abandonado, não um fluxo em andamento.
+    clear_profile_completion_return if Current.user.profile_complete?
     @user.assign_attributes(profile_params)
 
     if email_change_authorized? && @user.save
@@ -17,6 +20,8 @@ class ProfilesController < ApplicationController
         after_email_change
         redirect_to email_verification_path, status: :see_other,
                                              notice: "Perfil atualizado. Enviamos um código para o novo e-mail."
+      elsif completing_profile?
+        redirect_to_next_profile_step @user, notice: "Perfil atualizado.", status: :see_other
       else
         redirect_to edit_profile_path, notice: "Perfil atualizado.", status: :see_other
       end

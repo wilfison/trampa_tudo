@@ -39,6 +39,7 @@ module Authentication
     end
 
     def start_new_session_for(user)
+      clear_profile_completion_return
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
         cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
@@ -46,6 +47,7 @@ module Authentication
     end
 
     def terminate_session
+      clear_profile_completion_return
       Current.session.destroy
       cookies.delete(:session_id)
     end

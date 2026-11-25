@@ -29,6 +29,10 @@ class User < ApplicationRecord
   validates :bio, length: { maximum: BIO_MAX_LENGTH }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
 
+  def profile_complete?
+    email_verified? && phone.present?
+  end
+
   # Só dígitos, com +55 na frente. Aceita o número com ou sem o 55 do país
   # (12 ou 13 dígitos começando com 55); vazio vira nil.
   def self.normalize_phone(phone)

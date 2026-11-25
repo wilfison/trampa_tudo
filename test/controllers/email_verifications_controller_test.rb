@@ -3,7 +3,7 @@ require "test_helper"
 class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
   include ActionMailer::TestHelper
 
-  setup { @user = users(:joao) }
+  setup { @user = users(:lucas) }
 
   test "exige login" do
     get email_verification_path
@@ -18,7 +18,7 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[name='code'][autocomplete='one-time-code']"
-    assert_select ".site-verify-email", count: 0
+    assert_select ".site-complete-profile", count: 0
   end
 
   test "quem já confirmou vai para a home" do
@@ -76,7 +76,7 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
 
-    assert_select ".site-verify-email a[href='#{email_verification_path}']"
+    assert_select ".site-complete-profile a[href='#{email_verification_path}']"
   end
 
   test "o alerta não aparece para quem confirmou" do
@@ -84,6 +84,6 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
 
-    assert_select ".site-verify-email", count: 0
+    assert_select ".site-complete-profile", count: 0
   end
 end

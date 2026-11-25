@@ -85,10 +85,10 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] `rate_limit` no reenvio e na conferência
   - [x] `users.email_verified_at`
   - [x] Trocar o e-mail (no perfil, com a senha atual) exige nova verificação
-- [ ] Concern `RequiresCompleteProfile` nos controllers de postar e candidatar
-  - [ ] Exige e-mail verificado e celular
-  - [ ] Redireciona para "Complete seu perfil" e volta à ação original depois
-- [ ] Navegação e leitura das vagas continuam livres
+- [x] Concern `RequiresCompleteProfile` nos controllers de postar e candidatar
+  - [x] Exige e-mail verificado e celular
+  - [x] Redireciona para o passo que falta (confirmar e-mail, depois celular no perfil) e volta à página original depois
+- [x] Navegação e leitura das vagas continuam livres
 - [ ] `rate_limit` em cadastro, login, criação de vaga e candidatura
 - [ ] Admin mínimo
   - [ ] `users.admin` (boolean) e namespace `/admin` protegido

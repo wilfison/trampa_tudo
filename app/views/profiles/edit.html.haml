@@ -29,7 +29,10 @@
         .mb-3
           = form.label :phone, class: "form-label"
           = form.telephone_field :phone, value: phone_field_value(@user), autocomplete: "tel-national",
-                                 placeholder: "(93) 99999-9999", class: "form-control"
+                                 placeholder: "(93) 99999-9999", class: "form-control",
+                                 aria: { describedby: "phone-help" }
+          .form-text#phone-help
+            Obrigatório para publicar vagas e se candidatar.
         .mb-0
           = form.label :bio, class: "form-label"
           = form.text_area :bio, rows: 3, maxlength: User::BIO_MAX_LENGTH, class: "form-control",

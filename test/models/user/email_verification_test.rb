@@ -1,7 +1,7 @@
 require "test_helper"
 
 class User::EmailVerificationTest < ActiveSupport::TestCase
-  setup { @user = users(:joao) }
+  setup { @user = users(:lucas) }
 
   test "o código certo confirma o e-mail e limpa o código" do
     code = @user.generate_email_verification_code!

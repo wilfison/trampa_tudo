@@ -2,11 +2,11 @@ require "test_helper"
 
 class EmailVerificationMailerTest < ActionMailer::TestCase
   test "manda um código que confirma o e-mail" do
-    user = users(:joao)
+    user = users(:lucas)
 
     mail = EmailVerificationMailer.code(user)
 
-    assert_equal [ "joao@example.com" ], mail.to
+    assert_equal [ "lucas@example.com" ], mail.to
     code = mail.text_part.body.to_s[/\b\d{6}\b/]
     assert code
     assert_includes mail.html_part.body.to_s, code

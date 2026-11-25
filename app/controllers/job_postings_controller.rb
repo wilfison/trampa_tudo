@@ -1,6 +1,7 @@
-# Vagas. Ler é livre; criar exige login; editar e apagar, só o dono.
+# Vagas. Ler é livre; publicar exige perfil completo; editar e apagar, só o dono.
 class JobPostingsController < ApplicationController
   allow_unauthenticated_access only: :show
+  require_complete_profile only: %i[ new create ]
   before_action :set_own_job_posting, only: %i[ edit update destroy ]
 
   def show
