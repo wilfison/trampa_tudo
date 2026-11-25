@@ -1,0 +1,48 @@
+---
+type: Feature
+title: Autenticação, cadastro e senha
+description: Login por e-mail e senha com sessão em cookie assinado, cadastro próprio, redefinição de senha e troca de e-mail com a senha atual.
+resource: ../../app/controllers/concerns/authentication.rb
+tags: [conta, seguranca]
+generated:
+  by: claude-code/claude-opus-5-5
+  at: 2026-11-24T12:00:00Z
+sources:
+  - resource: ../../app/controllers/concerns/authentication.rb
+  - resource: ../../app/controllers/sessions_controller.rb
+  - resource: ../../app/controllers/registrations_controller.rb
+  - resource: ../../app/controllers/passwords_controller.rb
+  - resource: ../../app/controllers/profiles_controller.rb
+---
+
+# Visão geral
+
+A base é o `bin/rails g authentication` do Rails 8: models `User` e `Session`, `Current.session` / `Current.user` e o concern `Authentication`, incluído no `ApplicationController`. Todo controller exige login, a não ser que declare `allow_unauthenticated_access`. O generator não cria cadastro; o `RegistrationsController` é do projeto.
+
+# Sessão
+
+- Entrar cria um registro em `sessions` (com `user_agent` e `ip_address`) e grava `session_id` num cookie assinado, permanente, `httponly` e `same_site: :lax`.
+- A sessão só é retomada se o [usuário](../dominio/usuario.md) estiver ativo (`User.active`): suspender a conta derruba o acesso mesmo com cookie válido.
+- Quem não está logado e acessa uma página protegida é mandado para `/sessao/entrar`, e a URL fica guardada para voltar depois do login.
+- Login de conta suspensa é recusado com "Esta conta está suspensa.".
+
+# Telas
+
+| Rota | Controller | Observação |
+|---|---|---|
+| `/sessao/entrar` | `SessionsController#new/create` | login; `DELETE /sessao` sai |
+| `/cadastro` | `RegistrationsController` | nome, e-mail, senha, celular (opcional) e localidade; logado é redirecionado para a home |
+| `/senhas/esqueci` | `PasswordsController#new/create` | manda o link de redefinição; a resposta é a mesma exista ou não a conta |
+| `/senhas/:token/redefinir` | `PasswordsController#edit/update` | troca a senha e apaga todas as sessões |
+| `/perfil` | `ProfilesController` | nome, e-mail, celular, localidade e bio |
+
+Depois do cadastro, o app já loga a pessoa, manda o código de [verificação de e-mail](verificacao-de-email.md) e abre a tela de confirmação.
+
+# Decisões e armadilhas
+
+- **Senha em branco na redefinição** é recusada à mão: o `has_secure_password` ignora senha vazia num update, e o update "daria certo" sem trocar nada.
+- **Trocar o e-mail pede a senha atual**: sem isso, uma sessão roubada trocaria o e-mail e depois redefiniria a senha. Ao trocar, o app avisa o endereço antigo (`EmailVerificationMailer.email_changed`), encerra as outras sessões, zera a verificação e manda um código para o novo endereço.
+- O link de redefinição expira no prazo padrão do Rails e deixa de valer se o e-mail mudar (ver [usuário](../dominio/usuario.md#token-de-redefinição-de-senha)).
+- **E-mail duplicado em corrida** (dois cadastros simultâneos, ou troca de e-mail no perfil): o índice único levanta `RecordNotUnique`, tratado como erro de validação `:taken`.
+- O perfil edita uma instância própria do usuário (`User.find`), para um update inválido não alterar o `Current.user` mostrado no cabeçalho.
+- Login, cadastro, "esqueci a senha" e a atualização do perfil têm [limites de uso](limites-de-uso.md).

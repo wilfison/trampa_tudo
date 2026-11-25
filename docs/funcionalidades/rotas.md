@@ -1,0 +1,35 @@
+---
+type: Reference
+title: Rotas
+description: Mapa das URLs em português do app, com o controller e quem pode acessar cada uma.
+resource: ../../config/routes.rb
+generated:
+  by: claude-code/claude-opus-5-5
+  at: 2026-11-24T20:00:00Z
+---
+
+# Visão geral
+
+Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`), mas os nomes das rotas e dos controllers continuam em inglês (`new_job_posting_path` → `/vagas/nova`). A lista de vagas é a home, por isso `job_postings` não tem `index`.
+
+# Mapa
+
+| Caminho | Controller#ação | Acesso |
+|---|---|---|
+| `/` | `home#index` | livre |
+| `/sessao/entrar`, `POST /sessao`, `DELETE /sessao` | `sessions` | livre (sair exige login) |
+| `/cadastro` | `registrations#new/create` | só deslogado |
+| `/senhas/esqueci`, `/senhas/:token/redefinir` | `passwords` | livre |
+| `/confirmar-email`, `POST /confirmar-email/reenviar` | `email_verifications#show/create/resend` | logado |
+| `/perfil` | `profiles#edit/update` | logado |
+| `/vagas/:id` | `job_postings#show` | livre |
+| `/vagas/nova`, `POST /vagas` | `job_postings#new/create` | perfil completo |
+| `/vagas/:id/editar`, `PATCH`/`DELETE /vagas/:id` | `job_postings#edit/update/destroy` | dono |
+| `POST`/`DELETE /vagas/:id/candidatura` | `job_applications#create/destroy` | logado; criar exige perfil completo |
+| `/admin`, `/admin/vagas` | `admin/job_postings#index/destroy` | admin (404 para os outros) |
+| `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
+| `/up` | `rails/health#show` | health check |
+
+Detalhes por área: [autenticação](autenticacao.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
+
+As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga, candidatura, perfil, admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).

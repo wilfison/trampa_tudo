@@ -1,3 +1,11 @@
+---
+type: Convention
+title: Componentes de UI (ui.*)
+description: Regras, catálogo e passo a passo para criar os componentes Ruby chamados pelo helper ui nas views.
+resource: ../app/components/ui/
+tags: [frontend]
+---
+
 # Componentes de UI (`ui.*`)
 
 O markup que se repete nas telas vem de componentes em Ruby puro, chamados pelo helper `ui` (`UiHelper`). Cada componente é uma classe em `app/components/ui/`, filha de `Ui::Base`, e monta o HTML com `tag.*`, `link_to` e `safe_join`, sem partial. O catálogo fica no `Ui::Builder` (`app/components/ui/builder.rb`): um método por componente, cada um com um exemplo de uso em comentário.

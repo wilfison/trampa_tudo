@@ -1,3 +1,9 @@
+---
+type: Plan
+title: Plano de desenvolvimento
+description: Ideia inicial, decisões e etapas planejadas do TrampaTudo; é um guia, não uma especificação, e qualquer decisão pode mudar antes da implementação.
+---
+
 # TrampaTudo - Plano de desenvolvimento
 
 App web em Ruby on Rails onde pessoas criam conta, postam vagas de emprego e se candidatam a vagas de outras pessoas. Layout simples, no estilo de um fórum.
