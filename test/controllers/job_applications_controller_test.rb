@@ -105,4 +105,25 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "não candidata a vaga encerrada" do
+    sign_in_as users(:ana)
+    job_posting = job_postings(:encerrada)
+
+    assert_no_difference -> { JobApplication.count } do
+      post job_posting_job_application_path(job_posting)
+    end
+
+    assert_redirected_to job_posting_path(job_posting)
+    assert_equal "Esta vaga não recebe mais candidaturas.", flash[:alert]
+  end
+
+  test "retira a candidatura de vaga encerrada" do
+    job_postings(:pedreiro).close!
+    sign_in_as users(:joao)
+
+    assert_difference -> { JobApplication.count }, -1 do
+      delete job_posting_job_application_path(job_postings(:pedreiro))
+    end
+  end
 end

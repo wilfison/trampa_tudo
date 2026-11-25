@@ -1,4 +1,15 @@
 module JobPostingsHelper
+  def job_posting_status_badge(job_posting)
+    case job_posting.status
+    when :open
+      ui.badge "Aberta até #{l(job_posting.deadline_on, format: :short)}", variant: :success, icon: "calendar-check"
+    when :closed
+      ui.badge "Encerrada", variant: :secondary, icon: "lock"
+    when :expired
+      ui.badge "Prazo vencido", variant: :warning, icon: "calendar-x"
+    end
+  end
+
   # Rótulo do valor de um enum, do pt-BR.yml
   # (activerecord.attributes.job_posting/employment_type.clt).
   def enum_label(record, attribute)

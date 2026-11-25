@@ -8,6 +8,7 @@ pedreiro:
   salary: R$ 80 por dia
   job_applications_count: 2
   created_at: <%= 2.days.ago %>
+  deadline_on: <%= 20.days.from_now.to_date %>
 
 cozinheira:
   title: Cozinheira para restaurante
@@ -17,6 +18,7 @@ cozinheira:
   employment_type: clt
   work_mode: presencial
   created_at: <%= 1.day.ago %>
+  deadline_on: <%= 20.days.from_now.to_date %>
 
 eletricista:
   title: Eletricista para reforma
@@ -26,3 +28,27 @@ eletricista:
   employment_type: bico
   work_mode: presencial
   created_at: <%= 3.hours.ago %>
+  deadline_on: <%= 20.days.from_now.to_date %>
+
+# Encerrada pelo dono, ainda no prazo.
+encerrada:
+  title: Babá para as tardes
+  description: Cuidar de duas crianças.
+  user: maria
+  locality: sede
+  employment_type: temporario
+  work_mode: presencial
+  created_at: <%= 10.days.ago %>
+  deadline_on: <%= 20.days.from_now.to_date %>
+  closed_at: <%= 1.day.ago %>
+
+# Prazo venceu ontem.
+vencida:
+  title: Pescador para a safra
+  description: Barco no rio Amazonas.
+  user: joao
+  locality: pacoval
+  employment_type: temporario
+  work_mode: presencial
+  created_at: <%= 31.days.ago %>
+  deadline_on: <%= 1.day.ago.to_date %>

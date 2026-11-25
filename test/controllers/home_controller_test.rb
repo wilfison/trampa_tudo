@@ -48,4 +48,12 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".list-group-item", text: /Ajudante de pedreiro.*1 candidatura\b/m
   end
+
+  test "esconde as vagas encerradas e as vencidas" do
+    get root_path
+
+    assert_select "a", text: "Babá para as tardes", count: 0
+    assert_select "a", text: "Pescador para a safra", count: 0
+    assert_select "a", text: "Ajudante de pedreiro"
+  end
 end

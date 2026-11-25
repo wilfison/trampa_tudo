@@ -19,9 +19,21 @@
       .col-sm-6.mb-3
         = form.label :work_mode, class: "form-label"
         = enum_select(form, :work_mode, prompt: "Selecione a modalidade")
-    .mb-3
-      = form.label :locality_id, class: "form-label"
-      = locality_select(form)
+    .row
+      .col-sm-6.mb-3
+        = form.label :locality_id, class: "form-label"
+        = locality_select(form)
+      .col-sm-6.mb-3
+        = form.label :deadline_on, class: "form-label"
+        -#
+          O prazo gravado de uma vaga vencida fica abaixo de hoje: sem ele no min, o
+          navegador barra a edição de outro campo. O intervalo é conferido no model.
+        = form.date_field :deadline_on, required: true,
+                                        min: [ job_posting.deadline_on_in_database, Date.current ].compact.min,
+                                        max: Date.current + JobPosting::MAX_DURATION, class: "form-control",
+                                        aria: { describedby: "deadline-help" }
+        .form-text#deadline-help
+          Até #{JobPosting::MAX_DURATION} dias. Depois a vaga sai da lista, e você pode renovar.
     .mb-0
       = form.label :salary, class: "form-label"
       = form.text_field :salary, maxlength: JobPosting::SALARY_MAX_LENGTH, class: "form-control",

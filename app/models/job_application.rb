@@ -9,6 +9,7 @@ class JobApplication < ApplicationRecord
 
   validate :not_own_job_posting
   validate :not_already_applied
+  validate :job_posting_open, on: :create
 
   private
     def not_own_job_posting
@@ -21,5 +22,9 @@ class JobApplication < ApplicationRecord
       return unless new_record? && job_posting_id && user_id
 
       errors.add(:base, :already_applied) if JobApplication.exists?(job_posting_id:, user_id:)
+    end
+
+    def job_posting_open
+      errors.add(:base, :job_posting_closed) if job_posting && !job_posting.open?
     end
 end

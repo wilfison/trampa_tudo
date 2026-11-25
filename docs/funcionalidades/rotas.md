@@ -26,6 +26,9 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/vagas/:id` | `job_postings#show` | livre |
 | `/vagas/nova`, `POST /vagas` | `job_postings#new/create` | perfil completo |
 | `/vagas/:id/editar`, `PATCH`/`DELETE /vagas/:id` | `job_postings#edit/update/destroy` | dono |
+| `PATCH /vagas/:id/encerrar`, `PATCH /vagas/:id/renovar` | `job_postings#close/renew` | dono |
+| `/minhas-vagas` | `my_job_postings#index` | logado |
+| `/minhas-candidaturas` | `my_job_applications#index` | logado |
 | `POST`/`DELETE /vagas/:id/candidatura` | `job_applications#create/destroy` | logado; criar exige perfil completo |
 | `/admin`, `/admin/vagas` | `admin/job_postings#index/destroy` | admin (404 para os outros) |
 | `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
@@ -33,4 +36,4 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 
 Detalhes por área: [autenticação](autenticacao.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [LGPD](lgpd.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
 
-As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga, candidatura, perfil (inclusive a exclusão da conta), admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).
+As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga (inclusive encerrar e renovar), candidatura, perfil (inclusive a exclusão da conta), admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).

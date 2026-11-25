@@ -113,9 +113,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "exclui a conta com a senha atual, junto com as vagas e as candidaturas recebidas" do
     sign_in_as @user
-    # Duas vagas: o Bullet só acusa N+1 na cascata com 2 ou mais registros.
-    JobPosting.create!(user: @user, locality: localities(:sede), title: "Faxina", description: "Casa pequena.",
-                       employment_type: :diaria, work_mode: :presencial)
+    # Maria tem duas vagas (pedreiro e encerrada): o Bullet só acusa N+1 na cascata com 2 ou mais.
     posting_ids = @user.job_postings.ids
 
     assert_difference -> { User.count } => -1, -> { JobPosting.count } => -2, -> { JobApplication.count } => -2 do

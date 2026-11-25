@@ -204,4 +204,141 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-warning", /conta do autor está suspensa/
     assert_select "form[action='#{job_posting_job_application_path(job_posting)}']", count: 0
   end
+
+  test "create grava o prazo escolhido" do
+    sign_in_as @owner
+
+    post job_postings_path, params: { job_posting: valid_params[:job_posting].merge(deadline_on: Date.current + 10) }
+
+    assert_equal Date.current + 10, @owner.job_postings.recent.first.deadline_on
+  end
+
+  test "create com prazo acima de 60 dias mostra o erro" do
+    sign_in_as @owner
+
+    assert_no_difference -> { JobPosting.count } do
+      post job_postings_path, params: { job_posting: valid_params[:job_posting].merge(deadline_on: Date.current + 61) }
+    end
+
+    assert_response :unprocessable_content
+    assert_select ".alert-danger", /Prazo pode ser no máximo 60 dias/
+    assert_select "input.is-invalid[name='job_posting[deadline_on]']"
+  end
+
+  test "new vem com o prazo padrão e os limites no campo" do
+    sign_in_as @owner
+
+    get new_job_posting_path
+
+    assert_select "input[type=date][name='job_posting[deadline_on]'][value='#{Date.current + 30}']" \
+                  "[min='#{Date.current}'][max='#{Date.current + 60}']"
+  end
+
+  test "o dono encerra a vaga" do
+    sign_in_as @owner
+
+    patch close_job_posting_path(@job_posting)
+
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_response :see_other
+    assert_equal "Vaga encerrada.", flash[:notice]
+    assert @job_posting.reload.closed?
+  end
+
+  test "o dono renova e reabre a vaga encerrada" do
+    sign_in_as @owner
+    job_posting = job_postings(:encerrada)
+
+    patch renew_job_posting_path(job_posting)
+
+    assert_redirected_to job_posting_path(job_posting)
+    assert_match(/Prazo renovado até/, flash[:notice])
+    assert job_posting.reload.open?
+    assert_equal Date.current + 30, job_posting.deadline_on
+  end
+
+  test "quem não é dono não encerra nem renova" do
+    sign_in_as users(:joao)
+
+    patch close_job_posting_path(@job_posting)
+    assert_response :not_found
+    patch renew_job_posting_path(job_postings(:encerrada))
+    assert_response :not_found
+
+    assert_not @job_posting.reload.closed?
+    assert job_postings(:encerrada).reload.closed?
+  end
+
+  test "encerrar e renovar exigem login" do
+    patch close_job_posting_path(@job_posting)
+
+    assert_redirected_to new_session_path
+    assert_not @job_posting.reload.closed?
+  end
+
+  test "o dono vê encerrar na vaga aberta e renovar na encerrada" do
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+    assert_select "form[action='#{close_job_posting_path(@job_posting)}']"
+    assert_select ".badge", /Aberta até/
+
+    get job_posting_path(job_postings(:encerrada))
+    assert_select "form[action='#{close_job_posting_path(job_postings(:encerrada))}']", 0
+    assert_select "form[action='#{renew_job_posting_path(job_postings(:encerrada))}']"
+    assert_select ".badge", "Encerrada"
+  end
+
+  test "vaga fechada é pública, com o selo e sem botão de candidatura" do
+    sign_in_as users(:ana)
+
+    get job_posting_path(job_postings(:vencida))
+
+    assert_response :success
+    assert_select ".badge", "Prazo vencido"
+    assert_select ".alert", /Esta vaga não recebe mais candidaturas/
+    assert_select "form[action='#{job_posting_job_application_path(job_postings(:vencida))}']", 0
+    assert_select "form[action='#{renew_job_posting_path(job_postings(:vencida))}']", 0
+  end
+
+  test "candidato de vaga encerrada ainda vê a candidatura e pode retirar" do
+    @job_posting.close!
+    sign_in_as users(:joao)
+
+    get job_posting_path(@job_posting)
+
+    assert_select ".alert", /Você se candidatou/
+    assert_select "form[action='#{job_posting_job_application_path(@job_posting)}'] input[value=delete]"
+  end
+
+  test "renovar não encurta prazo mais longo que o padrão" do
+    sign_in_as @owner
+    @job_posting.update!(deadline_on: Date.current + 50)
+
+    patch renew_job_posting_path(@job_posting)
+
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_match(/já tem prazo até/, flash[:alert])
+    assert_equal Date.current + 50, @job_posting.reload.deadline_on
+  end
+
+  test "edit de vaga vencida aceita o prazo gravado no campo" do
+    sign_in_as users(:joao)
+    job_posting = job_postings(:vencida)
+
+    get edit_job_posting_path(job_posting)
+
+    assert_select "input[name='job_posting[deadline_on]'][min='#{job_posting.deadline_on}']"
+  end
+
+  test "atualiza o título de vaga vencida sem mexer no prazo" do
+    sign_in_as users(:joao)
+    job_posting = job_postings(:vencida)
+
+    patch job_posting_path(job_posting), params: { job_posting: { title: "Pescador experiente",
+                                                                  deadline_on: job_posting.deadline_on } }
+
+    assert_redirected_to job_posting_path(job_posting)
+    assert_equal "Pescador experiente", job_posting.reload.title
+  end
 end

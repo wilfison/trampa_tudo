@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-24
+* **Update**: [vaga](/dominio/vaga.md) ganhou prazo (`deadline_on`), encerramento (`closed_at`), scope `open`, renovação e "Minhas vagas"; [candidatura](/dominio/candidatura.md) só em vaga aberta e "Minhas candidaturas"; [rotas](/funcionalidades/rotas.md) novas; [plano](/plano.md) marca o ciclo de vida da etapa 3.
 * **Creation**: [LGPD básica](/funcionalidades/lgpd.md) — termos de uso, política de privacidade, aceite no cadastro e exclusão da conta.
 * **Update**: [rotas](/funcionalidades/rotas.md), [autenticação](/funcionalidades/autenticacao.md), [limites de uso](/funcionalidades/limites-de-uso.md), [usuário](/dominio/usuario.md) e [vaga](/dominio/vaga.md) (`dependent: :delete_all` nas candidaturas); [plano](/plano.md) marca a LGPD básica, fechando a etapa 2.
 * **Update**: conferência contra o código corrigiu imprecisões em [rotas](/funcionalidades/rotas.md) (quais ações usam 303), [vaga](/dominio/vaga.md) (botões da página), [admin](/funcionalidades/admin.md) (trava de suspensão só no controller), [configuração](/infraestrutura/configuracao.md), [e-mail](/infraestrutura/e-mail.md), [frontend](/infraestrutura/frontend.md), [verificação de e-mail](/funcionalidades/verificacao-de-email.md), [dev-browser](/desenvolvimento/dev-browser.md) e [qualidade](/desenvolvimento/qualidade.md).

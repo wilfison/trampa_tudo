@@ -7,7 +7,7 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
     get admin_job_postings_path
 
     assert_response :success
-    assert_select ".admin-job-posting", 3
+    assert_select ".admin-job-posting", 5
     assert_select ".admin-job-posting", text: /Eletricista para reforma.*Autor suspenso/m
   end
 

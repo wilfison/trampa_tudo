@@ -34,6 +34,8 @@
             = ui.dropdown(label: Current.user.name, icon: "person-circle", menu_end: true,
                           class: "site-user-menu") do |menu|
               = menu.item "Meu perfil", edit_profile_path, icon: "person"
+              = menu.item "Minhas vagas", my_job_postings_path, icon: "briefcase"
+              = menu.item "Minhas candidaturas", my_job_applications_path, icon: "send"
               - if Current.user.admin?
                 = menu.item "Admin", admin_root_path, icon: "shield-lock"
               = menu.divider

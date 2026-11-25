@@ -39,4 +39,20 @@ class JobApplicationTest < ActiveSupport::TestCase
       users(:ana).destroy!
     end
   end
+
+  test "não se candidata a vaga encerrada nem vencida" do
+    %i[ encerrada vencida ].each do |name|
+      job_application = JobApplication.new(job_posting: job_postings(name), user: users(:ana))
+
+      assert_not job_application.valid?
+      assert_includes job_application.errors[:base], "Esta vaga não recebe mais candidaturas."
+    end
+  end
+
+  test "candidatura antiga segue válida depois que a vaga fecha" do
+    job_application = job_applications(:joao_pedreiro)
+    job_postings(:pedreiro).close!
+
+    assert job_application.reload.valid?
+  end
 end

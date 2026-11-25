@@ -14,7 +14,13 @@ Rails.application.routes.draw do
   # A lista de vagas é a home (root), por isso não há index.
   resources :job_postings, except: :index, path: "vagas", path_names: { new: "nova", edit: "editar" } do
     resource :job_application, only: %i[ create destroy ], path: "candidatura"
+    member do
+      patch :close, path: "encerrar"
+      patch :renew, path: "renovar"
+    end
   end
+  get "minhas-vagas", to: "my_job_postings#index", as: :my_job_postings
+  get "minhas-candidaturas", to: "my_job_applications#index", as: :my_job_applications
 
   namespace :admin do
     root "job_postings#index"

@@ -116,11 +116,11 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [ ] Redirecionar para `tel:+55...` ou `https://wa.me/55...` (`allow_other_host: true`)
   - [ ] Usar `data-turbo="false"` nos botões, porque o Turbo não segue redirect para `tel:`
 - [ ] Lista de candidatos mostra tentativas e data da última
-- [ ] `JobPosting`: `deadline_on` (obrigatório, padrão hoje + 30 dias, máximo 60) e `closed_at`
-  - [ ] Scope `open`: `closed_at` nulo e prazo não vencido
-  - [ ] Home mostra só vagas abertas; candidatura bloqueada em vaga fechada
-  - [ ] Ações "Encerrar vaga" e "Renovar prazo" para o dono
-- [ ] Páginas "Minhas vagas" e "Minhas candidaturas" (esta mostra se cada vaga segue aberta ou foi encerrada)
+- [x] `JobPosting`: `deadline_on` (obrigatório, padrão hoje + 30 dias, máximo 60) e `closed_at`
+  - [x] Scope `open`: `closed_at` nulo e prazo não vencido
+  - [x] Home mostra só vagas abertas; candidatura bloqueada em vaga fechada
+  - [x] Ações "Encerrar vaga" e "Renovar prazo" para o dono (renovar põe o prazo em hoje + 30 e reabre a vaga encerrada)
+- [x] Páginas "Minhas vagas" e "Minhas candidaturas" (esta mostra se cada vaga segue aberta ou foi encerrada)
 
 **Atenção:** os links `tel:` e `wa.me` revelam o número ao dono no momento do clique. O número não é exibido no app, mas não fica de fato oculto.
 

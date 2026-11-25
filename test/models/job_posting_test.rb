@@ -51,11 +51,11 @@ class JobPostingTest < ActiveSupport::TestCase
   end
 
   test "recent põe a mais nova primeiro" do
-    assert_equal [ job_postings(:eletricista), job_postings(:cozinheira), job_postings(:pedreiro) ], JobPosting.recent.to_a
+    assert_equal %i[ eletricista cozinheira pedreiro encerrada vencida ].map { job_postings(it) }, JobPosting.recent.to_a
   end
 
   test "apagar o usuário apaga as vagas dele" do
-    assert_difference -> { JobPosting.count }, -1 do
+    assert_difference -> { JobPosting.count }, -2 do
       users(:maria).destroy
     end
   end
@@ -71,5 +71,74 @@ class JobPostingTest < ActiveSupport::TestCase
   test "visible esconde as vagas de contas suspensas" do
     assert_includes JobPosting.visible, job_postings(:pedreiro)
     assert_not_includes JobPosting.visible, job_postings(:eletricista)
+  end
+
+  test "prazo padrão é hoje + 30 dias" do
+    assert_equal Date.current + 30, build_job_posting.deadline_on
+  end
+
+  test "prazo vai de hoje até hoje + 60 dias" do
+    assert build_job_posting(deadline_on: Date.current).valid?
+    assert build_job_posting(deadline_on: Date.current + 60).valid?
+
+    past = build_job_posting(deadline_on: Date.yesterday)
+    assert_not past.valid?
+    assert_includes past.errors[:deadline_on], "não pode ser uma data passada"
+
+    too_far = build_job_posting(deadline_on: Date.current + 61)
+    assert_not too_far.valid?
+    assert_includes too_far.errors[:deadline_on], "pode ser no máximo 60 dias a partir de hoje"
+
+    assert_not build_job_posting(deadline_on: nil).valid?
+  end
+
+  test "editar vaga vencida sem mexer no prazo é válido" do
+    job_posting = job_postings(:vencida)
+
+    assert job_posting.update(title: "Pescador experiente")
+  end
+
+  test "open esconde as vagas encerradas e as vencidas" do
+    today = build_job_posting(deadline_on: Date.current).tap(&:save!)
+
+    assert_equal [ today, job_postings(:eletricista), job_postings(:cozinheira), job_postings(:pedreiro) ].sort,
+                 JobPosting.open.to_a.sort
+  end
+
+  test "status: aberta, encerrada (mesmo vencida) e vencida" do
+    assert_equal :open, job_postings(:pedreiro).status
+    assert_equal :closed, job_postings(:encerrada).status
+    assert_equal :expired, job_postings(:vencida).status
+
+    job_postings(:vencida).update_columns(closed_at: Time.current)
+    assert_equal :closed, job_postings(:vencida).reload.status
+  end
+
+  test "close! encerra e renew! reabre com prazo de hoje + 30" do
+    job_posting = job_postings(:pedreiro)
+
+    job_posting.close!
+    assert job_posting.closed?
+    assert_not job_posting.open?
+
+    job_posting.renew!
+    assert job_posting.open?
+    assert_nil job_posting.closed_at
+    assert_equal Date.current + 30, job_posting.deadline_on
+  end
+
+  test "renew! reabre a vaga vencida" do
+    job_posting = job_postings(:vencida)
+
+    job_posting.renew!
+
+    assert job_posting.reload.open?
+  end
+
+  test "renovável quando encerrada ou com prazo menor que hoje + 30" do
+    assert job_postings(:encerrada).renewable?
+    assert job_postings(:vencida).renewable?
+    assert job_postings(:pedreiro).renewable?
+    assert_not build_job_posting(deadline_on: Date.current + 40).renewable?
   end
 end

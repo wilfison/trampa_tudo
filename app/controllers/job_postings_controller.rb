@@ -1,9 +1,9 @@
-# Vagas. Ler é livre; publicar exige perfil completo; editar e apagar, só o dono.
+# Vagas. Ler é livre; publicar exige perfil completo; editar, apagar, encerrar e renovar, só o dono.
 class JobPostingsController < ApplicationController
   allow_unauthenticated_access only: :show
   require_complete_profile only: %i[ new create ]
   rate_limit to: 5, within: 1.hour, only: :create, by: -> { Current.user.id }, with: :render_rate_limited_job_posting
-  before_action :set_own_job_posting, only: %i[ edit update destroy ]
+  before_action :set_own_job_posting, only: %i[ edit update destroy close renew ]
 
   def show
     # A ação é pública: authenticated? retoma a sessão, se houver.
@@ -50,6 +50,23 @@ class JobPostingsController < ApplicationController
     redirect_to root_path, notice: "Vaga excluída.", status: :see_other
   end
 
+  def close
+    @job_posting.close! unless @job_posting.closed?
+    redirect_to @job_posting, notice: "Vaga encerrada.", status: :see_other
+  end
+
+  def renew
+    # O botão só aparece se renovável, mas uma aba antiga ainda manda o PATCH.
+    unless @job_posting.renewable?
+      return redirect_to @job_posting, status: :see_other,
+                                       alert: "A vaga já tem prazo até #{l(@job_posting.deadline_on, format: :long)}."
+    end
+
+    @job_posting.renew!
+    redirect_to @job_posting, notice: "Prazo renovado até #{l(@job_posting.deadline_on, format: :long)}.",
+                              status: :see_other
+  end
+
   private
     # Busca só entre as vagas do usuário logado: vaga de outro dá 404.
     def set_own_job_posting
@@ -64,6 +81,6 @@ class JobPostingsController < ApplicationController
     end
 
     def job_posting_params
-      params.expect(job_posting: %i[ title description locality_id employment_type work_mode salary ])
+      params.expect(job_posting: %i[ title description locality_id employment_type work_mode salary deadline_on ])
     end
 end

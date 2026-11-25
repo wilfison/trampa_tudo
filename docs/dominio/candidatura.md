@@ -29,6 +29,7 @@ A candidatura liga um [usuário](usuario.md) a uma [vaga](vaga.md). Não tem men
 
 - O dono não se candidata à própria vaga (erro `:own_job_posting` em `:base`).
 - Não há candidatura repetida (erro `:already_applied` em `:base`, para a mensagem sair inteira).
+- Só se candidata a vaga aberta (`job_posting.open?`, erro `:job_posting_closed` em `:base`, só ao criar): a candidatura antiga segue válida depois que a vaga fecha.
 - Scope `visible`: esconde as candidaturas de contas suspensas.
 
 # Rotas
@@ -37,8 +38,9 @@ A candidatura liga um [usuário](usuario.md) a uma [vaga](vaga.md). Não tem men
 
 | Ação | Regras |
 |---|---|
-| Candidatar-se | exige [perfil completo](../funcionalidades/perfil-completo.md); até 20 por hora ([limites](../funcionalidades/limites-de-uso.md)); só em vaga `visible` |
-| Retirar | apaga o registro; vale mesmo com a vaga escondida pela suspensão do autor, que pode ser reativado |
+| Candidatar-se | exige [perfil completo](../funcionalidades/perfil-completo.md); até 20 por hora ([limites](../funcionalidades/limites-de-uso.md)); só em vaga `visible` e aberta |
+| Retirar | apaga o registro; vale mesmo com a vaga encerrada, vencida ou escondida pela suspensão do autor, que pode ser reativado |
+| Minhas candidaturas | `/minhas-candidaturas`, logado: cada vaga com o selo de estado; vaga de autor suspenso sai como "Indisponível", sem link (a página dá 404) |
 
 # Armadilhas tratadas
 

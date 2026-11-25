@@ -15,6 +15,12 @@ pt-BR:
             base:
               own_job_posting: Você não pode se candidatar à própria vaga.
               already_applied: Você já se candidatou a esta vaga.
+              job_posting_closed: Esta vaga não recebe mais candidaturas.
+        job_posting:
+          attributes:
+            deadline_on:
+              in_past: não pode ser uma data passada
+              too_far: pode ser no máximo %{count} dias a partir de hoje
     models:
       municipality:
         one: Município
@@ -63,6 +69,8 @@ pt-BR:
         salary: Salário
         job_applications: Candidaturas
         job_applications_count: Candidaturas
+        deadline_on: Prazo
+        closed_at: Encerrada em
       job_application:
         job_posting: Vaga
         user: Candidato
