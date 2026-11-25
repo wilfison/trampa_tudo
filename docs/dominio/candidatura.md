@@ -43,7 +43,7 @@ A candidatura liga um [usuário](usuario.md) a uma [vaga](vaga.md). Não tem men
 |---|---|
 | Candidatar-se | exige [perfil completo](../funcionalidades/perfil-completo.md); até 20 por hora ([limites](../funcionalidades/limites-de-uso.md)); só em vaga `visible` e aberta |
 | Retirar | apaga o registro; vale mesmo com a vaga encerrada, vencida ou escondida pela suspensão do autor, que pode ser reativado |
-| Minhas candidaturas | `/minhas-candidaturas`, logado: cada vaga com o selo de estado; vaga de autor suspenso sai como "Indisponível", sem link (a página dá 404) |
+| Minhas candidaturas | `/minhas-candidaturas`, logado, 20 por página: cada vaga com o selo de estado; vaga de autor suspenso sai como "Indisponível", sem link (a página dá 404) |
 
 # Contato
 

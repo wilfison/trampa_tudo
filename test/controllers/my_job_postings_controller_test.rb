@@ -34,4 +34,16 @@ class MyJobPostingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card", /Você ainda não publicou nenhuma vaga/
   end
+
+  test "pagina de 20 em 20" do
+    create_job_postings(19, user: users(:maria))
+    sign_in_as users(:maria)
+
+    get my_job_postings_path
+    assert_select ".list-group-item", 20
+    assert_select "nav.pagy-bootstrap li.next a[href=?]", my_job_postings_path(page: 2)
+
+    get my_job_postings_path(page: 2)
+    assert_select ".list-group-item", 1
+  end
 end

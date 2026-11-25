@@ -4,9 +4,8 @@ class CategoriesController < ApplicationController
 
   def show
     @category = Category.find_by!(slug: params[:id])
-    listed = @category.job_postings.visible.open
-    @total = listed.count
-    @job_postings = listed.recent.includes(:user, :locality).limit(HomeController::JOB_POSTINGS_LIMIT).load
+    @pagy, @job_postings = pagy(@category.job_postings.visible.open.recent.includes(:user, :locality))
+    @job_postings = @job_postings.load
     # Sem o counter_cache: ele conta também as candidaturas de contas suspensas.
     @application_counts = JobApplication.visible.where(job_posting: @job_postings).group(:job_posting_id).count
   end

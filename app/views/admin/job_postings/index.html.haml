@@ -1,6 +1,6 @@
-- limit = Admin::BaseController::LIST_LIMIT
+- total = pluralize(@pagy.count, "vaga", plural: "vagas")
 = ui.page_header(title: "Admin", icon: "shield-lock",
-                 subtitle: "As #{limit} vagas mais recentes, inclusive as de contas suspensas.")
+                 subtitle: "#{total}, das mais recentes às mais antigas, inclusive as de contas suspensas.")
 = render "admin/shared/nav"
 
 - if @job_postings.any?
@@ -25,3 +25,5 @@
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Nenhuma vaga publicada.
+
+= ui.pagination(@pagy)

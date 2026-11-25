@@ -1,4 +1,14 @@
 pt-BR:
+  # Só o que muda em relação ao pt-BR.yml do pagy (config/initializers/pagy.rb).
+  pagy:
+    aria_label:
+      nav:
+        one: Paginação
+        other: Paginação
+      next: Próxima página
+      previous: Página anterior
+    previous: "&lsaquo;"
+    next: "&rsaquo;"
   activerecord:
     errors:
       models:

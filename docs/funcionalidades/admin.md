@@ -29,9 +29,9 @@ bin/rails "admin:rebaixar[email]"   # admin: false
 
 | Rota | O que faz |
 |---|---|
-| `/admin` e `/admin/vagas` | lista as 50 vagas mais recentes (`LIST_LIMIT`), inclusive as de contas suspensas, com o botão de remover |
+| `/admin` e `/admin/vagas` | lista as vagas, mais recentes primeiro e 20 por página ([paginação](../componentes-ui.md)); remover volta para a mesma página; inclusive as de contas suspensas, com o botão de remover |
 | `DELETE /admin/vagas/:id` | apaga a [vaga](../dominio/vaga.md) e as candidaturas dela |
-| `/admin/usuarios?q=` | lista as 50 contas mais recentes, com busca por nome ou e-mail (`User.search`) |
+| `/admin/usuarios?q=` | lista as contas, mais recentes primeiro e 20 por página (o link de página mantém o `q`), com busca por nome ou e-mail (`User.search`) |
 | `POST /admin/usuarios/:id/suspensao` | suspende a conta |
 | `DELETE /admin/usuarios/:id/suspensao` | reativa a conta |
 

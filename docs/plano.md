@@ -135,7 +135,7 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [ ] Scope em `JobPosting` com `to_tsvector('portuguese', ...)` e `websearch_to_tsquery`
   - [ ] Extensão `unaccent` do PostgreSQL para ignorar acentos
 - [ ] Filtros: categoria, localidade, tipo, modalidade, abertas/encerradas
-- [ ] Paginação com `pagy`
+- [x] Paginação com `pagy` (20 por página: categoria, minhas vagas, minhas candidaturas e admin)
 - [ ] Índices para os filtros e para a busca (GIN)
 - [ ] SEO
   - [ ] URL da vaga com slug (`/vagas/123-titulo-da-vaga`)

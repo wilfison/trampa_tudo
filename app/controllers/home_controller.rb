@@ -1,7 +1,5 @@
 # Home em seções, como um fórum: cada categoria com vaga aberta mostra as mais recentes.
 class HomeController < ApplicationController
-  # Teto das listas (categoria, minhas vagas e candidaturas) até a paginação com pagy.
-  JOB_POSTINGS_LIMIT = 50
   SECTION_LIMIT = 5
 
   allow_unauthenticated_access
@@ -22,7 +20,7 @@ class HomeController < ApplicationController
     # Window function: uma consulta para todas as seções, em vez de uma por categoria.
     def latest_per_category(scope)
       ranked = scope.select("job_postings.*, ROW_NUMBER() OVER (PARTITION BY job_postings.category_id " \
-                            "ORDER BY job_postings.created_at DESC) AS category_rank")
+                            "ORDER BY job_postings.created_at DESC, job_postings.id DESC) AS category_rank")
       JobPosting.from(ranked, :job_postings).where(category_rank: ..SECTION_LIMIT).recent
                 .includes(:user, :locality).to_a
     end

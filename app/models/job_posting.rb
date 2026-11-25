@@ -34,7 +34,8 @@ class JobPosting < ApplicationRecord
   # Só quando o prazo muda: editar o título de uma vaga vencida não pode falhar pelo prazo antigo.
   validate :deadline_within_range, if: :deadline_on_changed?
 
-  scope :recent, -> { order(created_at: :desc) }
+  # id desempata: a paginação por OFFSET precisa de ordem estável.
+  scope :recent, -> { order(created_at: :desc, id: :desc) }
   # Esconde as vagas de contas suspensas.
   scope :visible, -> { joins(:user).merge(User.active) }
   scope :open, -> { where(closed_at: nil).where(deadline_on: Date.current..) }

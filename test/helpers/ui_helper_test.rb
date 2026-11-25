@@ -11,7 +11,7 @@ class UiHelperTest < ActionView::TestCase
 
   test "expõe um método por componente" do
     assert_equal %i[alert avatar badge button card destroy_button destroy_modal dropdown flash_messages icon
-                    page_header page_toolbar section].sort,
+                    page_header page_toolbar pagination section].sort,
                  Ui::Builder.public_instance_methods(false).sort
   end
 end

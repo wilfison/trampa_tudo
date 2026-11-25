@@ -1,6 +1,5 @@
-- limit = Admin::BaseController::LIST_LIMIT
 = ui.page_header(title: "Admin", icon: "shield-lock",
-                 subtitle: "As #{limit} contas mais recentes.")
+                 subtitle: "#{pluralize(@pagy.count, 'conta', plural: 'contas')}, das mais recentes às mais antigas.")
 = render "admin/shared/nav"
 
 = form_with url: admin_users_path, method: :get, class: "mb-3", role: "search" do |form|
@@ -35,3 +34,5 @@
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Nenhuma conta encontrada.
+
+= ui.pagination(@pagy)

@@ -42,4 +42,20 @@ class MyJobApplicationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card", /Você ainda não se candidatou/
   end
+
+  test "pagina de 20 em 20" do
+    create_job_postings(20, user: users(:maria))
+    now = Time.current
+    JobApplication.insert_all!(JobPosting.where(title: "Vaga em lote 1"..).where(user: users(:maria)).ids.map do |id|
+      { job_posting_id: id, user_id: @joao.id, created_at: now, updated_at: now }
+    end)
+    sign_in_as @joao
+
+    get my_job_applications_path
+    assert_select ".list-group-item", 20
+    assert_select "nav.pagy-bootstrap li.next a[href=?]", my_job_applications_path(page: 2)
+
+    get my_job_applications_path(page: 2)
+    assert_select ".list-group-item", 1
+  end
 end

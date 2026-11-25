@@ -1,11 +1,11 @@
 class Admin::JobPostingsController < Admin::BaseController
   def index
-    @job_postings = JobPosting.recent.includes(:user, :locality).limit(LIST_LIMIT)
+    @pagy, @job_postings = pagy(JobPosting.recent.includes(:user, :locality))
   end
 
   def destroy
     job_posting = JobPosting.find(params[:id])
     job_posting.destroy!
-    redirect_to admin_job_postings_path, notice: "Vaga \"#{job_posting.title}\" removida.", status: :see_other
+    redirect_back_or_to admin_job_postings_path, notice: "Vaga \"#{job_posting.title}\" removida.", status: :see_other
   end
 end

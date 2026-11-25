@@ -18,28 +18,33 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".list-group-item:last-child", /Ajudante de pedreiro.*2 candidaturas/m
   end
 
-  test "acima do teto mostra o total e avisa que a lista está cortada" do
-    original_limit = HomeController::JOB_POSTINGS_LIMIT
-    HomeController.send(:remove_const, :JOB_POSTINGS_LIMIT)
-    HomeController.const_set(:JOB_POSTINGS_LIMIT, 1)
-    users(:joao).job_postings.create!(title: "Servente de obra", description: "Obra.", category: @category,
-                                      locality: localities(:pacoval), employment_type: :bico,
-                                      work_mode: :presencial)
+  test "pagina de 20 em 20 com o total no subtítulo" do
+    create_job_postings(20)
 
     get category_path(@category)
+
+    assert_select ".list-group-item", 20
+    assert_select "body", /21 vagas abertas/
+    assert_select "nav.pagy-bootstrap li.next a[href=?]", category_path(@category, page: 2)
+
+    get category_path(@category, page: 2)
 
     assert_select ".list-group-item", 1
-    assert_select "body", /2 vagas abertas/
-    assert_select ".card-footer", /Mostrando as 1 mais recentes de 2/
-  ensure
-    HomeController.send(:remove_const, :JOB_POSTINGS_LIMIT)
-    HomeController.const_set(:JOB_POSTINGS_LIMIT, original_limit)
+    assert_select ".list-group-item > a", "Ajudante de pedreiro"
   end
 
-  test "sem corte não mostra o aviso" do
+  test "com uma página só não mostra a paginação" do
     get category_path(@category)
 
-    assert_select ".card-footer", 0
+    assert_select "nav.pagy-bootstrap", 0
+  end
+
+  test "página além da última vai para a última" do
+    create_job_postings(20)
+
+    get category_path(@category, page: 5)
+
+    assert_redirected_to category_path(@category, page: 2)
   end
 
   test "usa o slug na URL" do

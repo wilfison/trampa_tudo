@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-25
+* **Update**: paginação com `pagy` (20 por página) — [componentes de UI](/componentes-ui.md) (`ui.pagination`), [frontend](/infraestrutura/frontend.md), [categoria](/dominio/categoria.md), [vaga](/dominio/vaga.md), [candidatura](/dominio/candidatura.md), [admin](/funcionalidades/admin.md); [plano](/plano.md) marca a paginação.
 * **Creation**: [categoria](/dominio/categoria.md) — seções de vagas, home agrupada por categoria e página `/categorias/:slug`.
 * **Update**: [vaga](/dominio/vaga.md) (`category_id` obrigatório, listas), [rotas](/funcionalidades/rotas.md), índice do domínio; [plano](/plano.md) marca as categorias da etapa 4.
 * **Update**: [candidatura](/dominio/candidatura.md) ganhou o contato do dono com o candidato ("Ligar" e "WhatsApp", contador de tentativas); [rotas](/funcionalidades/rotas.md), [limites de uso](/funcionalidades/limites-de-uso.md) e [componentes de UI](/componentes-ui.md) (`turbo: false` no `ui.button`); [plano](/plano.md) fecha a etapa 3.

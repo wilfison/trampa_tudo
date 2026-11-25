@@ -52,7 +52,7 @@ A migration `create_categories` também cria "Outros" e põe nela as vagas que j
 | Tela | Rota | Regras |
 |---|---|---|
 | Home | `/` | uma seção (`ui.card`) por categoria com vaga `visible.open`, na ordem de `ordered`; cada uma com as 5 mais recentes (`HomeController::SECTION_LIMIT`), o total no badge e "Ver todas as N vagas" quando passa de 5; categoria sem vaga aberta não aparece |
-| Categoria | `/categorias/:slug` (`categories#show`) | livre; vagas `visible.open` da categoria, mais novas primeiro, até `HomeController::JOB_POSTINGS_LIMIT` (50) até haver paginação; o subtítulo traz o total, e acima do teto o rodapé avisa "Mostrando as 50 mais recentes de N"; slug inexistente dá 404 |
+| Categoria | `/categorias/:slug` (`categories#show`) | livre; vagas `visible.open` da categoria, mais novas primeiro, 20 por página (`pagy`, `ui.pagination`); o subtítulo traz o total (`@pagy.count`); slug inexistente dá 404; página além da última vai para a última |
 | Vaga | `/vagas/:id` | badge da categoria com link para a página dela |
 | Formulário | `/vagas/nova`, `/vagas/:id/editar` | select obrigatório (`category_select`), na ordem de `ordered` |
 

@@ -23,6 +23,7 @@ gem "haml", "~> 7.5"
 gem "haml-rails", "~> 3.0"
 # Locale data (pt-BR) for Rails [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.1"
+gem "pagy", "~> 43.8"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"

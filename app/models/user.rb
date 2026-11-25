@@ -24,7 +24,8 @@ class User < ApplicationRecord
   normalizes :bio, with: ->(bio) { bio.strip.presence }
 
   scope :active, -> { where(suspended_at: nil) }
-  scope :recent, -> { order(created_at: :desc) }
+  # id desempata: a paginação por OFFSET precisa de ordem estável.
+  scope :recent, -> { order(created_at: :desc, id: :desc) }
   scope :search, ->(term) {
     pattern = "%#{sanitize_sql_like(term.to_s.squish)}%"
     where("users.name ILIKE :pattern OR users.email_address ILIKE :pattern", pattern:)

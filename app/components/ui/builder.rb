@@ -36,6 +36,9 @@ module Ui
     # ui.flash_messages(flash), ui.flash_messages(flash, inline: true)
     def flash_messages(...) = FlashMessages.new(@view, ...).render
 
+    # ui.pagination(@pagy) (depois da lista; nada com uma página só)
+    def pagination(...) = Pagination.new(@view, ...).render
+
     # ui.dropdown(label: "Mais") { |menu| menu.item("Editar", path) }
     def dropdown(**, &) = Dropdown.new(@view, **).render(&)
 
