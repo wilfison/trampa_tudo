@@ -14,6 +14,15 @@ class EmailVerificationMailerTest < ActionMailer::TestCase
     assert_equal :verified, user.reload.verify_email_code(code)
   end
 
+  test "e-mail na fila de uma conta já excluída é descartado sem erro" do
+    user = users(:lucas)
+    EmailVerificationMailer.code(user).deliver_later
+    user.destroy!
+
+    assert_nothing_raised { perform_enqueued_jobs }
+    assert_emails 0
+  end
+
   test "avisa o endereço antigo da troca de e-mail" do
     user = users(:maria)
     user.email_address = "maria.nova@example.com"

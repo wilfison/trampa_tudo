@@ -48,5 +48,10 @@
           = profile_pending_message(Current.user)
           = link_to "Completar perfil", next_profile_step_path(Current.user), class: "alert-link"
       = yield
+    %footer.border-top.py-3.small.text-body-secondary
+      .container.d-flex.flex-wrap.gap-3
+        %span TrampaTudo
+        = link_to "Termos de uso", terms_path, class: "link-secondary"
+        = link_to "Política de privacidade", privacy_path, class: "link-secondary"
     -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
     = yield :modals

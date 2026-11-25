@@ -1,0 +1,55 @@
+.row.justify-content-center
+  .col-lg-8
+    = ui.page_header(title: "Termos de uso", icon: "file-text", subtitle: "Última atualização: 24 de novembro de 2026.")
+
+    = render "legal/draft_notice"
+
+    = ui.card(title: "Regras para usar o TrampaTudo") do
+      %h3.h6.fw-semibold 1. O que é o TrampaTudo
+      %p
+        O TrampaTudo é um mural de vagas de emprego de Prainha/PA. Qualquer pessoa com conta pode publicar vagas
+        e se candidatar às vagas de outras pessoas. O TrampaTudo não contrata ninguém, não intermedeia pagamentos
+        e não participa do acordo entre quem oferece e quem aceita o trabalho.
+
+      %h3.h6.fw-semibold.mt-3 2. Conta
+      %ul
+        %li Você precisa ter pelo menos 18 anos, ou a autorização de um responsável, para criar uma conta.
+        %li Os dados da conta precisam ser verdadeiros. Cada pessoa usa uma conta só, e ela é pessoal.
+        %li Você cuida da sua senha. Tudo o que for feito com a sua conta é sua responsabilidade.
+        %li Para publicar vagas e se candidatar, é preciso confirmar o e-mail e informar um celular.
+
+      %h3.h6.fw-semibold.mt-3 3. Vagas
+      %ul
+        %li A vaga precisa descrever um trabalho real e lícito, com informações corretas.
+        %li
+          É proibido publicar vaga que cobre qualquer valor do candidato, que discrimine por raça, cor, sexo,
+          religião, origem, idade, deficiência ou orientação sexual, ou que ofereça trabalho em condições ilegais.
+        %li É proibido usar as vagas para propaganda, golpe, corrente ou qualquer coisa que não seja oferta de trabalho.
+
+      %h3.h6.fw-semibold.mt-3 4. Candidaturas e contato
+      %p
+        Ao se candidatar, quem publicou a vaga vê o seu nome, a sua localidade e a sua bio, e poderá entrar em
+        contato com você. Combine os detalhes do trabalho diretamente com a outra pessoa e desconfie de qualquer
+        pedido de dinheiro adiantado.
+
+      %h3.h6.fw-semibold.mt-3 5. Moderação
+      %p
+        O TrampaTudo pode remover vagas e suspender contas que descumpram estes termos, sem aviso prévio.
+        Conta suspensa não entra no app, e as vagas e candidaturas dela deixam de aparecer.
+
+      %h3.h6.fw-semibold.mt-3 6. Responsabilidade
+      %p
+        O TrampaTudo não garante que as vagas sejam preenchidas, nem a veracidade do que os usuários publicam.
+        Quem publica uma vaga ou se candidata responde pelo que informa e pelo que combina com a outra pessoa.
+
+      %h3.h6.fw-semibold.mt-3 7. Excluir a conta
+      %p
+        Você pode excluir a sua conta quando quiser, em "Meu perfil". As suas vagas e candidaturas são apagadas
+        junto com ela. Veja na
+        = link_to "política de privacidade", privacy_path
+        o que acontece com os seus dados.
+
+      %h3.h6.fw-semibold.mt-3 8. Mudanças nestes termos
+      %p.mb-0
+        Estes termos podem mudar. Quando a mudança for importante, avisaremos no app ou por e-mail. Continuar
+        usando o TrampaTudo depois do aviso significa aceitar a nova versão.

@@ -36,6 +36,12 @@ class User < ApplicationRecord
   validates :bio, length: { maximum: BIO_MAX_LENGTH }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
 
+  # Só o cadastro (save(context: :registration)) cobra o aceite: contas criadas
+  # antes dos termos, por seed ou por rake task ficam com terms_accepted_at nulo.
+  attribute :terms_of_service, :boolean
+  validates :terms_of_service, acceptance: { allow_nil: false }, on: :registration
+  before_create -> { self.terms_accepted_at = Time.current }, if: :terms_of_service
+
   def suspended?
     suspended_at.present?
   end

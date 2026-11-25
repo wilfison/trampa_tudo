@@ -1,9 +1,12 @@
-# Trocar o e-mail pede a senha atual: sem ela, uma sessão roubada trocaria o
-# e-mail e depois redefiniria a senha.
+# Trocar o e-mail e excluir a conta pedem a senha atual: sem ela, uma sessão
+# roubada trocaria o e-mail e depois redefiniria a senha, ou apagaria a conta.
 class ProfilesController < ApplicationController
   before_action :set_user
   # Limita o chute da senha atual por quem estiver com uma sessão roubada.
+  # Contadores separados: editar o perfil várias vezes não pode travar a exclusão da conta.
   rate_limit to: 10, within: 3.minutes, only: :update, by: -> { Current.user.id },
+             with: -> { redirect_to edit_profile_path, alert: "Muitas tentativas. Tente de novo daqui a pouco." }
+  rate_limit to: 10, within: 3.minutes, only: :destroy, by: -> { Current.user.id }, name: "destroy",
              with: -> { redirect_to edit_profile_path, alert: "Muitas tentativas. Tente de novo daqui a pouco." }
 
   def edit
@@ -32,6 +35,21 @@ class ProfilesController < ApplicationController
     # Outra conta pegou o mesmo e-mail entre a validação e o UPDATE.
     @user.errors.add(:email_address, :taken)
     render :edit, status: :unprocessable_content
+  end
+
+  # Apaga também as sessões, as vagas (com as candidaturas que receberam) e as
+  # candidaturas da pessoa, pelos dependent: :destroy do User.
+  def destroy
+    if @user.authenticate(params[:current_password].to_s)
+      # A sessão atual cai na cascata; o cookie só sai depois que a exclusão deu certo.
+      @user.destroy!
+      clear_profile_completion_return
+      cookies.delete(:session_id)
+      redirect_to root_path, status: :see_other, notice: "Sua conta foi excluída."
+    else
+      redirect_to edit_profile_path, status: :see_other,
+                                     alert: "Senha atual está incorreta. A conta não foi excluída."
+    end
   end
 
   private

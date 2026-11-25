@@ -11,7 +11,7 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(registration_params)
 
-    if @user.save
+    if @user.save(context: :registration)
       start_new_session_for @user
       EmailVerificationMailer.code(@user).deliver_later
       redirect_to email_verification_path, notice: "Conta criada. Enviamos um código para o seu e-mail."
@@ -27,7 +27,8 @@ class RegistrationsController < ApplicationController
 
   private
     def registration_params
-      params.expect(user: %i[ name email_address password password_confirmation phone locality_id ])
+      params.expect(user: %i[ name email_address password password_confirmation phone locality_id
+                                   terms_of_service ])
     end
 
     def redirect_signed_in_user

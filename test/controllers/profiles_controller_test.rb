@@ -102,4 +102,93 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-danger", /celular com DDD/
     assert_equal "+5593991234567", @user.reload.phone
   end
+
+  test "excluir a conta exige login" do
+    assert_no_difference -> { User.count } do
+      delete profile_path, params: { current_password: "password" }
+    end
+
+    assert_redirected_to new_session_path
+  end
+
+  test "exclui a conta com a senha atual, junto com as vagas e as candidaturas recebidas" do
+    sign_in_as @user
+    # Duas vagas: o Bullet só acusa N+1 na cascata com 2 ou mais registros.
+    JobPosting.create!(user: @user, locality: localities(:sede), title: "Faxina", description: "Casa pequena.",
+                       employment_type: :diaria, work_mode: :presencial)
+    posting_ids = @user.job_postings.ids
+
+    assert_difference -> { User.count } => -1, -> { JobPosting.count } => -2, -> { JobApplication.count } => -2 do
+      delete profile_path, params: { current_password: "password" }
+    end
+
+    assert_redirected_to root_path
+    assert_response :see_other
+    assert_equal "Sua conta foi excluída.", flash[:notice]
+    assert_not User.exists?(@user.id)
+    assert_not JobPosting.exists?(id: posting_ids)
+    assert_not Session.exists?(user_id: @user.id)
+    assert cookies[:session_id].blank?
+  end
+
+  test "excluir a conta apaga as candidaturas da pessoa e atualiza o contador da vaga" do
+    joao = users(:joao)
+    sign_in_as joao
+    # Segunda candidatura, para o Bullet enxergar N+1 na cascata.
+    JobApplication.create!(job_posting: job_postings(:eletricista), user: joao)
+
+    assert_difference -> { job_postings(:pedreiro).reload.job_applications_count } => -1,
+                      -> { job_postings(:eletricista).reload.job_applications_count } => -1 do
+      delete profile_path, params: { current_password: "password" }
+    end
+
+    assert_not JobApplication.exists?(user_id: joao.id)
+    assert_not JobPosting.exists?(user_id: joao.id)
+  end
+
+  test "com a senha errada não exclui a conta" do
+    sign_in_as @user
+
+    assert_no_difference -> { User.count } do
+      delete profile_path, params: { current_password: "errada" }
+    end
+
+    assert_redirected_to edit_profile_path
+    assert_equal "Senha atual está incorreta. A conta não foi excluída.", flash[:alert]
+    get edit_profile_path
+    assert_response :success
+  end
+
+  test "edit mostra o form de exclusão fora do form do perfil" do
+    sign_in_as @user
+
+    get edit_profile_path
+
+    assert_select "form[action='#{profile_path}'] input[name=_method][value=delete]", 1
+    assert_select "form form", 0
+    assert_select "input[type=password][name=current_password][required]"
+  end
+
+  test "editar o perfil muitas vezes não trava a exclusão da conta" do
+    sign_in_as @user
+
+    with_rate_limit_counting do
+      10.times { patch profile_path, params: { user: { bio: "Faço bolos." } } }
+      delete profile_path, params: { current_password: "password" }
+    end
+
+    assert_redirected_to root_path
+    assert_not User.exists?(@user.id)
+  end
+
+  test "limita a exclusão a 10 tentativas em 3 minutos" do
+    sign_in_as @user
+
+    with_rate_limit_counting do
+      11.times { delete profile_path, params: { current_password: "errada" } }
+    end
+
+    assert_redirected_to edit_profile_path
+    assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+  end
 end

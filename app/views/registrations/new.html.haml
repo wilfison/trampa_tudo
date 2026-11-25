@@ -35,6 +35,16 @@
           = form.password_field :password_confirmation, required: true, autocomplete: "new-password",
                                 maxlength: 72, minlength: User::PASSWORD_MIN_LENGTH, class: "form-control"
 
+      .form-check.mb-3
+        -# Os links abrem em outra aba para não perder o que já foi digitado.
+        = form.check_box :terms_of_service, required: true, class: "form-check-input"
+        = form.label :terms_of_service, class: "form-check-label" do
+          Li e aceito os
+          = link_to "termos de uso", terms_path, target: "_blank", rel: "noopener"
+          e a
+          = succeed "." do
+            = link_to "política de privacidade", privacy_path, target: "_blank", rel: "noopener"
+
       = ui.button "Criar conta", variant: :primary, type: :submit, class: "w-100",
                                  data: { turbo_submits_with: "Criando..." }
 

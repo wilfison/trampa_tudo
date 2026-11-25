@@ -7,4 +7,5 @@ Fluxos do app que atravessam mais de um model ou controller.
 * [Verificação de e-mail por código](verificacao-de-email.md) - Código de 6 dígitos enviado por e-mail, guardado como HMAC, válido por 15 minutos e com 5 tentativas.
 * [Gate de perfil completo (RequiresCompleteProfile)](perfil-completo.md) - Exige e-mail confirmado e celular para publicar vaga e se candidatar, leva ao passo que falta e volta à página original.
 * [Limites de uso (rate_limit)](limites-de-uso.md) - Limites do rate_limit do Rails por ação, por IP ou por usuário, guardados no cache; em test só contam dentro de with_rate_limit_counting.
+* [LGPD básica (termos, privacidade e exclusão da conta)](lgpd.md) - Páginas públicas de termos de uso e política de privacidade, aceite obrigatório no cadastro e exclusão da própria conta com a senha atual.
 * [Painel de admin mínimo](admin.md) - Namespace /admin, invisível (404) para quem não é admin, para remover vagas e suspender ou reativar contas.

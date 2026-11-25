@@ -21,7 +21,8 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/cadastro` | `registrations#new/create` | só deslogado |
 | `/senhas/esqueci`, `/senhas/:token/redefinir` | `passwords` | livre |
 | `/confirmar-email`, `POST /confirmar-email/reenviar` | `email_verifications#show/create/resend` | logado |
-| `/perfil` | `profiles#edit/update` | logado |
+| `/perfil`, `DELETE /perfil` | `profiles#edit/update/destroy` | logado; excluir a conta pede a senha atual |
+| `/termos`, `/privacidade` | `legal#terms/privacy` | livre |
 | `/vagas/:id` | `job_postings#show` | livre |
 | `/vagas/nova`, `POST /vagas` | `job_postings#new/create` | perfil completo |
 | `/vagas/:id/editar`, `PATCH`/`DELETE /vagas/:id` | `job_postings#edit/update/destroy` | dono |
@@ -30,6 +31,6 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
 | `/up` | `rails/health#show` | health check |
 
-Detalhes por área: [autenticação](autenticacao.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
+Detalhes por área: [autenticação](autenticacao.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [LGPD](lgpd.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
 
-As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga, candidatura, perfil, admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).
+As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga, candidatura, perfil (inclusive a exclusão da conta), admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).

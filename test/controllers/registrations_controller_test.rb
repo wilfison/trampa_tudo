@@ -15,7 +15,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_emails 1 do
         post registration_path, params: { user: {
           name: "Ana Paula", email_address: "ana@example.com", password: "segredo123",
-          password_confirmation: "segredo123", phone: "(93) 99876-5432", locality_id: localities(:pacoval).id
+          password_confirmation: "segredo123", phone: "(93) 99876-5432", locality_id: localities(:pacoval).id,
+          terms_of_service: "1"
         } }
       end
     end
@@ -24,8 +25,33 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "+5593998765432", user.phone
     assert_equal localities(:pacoval), user.locality
     assert_not user.email_verified?
+    assert_in_delta Time.current, user.terms_accepted_at, 5.seconds
     assert_redirected_to email_verification_path
     assert cookies[:session_id].present?
+  end
+
+  test "new mostra o aceite dos termos com links para os textos" do
+    get new_registration_path
+
+    assert_select "input[type=checkbox][name='user[terms_of_service]'][required]"
+    assert_select "label[for=user_terms_of_service] a[href='#{terms_path}'][target=_blank]"
+    assert_select "label[for=user_terms_of_service] a[href='#{privacy_path}'][target=_blank]"
+  end
+
+  test "sem aceitar os termos não cria a conta" do
+    params = { name: "Ana", email_address: "ana@example.com", password: "segredo123",
+               password_confirmation: "segredo123", locality_id: localities(:sede).id }
+
+    # "0" é o que o checkbox desmarcado envia; sem a chave, é um pedido forjado.
+    [ params.merge(terms_of_service: "0"), params ].each do |user_params|
+      assert_no_difference -> { User.count } do
+        post registration_path, params: { user: user_params }
+      end
+
+      assert_response :unprocessable_content
+      assert_select ".alert-danger", /Termos de uso e política de privacidade precisam ser aceitos/
+      assert_select "input.is-invalid[type=checkbox][name='user[terms_of_service]']"
+    end
   end
 
   test "com dados inválidos mostra os erros" do
@@ -54,7 +80,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "e-mail repetido por corrida no banco vira erro de validação" do
     params = { user: {
       name: "Ana", email_address: "ana@example.com", password: "segredo123", password_confirmation: "segredo123",
-      locality_id: localities(:sede).id
+      locality_id: localities(:sede).id, terms_of_service: "1"
     } }
 
     # Simula o outro cadastro ganhando a corrida: a validação passa e o INSERT

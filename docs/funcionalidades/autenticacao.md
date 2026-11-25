@@ -31,10 +31,10 @@ A base é o `bin/rails g authentication` do Rails 8: models `User` e `Session`, 
 | Rota | Controller | Observação |
 |---|---|---|
 | `/sessao/entrar` | `SessionsController#new/create` | login; `DELETE /sessao` sai |
-| `/cadastro` | `RegistrationsController` | nome, e-mail, senha, celular (opcional) e localidade; logado é redirecionado para a home |
+| `/cadastro` | `RegistrationsController` | nome, e-mail, senha, celular (opcional), localidade e aceite dos termos; logado é redirecionado para a home |
 | `/senhas/esqueci` | `PasswordsController#new/create` | manda o link de redefinição; a resposta é a mesma exista ou não a conta |
 | `/senhas/:token/redefinir` | `PasswordsController#edit/update` | troca a senha e apaga todas as sessões |
-| `/perfil` | `ProfilesController` | nome, e-mail, celular, localidade e bio |
+| `/perfil` | `ProfilesController` | nome, e-mail, celular, localidade e bio; no fim, excluir a conta |
 
 Depois do cadastro, o app já loga a pessoa, manda o código de [verificação de e-mail](verificacao-de-email.md) e abre a tela de confirmação.
 
@@ -42,7 +42,8 @@ Depois do cadastro, o app já loga a pessoa, manda o código de [verificação d
 
 - **Senha em branco na redefinição** é recusada à mão: o `has_secure_password` ignora senha vazia num update, e o update "daria certo" sem trocar nada.
 - **Trocar o e-mail pede a senha atual**: sem isso, uma sessão roubada trocaria o e-mail e depois redefiniria a senha. Ao trocar, o app avisa o endereço antigo (`EmailVerificationMailer.email_changed`), encerra as outras sessões, zera a verificação e manda um código para o novo endereço.
+- **Excluir a conta também pede a senha atual**, pelo mesmo motivo; detalhes em [LGPD](lgpd.md#exclusão-da-conta).
 - O link de redefinição expira no prazo padrão do Rails e deixa de valer se o e-mail mudar (ver [usuário](../dominio/usuario.md#token-de-redefinição-de-senha)).
 - **E-mail duplicado em corrida** (dois cadastros simultâneos, ou troca de e-mail no perfil): o índice único levanta `RecordNotUnique`, tratado como erro de validação `:taken`.
 - O perfil edita uma instância própria do usuário (`User.find`), para um update inválido não alterar o `Current.user` mostrado no cabeçalho.
-- Login, cadastro, "esqueci a senha" e a atualização do perfil têm [limites de uso](limites-de-uso.md).
+- Login, cadastro, "esqueci a senha", a atualização do perfil e a exclusão da conta têm [limites de uso](limites-de-uso.md).

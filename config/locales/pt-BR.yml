@@ -8,6 +8,8 @@ pt-BR:
               mobile_phone: "precisa ser um celular com DDD, ex.: (93) 99999-9999"
             base:
               wrong_current_password: Senha atual está incorreta.
+            terms_of_service:
+              accepted: precisam ser aceitos para criar a conta
         job_application:
           attributes:
             base:
@@ -48,6 +50,8 @@ pt-BR:
         locality: Localidade
         locality_id: Localidade
         bio: Bio
+        terms_of_service: Termos de uso e política de privacidade
+        terms_accepted_at: Aceite dos termos
       job_posting:
         title: Título
         description: Descrição

@@ -8,7 +8,9 @@ Rails.application.routes.draw do
   resource :email_verification, only: %i[ show create ], path: "confirmar-email" do
     post :resend, path: "reenviar"
   end
-  resource :profile, only: %i[ edit update ], path: "perfil", path_names: { edit: "" }
+  resource :profile, only: %i[ edit update destroy ], path: "perfil", path_names: { edit: "" }
+  get "termos", to: "legal#terms", as: :terms
+  get "privacidade", to: "legal#privacy", as: :privacy
   # A lista de vagas é a home (root), por isso não há index.
   resources :job_postings, except: :index, path: "vagas", path_names: { new: "nova", edit: "editar" } do
     resource :job_application, only: %i[ create destroy ], path: "candidatura"

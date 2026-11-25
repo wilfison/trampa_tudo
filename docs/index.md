@@ -12,6 +12,6 @@ App Rails 8.1 onde as pessoas postam vagas de emprego e se candidatam às vagas 
 # Áreas
 
 * [Domínio](dominio/) - Os models do app (localização, usuário, vaga, candidatura) e as regras que vivem neles.
-* [Funcionalidades](funcionalidades/) - Rotas, autenticação, verificação de e-mail, gate de perfil completo, limites de uso e admin.
+* [Funcionalidades](funcionalidades/) - Rotas, autenticação, verificação de e-mail, gate de perfil completo, limites de uso, LGPD e admin.
 * [Infraestrutura](infraestrutura/) - Configuração, banco, e-mail, frontend e deploy.
 * [Desenvolvimento](desenvolvimento/) - Ambiente local, dev-browser, testes, lint, CI e git hooks.

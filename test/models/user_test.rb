@@ -10,6 +10,24 @@ class UserTest < ActiveSupport::TestCase
     assert build_user.valid?
   end
 
+  test "o cadastro exige o aceite dos termos e grava a data" do
+    user = build_user
+
+    assert_not user.valid?(:registration)
+    assert_includes user.errors[:terms_of_service], "precisam ser aceitos para criar a conta"
+
+    user.terms_of_service = "1"
+    user.save!(context: :registration)
+    assert_in_delta Time.current, user.terms_accepted_at, 5.seconds
+  end
+
+  test "fora do cadastro o aceite não é cobrado nem gravado" do
+    user = build_user
+    user.save!
+
+    assert_nil user.terms_accepted_at
+  end
+
   test "exige nome e localidade" do
     user = build_user(name: " ", locality: nil)
 

@@ -47,6 +47,6 @@ Scopes: `recent` (mais novas primeiro, com índice em `created_at`) e `visible` 
 - A home mostra as 50 vagas mais recentes (`HomeController::JOB_POSTINGS_LIMIT`, até haver paginação) em estilo fórum: título, localidade, tipo, autor, número de candidaturas e data relativa.
 - O número de candidaturas da home é contado com `JobApplication.visible` agrupado por vaga, e não pelo `job_applications_count`, porque o counter cache inclui as candidaturas de contas suspensas.
 - Na página da vaga, o dono vê a lista de candidatos (nome, localidade e bio); os outros logados veem "Candidatar-se" ou, se já se candidataram, a data e "Retirar candidatura". Quem não está logado vê "Entre para se candidatar", que leva ao login e volta à vaga. Se o autor está suspenso, nenhum botão aparece (só o admin chega à página, e vê o alerta).
-- Excluir a vaga apaga as candidaturas (`dependent: :destroy`). O botão usa o modal de confirmação do `ui.destroy_button` (ver [componentes de UI](../componentes-ui.md)).
+- Excluir a vaga apaga as candidaturas num DELETE só (`dependent: :delete_all`: com `:destroy`, excluir uma conta com várias vagas dava N+1; `JobApplication` não tem callbacks). O botão usa o modal de confirmação do `ui.destroy_button` (ver [componentes de UI](../componentes-ui.md)).
 
 Ainda não há prazo, encerramento, categoria, busca nem paginação: estão nas etapas seguintes do [plano](../plano.md).

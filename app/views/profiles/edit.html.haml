@@ -42,3 +42,19 @@
 
       = ui.button "Salvar", variant: :success, type: :submit, icon: "check-lg",
                             data: { turbo_submits_with: "Salvando..." }
+
+    -# Form separado do perfil: form aninhado é HTML inválido.
+    = form_with url: profile_path, method: :delete, class: "mt-4" do |form|
+      = ui.section(title: "Excluir conta", class: "border-danger") do
+        %p
+          Apaga sua conta, suas vagas (com as candidaturas que elas receberam) e suas candidaturas.
+          Não dá para desfazer.
+        .mb-3
+          = form.label :current_password, User.human_attribute_name(:current_password), class: "form-label",
+                                          for: "delete_account_current_password"
+          = form.password_field :current_password, required: true, autocomplete: "current-password",
+                                                   maxlength: 72, id: "delete_account_current_password",
+                                                   class: "form-control"
+        = ui.button "Excluir minha conta", variant: :danger, type: :submit, icon: "trash",
+                                           confirm: "Excluir sua conta de vez? Não dá para desfazer.",
+                                           data: { turbo_submits_with: "Excluindo..." }

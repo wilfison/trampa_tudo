@@ -24,7 +24,7 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Esqueci a senha (`PasswordsController#create`) | 10 em 3 min | IP | volta ao formulário |
 | Conferir código de e-mail | 10 em 3 min | usuário | volta à tela de confirmação |
 | Reenviar código de e-mail | 3 em 15 min | usuário | volta à tela de confirmação |
-| Salvar perfil | 10 em 3 min | usuário | volta ao perfil; limita o chute da senha atual por quem roubou a sessão |
+| Salvar perfil; excluir a conta (`name: "destroy"`) | 10 em 3 min cada, contadores separados | usuário | volta ao perfil; limita o chute da senha atual por quem roubou a sessão |
 | Publicar [vaga](../dominio/vaga.md) | 5 em 1 h | usuário | renderiza o formulário com o texto digitado, status 429 |
 | Candidatar-se ([candidatura](../dominio/candidatura.md)) | 20 em 1 h | usuário | volta à vaga com alerta, 303 |
 

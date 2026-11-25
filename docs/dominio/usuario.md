@@ -33,8 +33,11 @@ A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Sess
 | `email_verified_at` e `email_verification_*` | | estado da [verificação de e-mail](../funcionalidades/verificacao-de-email.md) |
 | `admin` | boolean | padrão `false`; dado só por rake task (ver [admin](../funcionalidades/admin.md)) |
 | `suspended_at` | datetime | preenchido quando a conta está suspensa |
+| `terms_accepted_at` | datetime | quando aceitou os termos no cadastro; nulo nas contas criadas por fora do cadastro (ver [LGPD](../funcionalidades/lgpd.md)) |
 
-Associações: `has_many :sessions`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`.
+Associações: `has_many :sessions`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`. É essa cascata que a [exclusão da conta](../funcionalidades/lgpd.md#exclusão-da-conta) usa.
+
+O atributo virtual `terms_of_service` (boolean) só é validado no contexto `:registration`.
 
 # Celular
 

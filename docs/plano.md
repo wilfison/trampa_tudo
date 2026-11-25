@@ -100,9 +100,9 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] `users.admin` (boolean) e namespace `/admin` protegido (404 para quem não é admin; papel dado por `bin/rails admin:promover[email]`)
   - [x] Remover vaga (lista das 50 vagas mais recentes)
   - [x] Suspender e reativar conta (`users.suspended_at`, lista das 50 contas mais recentes com busca): bloqueia login, encerra as sessões e esconde as vagas e as candidaturas
-- [ ] LGPD básica
-  - [ ] Páginas de termos de uso e política de privacidade, com aceite no cadastro
-  - [ ] Excluir a própria conta: apaga também as vagas e candidaturas do usuário
+- [x] LGPD básica
+  - [x] Páginas de termos de uso e política de privacidade, com aceite no cadastro (`users.terms_accepted_at`; texto ainda é rascunho, sem revisão jurídica)
+  - [x] Excluir a própria conta, com a senha atual: apaga também as vagas e candidaturas do usuário
 
 ## Etapa 3 - Contato e ciclo de vida da vaga
 
