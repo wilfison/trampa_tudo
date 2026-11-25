@@ -55,4 +55,32 @@ class JobApplicationTest < ActiveSupport::TestCase
 
     assert job_application.reload.valid?
   end
+
+  test "contact_url monta o discador e o WhatsApp com o celular do candidato" do
+    job_application = job_applications(:joao_pedreiro)
+
+    assert_equal "tel:+5593993456789", job_application.contact_url("phone")
+    assert_equal "https://wa.me/5593993456789", job_application.contact_url("whatsapp")
+    assert_raises(ArgumentError) { job_application.contact_url("sms") }
+  end
+
+  test "register_contact_attempt! soma a tentativa e grava a data" do
+    job_application = job_applications(:joao_pedreiro)
+
+    freeze_time do
+      2.times { job_application.register_contact_attempt! }
+
+      job_application.reload
+      assert_equal 2, job_application.contact_attempts_count
+      assert_equal Time.current, job_application.last_contact_attempt_at
+    end
+  end
+
+  test "sem celular não é contatável" do
+    job_application = job_applications(:joao_pedreiro)
+    assert job_application.contactable?
+
+    job_application.user.phone = nil
+    assert_not job_application.contactable?
+  end
 end

@@ -108,14 +108,15 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 **Objetivo:** o dono consegue contatar candidatos e as vagas têm prazo e encerramento.
 
-- [ ] Aviso no botão "Candidatar-se": o dono da vaga poderá ligar ou mandar WhatsApp
-- [ ] `JobApplication`: `contact_attempts_count` (default 0) e `last_contact_attempt_at`
-- [ ] `POST /job_applications/:id/contact?channel=phone|whatsapp`
-  - [ ] Autorizar apenas o dono da vaga
-  - [ ] Incrementar o contador e gravar a data
-  - [ ] Redirecionar para `tel:+55...` ou `https://wa.me/55...` (`allow_other_host: true`)
-  - [ ] Usar `data-turbo="false"` nos botões, porque o Turbo não segue redirect para `tel:`
-- [ ] Lista de candidatos mostra tentativas e data da última
+- [x] Aviso no botão "Candidatar-se": o dono da vaga poderá ligar ou mandar WhatsApp
+- [x] `JobApplication`: `contact_attempts_count` (default 0) e `last_contact_attempt_at`
+- [x] `POST /candidaturas/:id/contato?channel=phone|whatsapp`
+  - [x] Autorizar apenas o dono da vaga (vale também com a vaga encerrada)
+  - [x] Incrementar o contador e gravar a data
+  - [x] `rate_limit` de 30 contatos por hora
+  - [x] Redirecionar para `tel:+55...` ou `https://wa.me/55...` (`allow_other_host: true`)
+  - [x] Usar `data-turbo="false"` nos botões, porque o Turbo não segue redirect para `tel:`
+- [x] Lista de candidatos mostra tentativas e data da última
 - [x] `JobPosting`: `deadline_on` (obrigatório, padrão hoje + 30 dias, máximo 60) e `closed_at`
   - [x] Scope `open`: `closed_at` nulo e prazo não vencido
   - [x] Home mostra só vagas abertas; candidatura bloqueada em vaga fechada

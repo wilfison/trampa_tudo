@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Fluxo principal da etapa 1: postar → candidatar → ver candidato.
+# Fluxo principal: postar → candidatar → ver o candidato com os botões de contato.
 class JobFlowTest < ApplicationSystemTestCase
   test "um usuário publica a vaga, outro se candidata e o dono vê o candidato" do
     maria = users(:maria)
@@ -20,6 +20,7 @@ class JobFlowTest < ApplicationSystemTestCase
     sign_in_as joao
     click_on "Pintor de parede"
     assert_selector "h1", text: "Pintor de parede"
+    assert_text "o autor da vaga poderá ligar ou mandar WhatsApp"
     click_on "Candidatar-se"
     assert_text "Candidatura enviada."
     assert_text "Você se candidatou"
@@ -32,6 +33,8 @@ class JobFlowTest < ApplicationSystemTestCase
     within ".card", text: "Candidatos" do
       assert_text "João Lima"
       assert_text "Pacoval"
+      assert_button "Ligar"
+      assert_button "WhatsApp"
     end
   end
 end

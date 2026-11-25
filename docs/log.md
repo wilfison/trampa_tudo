@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-11-25
+* **Update**: [candidatura](/dominio/candidatura.md) ganhou o contato do dono com o candidato ("Ligar" e "WhatsApp", contador de tentativas); [rotas](/funcionalidades/rotas.md), [limites de uso](/funcionalidades/limites-de-uso.md) e [componentes de UI](/componentes-ui.md) (`turbo: false` no `ui.button`); [plano](/plano.md) fecha a etapa 3.
+
 ## 2026-11-24
 * **Update**: [vaga](/dominio/vaga.md) ganhou prazo (`deadline_on`), encerramento (`closed_at`), scope `open`, renovação e "Minhas vagas"; [candidatura](/dominio/candidatura.md) só em vaga aberta e "Minhas candidaturas"; [rotas](/funcionalidades/rotas.md) novas; [plano](/plano.md) marca o ciclo de vida da etapa 3.
 * **Creation**: [LGPD básica](/funcionalidades/lgpd.md) — termos de uso, política de privacidade, aceite no cadastro e exclusão da conta.

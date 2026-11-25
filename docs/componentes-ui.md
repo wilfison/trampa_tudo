@@ -36,7 +36,7 @@ O sistema veio do labvida, adaptado para Bootstrap Icons, Turbo e Minitest.
 | `ui.icon(nome, style: :outline)` | Ícone do [Bootstrap Icons](https://icons.getbootstrap.com) (`bi bi-<nome>`). `style: :fill` usa `bi-<nome>-fill`, que só existe para parte dos ícones |
 | `ui.avatar(nome, size: :md, seed: nil)` | Círculo com as iniciais. `size:` aceita `xs`, `sm`, `md`, `lg` e `xl`. `seed:` (o id da pessoa) fixa uma das 12 cores do tema. Aceita e-mail no lugar do nome e, sem nome, mostra o ícone `person` |
 | `ui.badge(texto, variant: :secondary, icon: nil)` | Pílula de status com fundo `*-subtle`. O `icon:` funciona como no `ui.button` |
-| `ui.button(label, variant: :default, size:, icon:, url:, method:, confirm:, type: :button)` | Botão, ou link quando há `url:`. Detalhes abaixo da tabela |
+| `ui.button(label, variant: :default, size:, icon:, url:, method:, confirm:, type: :button, turbo: true)` | Botão, ou link quando há `url:`. Detalhes abaixo da tabela |
 | `ui.destroy_button(url, label: "Excluir", size:)` | Botão Excluir. Abre o modal que pede para digitar "excluir" (`Ui::DestroyModal`, controller `destroy-confirm`). O modal entra na página sob demanda, uma vez só |
 | `ui.card(title:, body: true) { \|card\| }` | Card com `h2.card-title` e os slots `card.actions` (à direita do título) e `card.footer`. Com `body: false`, o bloco fica colado na borda |
 | `ui.section(title:, badge:)` | Seção de formulário em card (`section.card.form-section`) |
@@ -53,6 +53,7 @@ Mais sobre o `ui.button`:
 - `variant: nil` deixa a cor por conta do `class:`.
 - `method:` exige `url:` e gera um form nativo (`button_to`, num `d-inline-block`). O `form_class:` troca essa classe, por exemplo `d-block` junto com `w-100`.
 - `confirm:` vira `data-turbo-confirm`, tanto no link quanto no botão do form.
+- `turbo: false` põe `data-turbo="false"` no link ou, com `method:`, no form. Use quando a resposta redireciona para fora do app (`tel:`, outro domínio), que o Turbo não segue.
 
 Todo componente aceita `**html_options`:
 

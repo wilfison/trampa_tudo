@@ -46,6 +46,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     get job_posting_path(job_posting)
 
     assert_select "form[action='#{job_posting_job_application_path(job_posting)}'] button", /Candidatar-se/
+    assert_select "p", /o autor da vaga poderá ligar ou mandar WhatsApp/
     assert_select "h2", text: "Candidatos", count: 0
   end
 
@@ -71,6 +72,32 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".list-group-item:last-child", /Ana Costa/
     assert_select ".list-group-item:last-child", /Ajudante de obra com experiência/
     assert_select "form[action='#{job_posting_job_application_path(@job_posting)}']", 0
+  end
+
+  test "o dono vê os botões de contato fora do Turbo e as tentativas" do
+    joao = job_applications(:joao_pedreiro)
+    joao.update_columns(contact_attempts_count: 2, last_contact_attempt_at: 3.hours.ago)
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+
+    %w[ phone whatsapp ].each do |channel|
+      assert_select "form[data-turbo='false'][action=?]", contact_job_application_path(joao, channel:)
+    end
+    assert_select ".list-group-item:first-child", /2 tentativas de contato · a última há aproximadamente 3 horas/
+    assert_select ".list-group-item:last-child", text: /tentativa/, count: 0
+    assert_select "form[action=?] button[formtarget='_blank']", contact_job_application_path(joao, channel: "whatsapp")
+    assert_select "form[action=?] button[formtarget]", contact_job_application_path(joao, channel: "phone"), 0
+  end
+
+  test "candidato sem celular aparece sem os botões de contato" do
+    users(:joao).update_columns(phone: nil)
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+
+    assert_select ".list-group-item:first-child", /Sem celular cadastrado/
+    assert_select "form[action=?]", contact_job_application_path(job_applications(:joao_pedreiro), channel: "phone"), 0
   end
 
   test "new exige login" do

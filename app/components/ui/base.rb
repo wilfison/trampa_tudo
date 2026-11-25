@@ -72,14 +72,15 @@ module Ui
     # data-turbo-confirm fica no botão, que o Turbo lê como submitter. Não use
     # dentro de outro form: form aninhado é HTML inválido e o botão enviaria o
     # form de fora.
-    def link_or_button(url, body, attributes, type: :button, form_class: "d-inline-block")
+    def link_or_button(url, body, attributes, type: :button, form_class: "d-inline-block", turbo: true)
       data = attributes.fetch(:data, {})
       raise ArgumentError, "method só funciona com url" if data[:method] && url.nil?
       return tag.button(body, **attributes, type: type) if url.nil?
-      return link_to(url, **attributes) { body } unless data[:method]
+      return link_to(url, **attributes, data: turbo ? data : data.merge(turbo: false)) { body } unless data[:method]
 
+      form = turbo ? {} : { data: { turbo: false } }
       view.button_to(url, **attributes.except(:rel), data: data.except(:method), method: data[:method],
-                                                     form_class: form_class) { body }
+                                                     form_class: form_class, form: form) { body }
     end
 
     # Valida opção enumerada (variant, size, style...). Aceita String ou Symbol.

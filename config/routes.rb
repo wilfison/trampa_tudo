@@ -19,6 +19,9 @@ Rails.application.routes.draw do
       patch :renew, path: "renovar"
     end
   end
+  resources :job_applications, only: [], path: "candidaturas" do
+    post :contact, on: :member, path: "contato", to: "job_application_contacts#create"
+  end
   get "minhas-vagas", to: "my_job_postings#index", as: :my_job_postings
   get "minhas-candidaturas", to: "my_job_applications#index", as: :my_job_applications
 

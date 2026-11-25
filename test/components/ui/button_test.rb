@@ -84,6 +84,18 @@ class Ui::ButtonTest < ComponentTestCase
     assert_dom "form.d-block > button"
   end
 
+  test "turbo: false põe o data-turbo no form, e não no botão" do
+    render_ui ui.button("Ligar", url: "/c", method: :post, turbo: false)
+
+    assert_dom 'form[data-turbo="false"] > button:not([data-turbo])'
+  end
+
+  test "turbo: false em link põe o data-turbo no link" do
+    render_ui ui.button("Sair", url: "/sair", turbo: false)
+
+    assert_dom 'a[href="/sair"][data-turbo="false"]'
+  end
+
   test "recusa method sem url" do
     assert_raises(ArgumentError, match: /method só funciona com url/) { ui.button("Excluir", method: :delete) }
   end

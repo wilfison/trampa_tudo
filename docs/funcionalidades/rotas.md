@@ -30,6 +30,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/minhas-vagas` | `my_job_postings#index` | logado |
 | `/minhas-candidaturas` | `my_job_applications#index` | logado |
 | `POST`/`DELETE /vagas/:id/candidatura` | `job_applications#create/destroy` | logado; criar exige perfil completo |
+| `POST /candidaturas/:id/contato?channel=phone\|whatsapp` | `job_application_contacts#create` | dono da vaga (404 para os outros); redireciona para `tel:` ou `wa.me` |
 | `/admin`, `/admin/vagas` | `admin/job_postings#index/destroy` | admin (404 para os outros) |
 | `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
 | `/up` | `rails/health#show` | health check |

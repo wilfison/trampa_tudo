@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,6 +19,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_130000) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "contact_attempts_count", default: 0, null: false
+    t.datetime "last_contact_attempt_at"
     t.index ["job_posting_id", "user_id"], name: "index_job_applications_on_job_posting_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_job_applications_on_user_id"
   end

@@ -16,5 +16,21 @@
               · candidatou-se há #{time_ago_in_words(job_application.created_at)}
             - if applicant.bio
               %p.mb-0.mt-1= applicant.bio
+            - if job_application.contactable?
+              .d-flex.flex-wrap.align-items-center.gap-2.mt-2
+                -#
+                  Sem Turbo: ele não segue redirect para tel: nem para outro domínio. O WhatsApp
+                  abre em outra aba para a lista continuar aberta.
+                = ui.button "Ligar", url: contact_job_application_path(job_application, channel: "phone"),
+                                     method: :post, size: :sm, icon: "telephone", turbo: false
+                = ui.button "WhatsApp", url: contact_job_application_path(job_application, channel: "whatsapp"),
+                                        method: :post, size: :sm, icon: "whatsapp", turbo: false,
+                                        formtarget: "_blank"
+                - if job_application.last_contact_attempt_at
+                  %small.text-body-secondary
+                    = pluralize(job_application.contact_attempts_count, "tentativa de contato", "tentativas de contato")
+                    · a última há #{time_ago_in_words(job_application.last_contact_attempt_at)}
+            - else
+              %p.small.text-body-secondary.mb-0.mt-2 Sem celular cadastrado.
   - else
     %p.mb-0.p-3.text-body-secondary Ainda não há candidatos.

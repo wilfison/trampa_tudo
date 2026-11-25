@@ -1,0 +1,41 @@
+# Contato do dono da vaga com um candidato: registra a tentativa e abre o
+# discador ou o WhatsApp. O número não aparece na tela, mas o destino do
+# redirect o revela no momento do clique.
+class JobApplicationContactsController < ApplicationController
+  before_action :set_job_application, :set_channel, :require_contactable_applicant
+  # Depois das checagens: pedido recusado não gasta o limite.
+  rate_limit to: 30, within: 1.hour, by: -> { Current.user.id },
+             with: -> { redirect_to @job_application.job_posting, status: :see_other,
+                                                                  alert: "Muitos contatos em pouco tempo. Tente de novo mais tarde." }
+
+  def create
+    @job_application.register_contact_attempt!
+    redirect_to @job_application.contact_url(@channel), allow_other_host: true, status: :see_other
+  end
+
+  private
+    # O padrão guarda request.url, que aqui é um POST sem rota GET: depois do
+    # login, o GET daria 404. Volta para a vaga da candidatura.
+    def request_authentication
+      job_posting_id = JobApplication.where(id: params[:id]).pick(:job_posting_id)
+      session[:return_to_after_authenticating] = job_posting_id ? job_posting_url(job_posting_id) : my_job_postings_url
+      redirect_to new_session_path
+    end
+
+    # Só candidaturas visíveis das vagas do usuário logado: as dos outros dão 404.
+    def set_job_application
+      @job_application = JobApplication.visible.includes(:user, :job_posting)
+                                       .where(job_posting: Current.user.job_postings).find(params[:id])
+    end
+
+    def set_channel
+      @channel = params[:channel]
+      raise ActionController::BadRequest, "canal de contato inválido" unless @channel.in?(JobApplication::CONTACT_CHANNELS)
+    end
+
+    def require_contactable_applicant
+      return if @job_application.contactable?
+
+      redirect_to @job_application.job_posting, alert: "Este candidato não tem celular cadastrado.", status: :see_other
+    end
+end
