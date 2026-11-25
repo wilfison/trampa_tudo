@@ -38,4 +38,13 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert_empty cookies[:session_id]
   end
+
+  test "limita o login a 10 tentativas em 3 minutos" do
+    with_rate_limit_counting do
+      11.times { post session_path, params: { email_address: "maria@example.com", password: "errada" } }
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+  end
 end

@@ -26,6 +26,8 @@ bin/rails dev:usuario_teste[sem_celular]     # cria User de dev (com celular por
 bin/rails dev:info             # localidades com ids, contagens e usuários de dev do banco de dev
 ```
 
+Em test o cache é `:null_store` e o `rate_limit` nunca dispara: para testar um limite, envolva os pedidos em `with_rate_limit_counting` (`test/test_helpers/rate_limit_test_helper.rb`).
+
 Ao rodar `bin/dev` em background, encerre também os processos filhos (`esbuild`, `sass`, `postcss`) ao terminar: eles sobrevivem à morte do foreman.
 
 ### Navegador

@@ -66,4 +66,21 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to job_posting_path(@job_posting)
   end
+
+  test "limita a 20 candidaturas por hora" do
+    sign_in_as users(:maria)
+
+    with_rate_limit_counting do
+      20.times { post job_posting_job_application_path(@job_posting) }
+      # Retirar não conta no limite; a candidatura seguinte já passa dele.
+      delete job_posting_job_application_path(@job_posting)
+      assert_no_difference -> { JobApplication.count } do
+        post job_posting_job_application_path(@job_posting)
+      end
+    end
+
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_response :see_other
+    assert_equal "Muitas candidaturas em pouco tempo. Tente de novo mais tarde.", flash[:alert]
+  end
 end

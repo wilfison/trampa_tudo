@@ -89,7 +89,7 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] Exige e-mail verificado e celular
   - [x] Redireciona para o passo que falta (confirmar e-mail, depois celular no perfil) e volta à página original depois
 - [x] Navegação e leitura das vagas continuam livres
-- [ ] `rate_limit` em cadastro, login, criação de vaga e candidatura
+- [x] `rate_limit` em cadastro, login, criação de vaga (5 por hora) e candidatura (20 por hora)
 - [ ] Admin mínimo
   - [ ] `users.admin` (boolean) e namespace `/admin` protegido
   - [ ] Remover vaga

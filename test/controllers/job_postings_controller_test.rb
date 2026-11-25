@@ -158,4 +158,18 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "Ajudante de pedreiro", @job_posting.reload.title
   end
+
+  test "limita a publicação a 5 vagas por hora e mantém o que foi digitado" do
+    sign_in_as @owner
+
+    with_rate_limit_counting do
+      assert_difference -> { JobPosting.count }, 5 do
+        6.times { post job_postings_path, params: valid_params }
+      end
+    end
+
+    assert_response :too_many_requests
+    assert_select ".alert-danger", /muitas vagas em pouco tempo/
+    assert_select "input[name='job_posting[title]'][value='Diarista']"
+  end
 end

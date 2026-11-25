@@ -3,6 +3,9 @@ class JobApplicationsController < ApplicationController
   # Antes do gate: vaga inexistente dá 404 em vez de virar a página de retorno.
   before_action :set_job_posting
   require_complete_profile only: :create
+  rate_limit to: 20, within: 1.hour, only: :create, by: -> { Current.user.id },
+             with: -> { redirect_to @job_posting, alert: "Muitas candidaturas em pouco tempo. Tente de novo mais tarde.",
+                                                  status: :see_other }
 
   def create
     job_application = @job_posting.job_applications.new(user: Current.user)

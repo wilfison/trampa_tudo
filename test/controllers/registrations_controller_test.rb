@@ -73,6 +73,15 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "limita o cadastro a 10 tentativas em 3 minutos" do
+    with_rate_limit_counting do
+      11.times { post registration_path, params: { user: { name: "" } } }
+    end
+
+    assert_redirected_to new_registration_path
+    assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+  end
+
   private
     # Minitest 6 não traz mais o stub; redefine User.new só durante o bloco.
     def with_save_raising_not_unique

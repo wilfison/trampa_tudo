@@ -2,6 +2,7 @@
 class JobPostingsController < ApplicationController
   allow_unauthenticated_access only: :show
   require_complete_profile only: %i[ new create ]
+  rate_limit to: 5, within: 1.hour, only: :create, by: -> { Current.user.id }, with: :render_rate_limited_job_posting
   before_action :set_own_job_posting, only: %i[ edit update destroy ]
 
   def show
@@ -51,6 +52,13 @@ class JobPostingsController < ApplicationController
     # Busca só entre as vagas do usuário logado: vaga de outro dá 404.
     def set_own_job_posting
       @job_posting = Current.user.job_postings.find(params[:id])
+    end
+
+    # Volta ao formulário com o que foi digitado, para não perder o texto.
+    def render_rate_limited_job_posting
+      @job_posting = Current.user.job_postings.new(job_posting_params)
+      flash.now[:alert] = "Você publicou muitas vagas em pouco tempo. Tente de novo mais tarde."
+      render :new, status: :too_many_requests
     end
 
     def job_posting_params
