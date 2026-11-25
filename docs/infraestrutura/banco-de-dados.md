@@ -6,7 +6,7 @@ resource: ../../config/database.yml
 tags: [config]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T12:00:00Z
+  at: 2026-11-25T18:00:00Z
 sources:
   - resource: ../../config/database.yml
   - resource: ../../db/schema.rb
@@ -26,7 +26,7 @@ O PostgreSQL roda num container Docker em `127.0.0.1:5432`. As credenciais vêm 
 | test | `trampa_tudo_test` | um banco só | |
 | production | `trampa_tudo_production` e `_cache`, `_queue`, `_cable` | app, Solid Cache, Solid Queue, Solid Cable | `db/cache_schema.rb` etc. |
 
-As tabelas do app estão descritas no [domínio](../dominio/index.md). Restrições que valem lembrar: os índices únicos sem diferenciar maiúsculas em município e localidade (`lower(name)`), o único em `users.email_address` e o único em `job_applications (job_posting_id, user_id)`, que barra corridas tratadas nos controllers.
+As tabelas do app estão descritas no [domínio](../dominio/index.md). Restrições que valem lembrar: os índices únicos sem diferenciar maiúsculas em município e localidade (`lower(name)`), o único em `users.email_address` e o único em `job_applications (job_posting_id, user_id)`, que barra corridas tratadas nos controllers. A extensão `unaccent` vem pela migration da busca; o vetor `job_postings.search_vector` não é coluna gerada (ver [vaga](../dominio/vaga.md#busca-e-filtros)).
 
 # Leitura no banco de dev
 

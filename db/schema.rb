@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
 
   create_table "categories", force: :cascade do |t|
     t.string "name", null: false
@@ -49,11 +50,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_150000) do
     t.date "deadline_on", null: false
     t.datetime "closed_at"
     t.bigint "category_id", null: false
+    t.tsvector "search_vector"
     t.index ["category_id"], name: "index_job_postings_on_category_id"
     t.index ["created_at"], name: "index_job_postings_on_created_at"
     t.index ["deadline_on"], name: "index_job_postings_on_deadline_on_open", where: "(closed_at IS NULL)"
+    t.index ["employment_type"], name: "index_job_postings_on_employment_type"
     t.index ["locality_id"], name: "index_job_postings_on_locality_id"
+    t.index ["search_vector"], name: "index_job_postings_on_search_vector", using: :gin
     t.index ["user_id"], name: "index_job_postings_on_user_id"
+    t.index ["work_mode"], name: "index_job_postings_on_work_mode"
   end
 
   create_table "localities", force: :cascade do |t|

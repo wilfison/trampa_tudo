@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-25
+* **Update**: busca full-text e filtros em `/vagas` — [vaga](/dominio/vaga.md) (`search_vector`, `unaccent`, `JobPosting::Filter`, scopes `search` e `finished`), [rotas](/funcionalidades/rotas.md), [categoria](/dominio/categoria.md) ("Filtrar"), [banco](/infraestrutura/banco-de-dados.md); [plano](/plano.md) marca busca, filtros e índices.
 * **Update**: paginação com `pagy` (20 por página) — [componentes de UI](/componentes-ui.md) (`ui.pagination`), [frontend](/infraestrutura/frontend.md), [categoria](/dominio/categoria.md), [vaga](/dominio/vaga.md), [candidatura](/dominio/candidatura.md), [admin](/funcionalidades/admin.md); [plano](/plano.md) marca a paginação.
 * **Creation**: [categoria](/dominio/categoria.md) — seções de vagas, home agrupada por categoria e página `/categorias/:slug`.
 * **Update**: [vaga](/dominio/vaga.md) (`category_id` obrigatório, listas), [rotas](/funcionalidades/rotas.md), índice do domínio; [plano](/plano.md) marca as categorias da etapa 4.

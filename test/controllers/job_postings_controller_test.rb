@@ -12,6 +12,56 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
                      salary: "R$ 100" } }
   end
 
+  test "index lista as vagas abertas sem login, a mais nova primeiro" do
+    get job_postings_path
+
+    assert_response :success
+    assert_select "h1", /Vagas/
+    assert_select "body", /2 vagas encontradas/
+    assert_select ".list-group-item > a", 2
+    assert_select ".list-group-item:first-child > a", "Cozinheira para restaurante"
+    assert_select ".list-group-item:last-child", /Ajudante de pedreiro.*2 candidaturas/m
+    assert_select "a", text: job_postings(:eletricista).title, count: 0
+    assert_select "a", text: "Limpar", count: 0
+  end
+
+  test "index busca e filtra, mantendo os valores no formulário" do
+    JobPosting.refresh_search_vectors
+
+    get job_postings_path(q: "obra", category: "construcao", employment_type: "diaria")
+
+    assert_select ".list-group-item > a", 1
+    assert_select ".list-group-item > a", "Ajudante de pedreiro"
+    assert_select "input[name=q][value=obra]"
+    assert_select "select[name=category] option[selected][value=construcao]"
+    assert_select "a[href=?]", job_postings_path, text: "Limpar"
+  end
+
+  test "index mostra encerradas e vencidas com a situação" do
+    get job_postings_path(status: "finished")
+
+    assert_select ".list-group-item", 2
+    assert_select ".list-group-item", /Babá para as tardes.*Encerrada/m
+    assert_select ".list-group-item", /Pescador para a safra.*Prazo vencido/m
+  end
+
+  test "index sem resultado avisa que nada bate com os filtros" do
+    get job_postings_path(work_mode: "remoto")
+
+    assert_select ".list-group-item", 0
+    assert_select ".card", /Nenhuma vaga encontrada com esses filtros/
+  end
+
+  test "index pagina de 20 em 20 mantendo os filtros" do
+    create_job_postings(20)
+
+    get job_postings_path(category: "construcao")
+
+    assert_select ".list-group-item", 20
+    assert_select "body", /21 vagas encontradas/
+    assert_select "nav.pagy-bootstrap li.next a[href=?]", job_postings_path(category: "construcao", page: 2)
+  end
+
   test "show é livre e não mostra ações para visitante" do
     get job_posting_path(@job_posting)
 

@@ -31,4 +31,14 @@ module JobPostingsHelper
     form.select attribute, enum_options(form.object.class, attribute), { prompt: },
                 class: token_list("form-select", "is-invalid": invalid), required: true
   end
+
+  # Select da lista /vagas: opcional, com a opção em branco para "todas".
+  def filter_select(form, attribute, choices, selected:, blank:, label:)
+    form.select attribute, choices, { include_blank: blank, selected: },
+                class: "form-select", aria: { label: }
+  end
+
+  def filter_status_options
+    [ [ "Abertas", "open" ], [ "Encerradas", "finished" ], [ "Todas", "all" ] ]
+  end
 end

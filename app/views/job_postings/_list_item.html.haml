@@ -1,6 +1,8 @@
 .list-group-item.py-3
   = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
   .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
+    - unless job_posting.open?
+      = job_posting_status_badge(job_posting)
     %span
       = ui.icon("geo-alt", class: "me-1")
       = job_posting.locality.name

@@ -2,6 +2,7 @@
                  subtitle: pluralize(@pagy.count, "vaga aberta", plural: "vagas abertas")) do |header|
   - header.actions do
     = ui.button "Todas as categorias", url: root_path, icon: "arrow-left"
+    = ui.button "Filtrar", url: job_postings_path(category: @category.slug), icon: "funnel"
     = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
 
 - if @job_postings.any?

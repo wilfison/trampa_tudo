@@ -1,9 +1,17 @@
-# Vagas. Ler é livre; publicar exige perfil completo; editar, apagar, encerrar e renovar, só o dono.
+# Vagas. Ler e buscar é livre; publicar exige perfil completo; editar, apagar, encerrar e renovar, só o dono.
 class JobPostingsController < ApplicationController
-  allow_unauthenticated_access only: :show
+  allow_unauthenticated_access only: %i[ index show ]
   require_complete_profile only: %i[ new create ]
   rate_limit to: 5, within: 1.hour, only: :create, by: -> { Current.user.id }, with: :render_rate_limited_job_posting
   before_action :set_own_job_posting, only: %i[ edit update destroy close renew ]
+
+  def index
+    @filter = JobPosting::Filter.new(filter_params)
+    @pagy, @job_postings = pagy(@filter.apply(JobPosting.visible).includes(:user, :locality))
+    @job_postings = @job_postings.load
+    # Sem o counter_cache: ele conta também as candidaturas de contas suspensas.
+    @application_counts = JobApplication.visible.where(job_posting: @job_postings).group(:job_posting_id).count
+  end
 
   def show
     # A ação é pública: authenticated? retoma a sessão, se houver.
@@ -78,6 +86,10 @@ class JobPostingsController < ApplicationController
       @job_posting = Current.user.job_postings.new(job_posting_params)
       flash.now[:alert] = "Você publicou muitas vagas em pouco tempo. Tente de novo mais tarde."
       render :new, status: :too_many_requests
+    end
+
+    def filter_params
+      params.permit(:q, :category, :locality_id, :employment_type, :work_mode, :status)
     end
 
     def job_posting_params

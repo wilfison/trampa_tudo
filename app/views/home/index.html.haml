@@ -1,7 +1,14 @@
 = ui.page_header(title: "Vagas", icon: "briefcase", tab_title: "TrampaTudo",
                  subtitle: "Vagas de emprego, freelas e bicos em Prainha e comunidades.") do |header|
   - header.actions do
+    = ui.button "Todas as vagas", url: job_postings_path, icon: "funnel"
     = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
+
+= form_with url: job_postings_path, method: :get, role: "search", class: "mb-3" do |form|
+  .input-group
+    = form.search_field :q, placeholder: "Buscar vagas", maxlength: JobPosting::Filter::QUERY_MAX_LENGTH,
+                            class: "form-control", aria: { label: "Buscar vagas" }
+    = ui.button "Buscar", type: :submit, icon: "search"
 
 - if @categories.any?
   - @categories.each do |category|

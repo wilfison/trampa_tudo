@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Fluxo principal: postar → candidatar → ver o candidato com os botões de contato.
+# Fluxo principal: postar → buscar e candidatar → ver o candidato com os botões de contato.
 class JobFlowTest < ApplicationSystemTestCase
   test "um usuário publica a vaga, outro se candidata e o dono vê o candidato" do
     maria = users(:maria)
@@ -19,6 +19,9 @@ class JobFlowTest < ApplicationSystemTestCase
     sign_out
 
     sign_in_as joao
+    fill_in "Buscar vagas", with: "pintar casa"
+    click_on "Buscar"
+    assert_text "1 vaga encontrada"
     click_on "Pintor de parede"
     assert_selector "h1", text: "Pintor de parede"
     assert_text "o autor da vaga poderá ligar ou mandar WhatsApp"

@@ -6,6 +6,10 @@ class JobPosting < ApplicationRecord
   # Em dias. Toda vaga tem prazo, para nenhuma ficar aberta para sempre.
   DEFAULT_DURATION = 30
   MAX_DURATION = 60
+  # Título pesa mais que a descrição no ts_rank. Igual à da migration que criou a coluna.
+  SEARCH_VECTOR_SQL = "setweight(to_tsvector('portuguese', unaccent(coalesce(%<title>s, ''))), 'A') || " \
+                      "setweight(to_tsvector('portuguese', unaccent(coalesce(%<description>s, ''))), 'B')".freeze
+  SEARCH_QUERY_SQL = "websearch_to_tsquery('portuguese', unaccent(?))".freeze
 
   belongs_to :user
   belongs_to :locality
@@ -34,11 +38,28 @@ class JobPosting < ApplicationRecord
   # Só quando o prazo muda: editar o título de uma vaga vencida não pode falhar pelo prazo antigo.
   validate :deadline_within_range, if: :deadline_on_changed?
 
+  # unaccent não é IMMUTABLE, então a coluna não pode ser gerada pelo banco: quem
+  # muda título ou descrição sem callback (update_all, insert_all) chama refresh_search_vectors.
+  before_save :refresh_search_vector, if: -> { title_changed? || description_changed? }
+
   # id desempata: a paginação por OFFSET precisa de ordem estável.
   scope :recent, -> { order(created_at: :desc, id: :desc) }
   # Esconde as vagas de contas suspensas.
   scope :visible, -> { joins(:user).merge(User.active) }
   scope :open, -> { where(closed_at: nil).where(deadline_on: Date.current..) }
+  # Encerradas pelo dono ou com o prazo vencido: o contrário de open.
+  scope :finished, -> { where.not(closed_at: nil).or(where(deadline_on: ...Date.current)) }
+  # Mais relevantes primeiro; recent desempata. Termo só de stopwords ("de", "para")
+  # dá tsquery vazia, que não casa com nada: aí a busca não filtra.
+  scope :search, ->(term) {
+    where("numnode(#{SEARCH_QUERY_SQL}) = 0 OR job_postings.search_vector @@ #{SEARCH_QUERY_SQL}", term, term)
+      .order(Arel.sql(sanitize_sql_array([ "ts_rank(job_postings.search_vector, #{SEARCH_QUERY_SQL}) DESC", term ])))
+      .recent
+  }
+
+  def self.refresh_search_vectors
+    update_all("search_vector = #{format(SEARCH_VECTOR_SQL, title: 'title', description: 'description')}")
+  end
 
   delegate :municipality, to: :locality
 
@@ -76,6 +97,13 @@ class JobPosting < ApplicationRecord
   end
 
   private
+    def refresh_search_vector
+      sql = format(SEARCH_VECTOR_SQL, title: ":title::text", description: ":description::text")
+      self.search_vector = self.class.connection.select_value(
+        self.class.sanitize_sql_array([ "SELECT #{sql}", { title:, description: } ])
+      )
+    end
+
     def deadline_within_range
       return if deadline_on.nil?
 

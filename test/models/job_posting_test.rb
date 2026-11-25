@@ -142,4 +142,45 @@ class JobPostingTest < ActiveSupport::TestCase
     assert job_postings(:pedreiro).renewable?
     assert_not build_job_posting(deadline_on: Date.current + 40).renewable?
   end
+
+  test "finished pega as encerradas e as vencidas" do
+    assert_equal %w[ encerrada vencida ].map { job_postings(it) }.sort, JobPosting.finished.sort
+  end
+
+  test "busca ignora acento e maiúscula e acha pelo radical" do
+    JobPosting.refresh_search_vectors
+
+    assert_equal [ job_postings(:eletricista) ], JobPosting.search("ELETRICISTA").to_a
+    assert_equal [ job_postings(:pedreiro) ], JobPosting.search("pedreiros").to_a
+    assert_equal [ job_postings(:cozinheira) ], JobPosting.search("almoco").to_a
+  end
+
+  test "busca aceita a sintaxe do websearch" do
+    JobPosting.refresh_search_vectors
+
+    assert_includes JobPosting.search("obra"), job_postings(:pedreiro)
+    assert_empty JobPosting.search("obra -pedreiro")
+    assert_equal [ job_postings(:pedreiro) ], JobPosting.search('"rua principal"').to_a
+    assert_empty JobPosting.search('"principal rua"')
+  end
+
+  test "busca põe o título na frente da descrição" do
+    in_description = build_job_posting(title: "Ajudante geral", description: "Serviço de pintura de muro.")
+    in_title = build_job_posting(title: "Pintura de casa", description: "Duas paredes.")
+    in_description.save!
+    in_title.save!
+
+    assert_equal [ in_title, in_description ], JobPosting.search("pintura").to_a
+  end
+
+  test "salvar atualiza o vetor de busca quando o texto muda" do
+    job_posting = build_job_posting
+    job_posting.save!
+    assert_equal [ job_posting ], JobPosting.search("diarista").to_a
+
+    job_posting.update!(title: "Faxineira")
+
+    assert_empty JobPosting.search("diarista")
+    assert_equal [ job_posting ], JobPosting.search("faxineira").to_a
+  end
 end

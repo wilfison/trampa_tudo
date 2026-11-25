@@ -131,12 +131,12 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 - [x] `Category` (`name`, `slug`, `position`) com seeds iniciais; `job_postings.category_id` obrigatório (vagas antigas em "Outros")
 - [x] Home com seções por categoria (5 vagas cada, com "ver todas") e página de cada categoria (`/categorias/:slug`)
-- [ ] Busca full-text em título e descrição, sem gem
-  - [ ] Scope em `JobPosting` com `to_tsvector('portuguese', ...)` e `websearch_to_tsquery`
-  - [ ] Extensão `unaccent` do PostgreSQL para ignorar acentos
-- [ ] Filtros: categoria, localidade, tipo, modalidade, abertas/encerradas
+- [x] Busca full-text em título e descrição, sem gem (lista nova `/vagas`)
+  - [x] Scope em `JobPosting` com `to_tsvector('portuguese', ...)` e `websearch_to_tsquery`
+  - [x] Extensão `unaccent` do PostgreSQL para ignorar acentos (coluna `search_vector` preenchida no `before_save`, porque `unaccent` não é IMMUTABLE)
+- [x] Filtros: categoria, localidade, tipo, modalidade, abertas/encerradas (`JobPosting::Filter`; abertas por padrão)
 - [x] Paginação com `pagy` (20 por página: categoria, minhas vagas, minhas candidaturas e admin)
-- [ ] Índices para os filtros e para a busca (GIN)
+- [x] Índices para os filtros e para a busca (GIN)
 - [ ] SEO
   - [ ] URL da vaga com slug (`/vagas/123-titulo-da-vaga`)
   - [ ] Meta tags e marcação `JobPosting` do schema.org (JSON-LD), para aparecer no Google Vagas
