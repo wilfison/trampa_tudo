@@ -26,7 +26,11 @@
           %small.text-body-secondary
             · publicada em #{l(@job_posting.created_at, format: :long)}
 
-    - if @owner
+    - if @job_posting.user.suspended?
+      -# Só o admin chega aqui: para os outros, a vaga de conta suspensa dá 404.
+      = ui.alert "A conta do autor está suspensa: a vaga está escondida e não recebe candidaturas.",
+                 variant: :warning, icon: true
+    - elsif @owner
       = render "applicants", job_applications: @job_applications
     - else
       = render "application", job_posting: @job_posting, job_application: @job_application

@@ -1,0 +1,6 @@
+%ul.nav.nav-tabs.mb-3
+  - { "Vagas" => :job_postings, "Usuários" => :users }.each do |label, controller|
+    - current = controller_name == controller.to_s
+    %li.nav-item
+      = link_to label, [ :admin, controller ], class: token_list("nav-link", active: current),
+                                               aria: { current: ("page" if current) }

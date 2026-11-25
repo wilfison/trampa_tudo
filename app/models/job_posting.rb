@@ -23,6 +23,8 @@ class JobPosting < ApplicationRecord
   validates :salary, length: { maximum: SALARY_MAX_LENGTH }
 
   scope :recent, -> { order(created_at: :desc) }
+  # Esconde as vagas de contas suspensas.
+  scope :visible, -> { joins(:user).merge(User.active) }
 
   delegate :municipality, to: :locality
 end

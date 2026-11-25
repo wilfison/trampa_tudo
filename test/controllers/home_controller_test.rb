@@ -34,4 +34,18 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card", /Ainda não há vagas publicadas/
   end
+
+  test "esconde as vagas de contas suspensas" do
+    get root_path
+
+    assert_select "a", text: job_postings(:eletricista).title, count: 0
+  end
+
+  test "o número de candidaturas ignora as de contas suspensas" do
+    users(:ana).update_columns(suspended_at: Time.current)
+
+    get root_path
+
+    assert_select ".list-group-item", text: /Ajudante de pedreiro.*1 candidatura\b/m
+  end
 end

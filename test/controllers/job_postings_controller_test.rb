@@ -172,4 +172,36 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-danger", /muitas vagas em pouco tempo/
     assert_select "input[name='job_posting[title]'][value='Diarista']"
   end
+
+  test "vaga de conta suspensa dá 404, menos para o admin" do
+    job_posting = job_postings(:eletricista)
+
+    get job_posting_path(job_posting)
+    assert_response :not_found
+
+    sign_in_as users(:carla)
+    get job_posting_path(job_posting)
+    assert_response :success
+  end
+
+  test "o dono não vê candidatos de contas suspensas" do
+    job_posting = job_postings(:pedreiro)
+    users(:ana).update_columns(suspended_at: Time.current)
+    sign_in_as @owner
+
+    get job_posting_path(job_posting)
+
+    assert_select ".list-group-item", 1
+    assert_select ".list-group-item", text: /Ana Costa/, count: 0
+  end
+
+  test "o admin vê o aviso de autor suspenso, sem botão de candidatura" do
+    job_posting = job_postings(:eletricista)
+    sign_in_as users(:carla)
+
+    get job_posting_path(job_posting)
+
+    assert_select ".alert-warning", /conta do autor está suspensa/
+    assert_select "form[action='#{job_posting_job_application_path(job_posting)}']", count: 0
+  end
 end

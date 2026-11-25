@@ -23,7 +23,8 @@ class JobApplicationsController < ApplicationController
   def destroy
     # Sem find_by!: retirar de novo (duas abas, clique duplo) não é erro.
     @job_posting.job_applications.find_by(user: Current.user)&.destroy!
-    redirect_to @job_posting, notice: "Candidatura retirada.", status: :see_other
+    redirect_to (@job_posting.user.suspended? ? root_path : @job_posting), notice: "Candidatura retirada.",
+                                                                        status: :see_other
   end
 
   private
@@ -42,7 +43,9 @@ class JobApplicationsController < ApplicationController
       job_posting_url(params[:job_posting_id])
     end
 
+    # Retirar vale mesmo com a vaga escondida pela suspensão do autor, que pode voltar.
     def set_job_posting
-      @job_posting = JobPosting.find(params[:job_posting_id])
+      scope = action_name == "create" ? JobPosting.visible : JobPosting
+      @job_posting = scope.find(params[:job_posting_id])
     end
 end

@@ -4,6 +4,9 @@ class JobApplication < ApplicationRecord
   belongs_to :job_posting, counter_cache: true
   belongs_to :user
 
+  # Esconde as candidaturas de contas suspensas.
+  scope :visible, -> { joins(:user).merge(User.active) }
+
   validate :not_own_job_posting
   validate :not_already_applied
 

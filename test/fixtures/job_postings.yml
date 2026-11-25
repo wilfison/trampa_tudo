@@ -17,3 +17,12 @@ cozinheira:
   employment_type: clt
   work_mode: presencial
   created_at: <%= 1.day.ago %>
+
+eletricista:
+  title: Eletricista para reforma
+  description: Trocar a fiação de uma casa.
+  user: paulo
+  locality: sede
+  employment_type: bico
+  work_mode: presencial
+  created_at: <%= 3.hours.ago %>

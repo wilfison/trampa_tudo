@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_233926) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_001926) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -78,6 +78,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_233926) do
     t.string "email_verification_code_digest"
     t.datetime "email_verification_code_sent_at"
     t.integer "email_verification_attempts", default: 0, null: false
+    t.boolean "admin", default: false, null: false
+    t.datetime "suspended_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["locality_id"], name: "index_users_on_locality_id"
   end

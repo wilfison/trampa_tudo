@@ -5,6 +5,8 @@ class HomeController < ApplicationController
   allow_unauthenticated_access
 
   def index
-    @job_postings = JobPosting.recent.includes(:user, :locality).limit(JOB_POSTINGS_LIMIT)
+    @job_postings = JobPosting.visible.recent.includes(:user, :locality).limit(JOB_POSTINGS_LIMIT).load
+    # Sem o counter_cache: ele conta também as candidaturas de contas suspensas.
+    @application_counts = JobApplication.visible.where(job_posting: @job_postings).group(:job_posting_id).count
   end
 end

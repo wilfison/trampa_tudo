@@ -1,0 +1,37 @@
+- limit = Admin::BaseController::LIST_LIMIT
+= ui.page_header(title: "Admin", icon: "shield-lock",
+                 subtitle: "As #{limit} contas mais recentes.")
+= render "admin/shared/nav"
+
+= form_with url: admin_users_path, method: :get, class: "mb-3", role: "search" do |form|
+  .input-group
+    = form.search_field :q, value: params[:q], placeholder: "Buscar por nome ou e-mail", class: "form-control",
+                            aria: { label: "Buscar por nome ou e-mail" }
+    = ui.button "Buscar", type: :submit, icon: "search"
+
+- if @users.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @users.each do |user|
+        .list-group-item.py-3.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
+          .admin-user
+            .fw-semibold
+              = user.name
+              - if user.admin?
+                = ui.badge "Admin", variant: :primary
+              - if user.suspended?
+                = ui.badge "Suspensa", variant: :danger
+            .small.text-body-secondary
+              = user.email_address
+              · #{user.locality.name}
+              · desde #{l(user.created_at.to_date, format: :long)}
+          - if user.suspended?
+            = ui.button "Reativar", url: admin_user_suspension_path(user), method: :delete, size: :sm,
+                                    icon: "arrow-counterclockwise", confirm: "Reativar a conta de #{user.name}?"
+          - elsif !user.admin?
+            = ui.button "Suspender", url: admin_user_suspension_path(user), method: :post, size: :sm,
+                                     variant: :danger, icon: "slash-circle",
+                                     confirm: "Suspender a conta de #{user.name}? Ela sai do sistema e as vagas somem."
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhuma conta encontrada.

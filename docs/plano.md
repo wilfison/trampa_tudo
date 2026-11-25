@@ -90,10 +90,10 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
   - [x] Redireciona para o passo que falta (confirmar e-mail, depois celular no perfil) e volta à página original depois
 - [x] Navegação e leitura das vagas continuam livres
 - [x] `rate_limit` em cadastro, login, criação de vaga (5 por hora) e candidatura (20 por hora)
-- [ ] Admin mínimo
-  - [ ] `users.admin` (boolean) e namespace `/admin` protegido
-  - [ ] Remover vaga
-  - [ ] Suspender conta (`users.suspended_at`): bloqueia login e esconde as vagas
+- [x] Admin mínimo
+  - [x] `users.admin` (boolean) e namespace `/admin` protegido (404 para quem não é admin; papel dado por `bin/rails admin:promover[email]`)
+  - [x] Remover vaga (lista das 50 vagas mais recentes)
+  - [x] Suspender e reativar conta (`users.suspended_at`, lista das 50 contas mais recentes com busca): bloqueia login, encerra as sessões e esconde as vagas e as candidaturas
 - [ ] LGPD básica
   - [ ] Páginas de termos de uso e política de privacidade, com aceite no cadastro
   - [ ] Excluir a própria conta: apaga também as vagas e candidaturas do usuário

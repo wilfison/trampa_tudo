@@ -83,4 +83,26 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_equal "Muitas candidaturas em pouco tempo. Tente de novo mais tarde.", flash[:alert]
   end
+
+  test "não candidata a vaga de conta suspensa" do
+    sign_in_as users(:maria)
+
+    assert_no_difference -> { JobApplication.count } do
+      post job_posting_job_application_path(job_postings(:eletricista))
+    end
+
+    assert_response :not_found
+  end
+
+  test "retira a candidatura de vaga escondida pela suspensão do autor" do
+    job_posting = job_postings(:eletricista)
+    job_posting.job_applications.create!(user: users(:maria))
+    sign_in_as users(:maria)
+
+    assert_difference -> { job_posting.job_applications.count }, -1 do
+      delete job_posting_job_application_path(job_posting)
+    end
+
+    assert_redirected_to root_path
+  end
 end

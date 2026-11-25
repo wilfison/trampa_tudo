@@ -6,13 +6,15 @@ class JobPostingsController < ApplicationController
   before_action :set_own_job_posting, only: %i[ edit update destroy ]
 
   def show
-    @job_posting = JobPosting.includes(:user, :locality).find(params[:id])
     # A ação é pública: authenticated? retoma a sessão, se houver.
-    return unless authenticated?
+    signed_in = authenticated?
+    scope = Current.user&.admin? ? JobPosting : JobPosting.visible
+    @job_posting = scope.includes(:user, :locality).find(params[:id])
+    return unless signed_in
 
     @owner = @job_posting.user == Current.user
     if @owner
-      @job_applications = @job_posting.job_applications.includes(user: :locality).order(:created_at).load
+      @job_applications = @job_posting.job_applications.visible.includes(user: :locality).order(:created_at).load
     else
       @job_application = @job_posting.job_applications.find_by(user: Current.user)
     end

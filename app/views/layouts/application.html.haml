@@ -34,6 +34,8 @@
             = ui.dropdown(label: Current.user.name, icon: "person-circle", menu_end: true,
                           class: "site-user-menu") do |menu|
               = menu.item "Meu perfil", edit_profile_path, icon: "person"
+              - if Current.user.admin?
+                = menu.item "Admin", admin_root_path, icon: "shield-lock"
               = menu.divider
               = menu.item "Sair", session_path, icon: "box-arrow-right", method: :delete
           - else

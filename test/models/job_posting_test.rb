@@ -51,7 +51,7 @@ class JobPostingTest < ActiveSupport::TestCase
   end
 
   test "recent põe a mais nova primeiro" do
-    assert_equal [ job_postings(:cozinheira), job_postings(:pedreiro) ], JobPosting.recent.to_a
+    assert_equal [ job_postings(:eletricista), job_postings(:cozinheira), job_postings(:pedreiro) ], JobPosting.recent.to_a
   end
 
   test "apagar o usuário apaga as vagas dele" do
@@ -66,5 +66,10 @@ class JobPostingTest < ActiveSupport::TestCase
 
     assert_not locality.destroy
     assert locality.errors[:base].any?
+  end
+
+  test "visible esconde as vagas de contas suspensas" do
+    assert_includes JobPosting.visible, job_postings(:pedreiro)
+    assert_not_includes JobPosting.visible, job_postings(:eletricista)
   end
 end

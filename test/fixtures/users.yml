@@ -32,3 +32,22 @@ lucas:
   email_address: lucas@example.com
   password_digest: <%= password_digest %>
   locality: sede
+
+carla:
+  name: Carla Mendes
+  email_address: carla@example.com
+  password_digest: <%= password_digest %>
+  phone: "+5593994567890"
+  locality: sede
+  email_verified_at: <%= 1.day.ago.to_fs(:db) %>
+  admin: true
+
+# Conta suspensa, com uma vaga publicada.
+paulo:
+  name: Paulo Rocha
+  email_address: paulo@example.com
+  password_digest: <%= password_digest %>
+  phone: "+5593995678901"
+  locality: sede
+  email_verified_at: <%= 1.day.ago.to_fs(:db) %>
+  suspended_at: <%= 1.hour.ago.to_fs(:db) %>

@@ -89,4 +89,30 @@ class UserTest < ActiveSupport::TestCase
     users(:lucas).email_verified_at = Time.current
     assert_not users(:lucas).profile_complete?
   end
+
+  test "suspender marca a conta e encerra as sessões" do
+    user = users(:maria)
+    user.sessions.create!
+
+    user.suspend!
+
+    assert user.reload.suspended?
+    assert_empty user.sessions
+    assert_not_includes User.active, user
+  end
+
+  test "reativar desfaz a suspensão" do
+    user = users(:paulo)
+
+    user.reactivate!
+
+    assert_not user.reload.suspended?
+    assert_includes User.active, user
+  end
+
+  test "search busca por nome ou e-mail, sem tratar % como curinga" do
+    assert_equal [ users(:maria) ], User.search("souza").to_a
+    assert_equal [ users(:ana) ], User.search("ANA.COSTA@").to_a
+    assert_empty User.search("%")
+  end
 end

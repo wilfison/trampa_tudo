@@ -1,0 +1,27 @@
+- limit = Admin::BaseController::LIST_LIMIT
+= ui.page_header(title: "Admin", icon: "shield-lock",
+                 subtitle: "As #{limit} vagas mais recentes, inclusive as de contas suspensas.")
+= render "admin/shared/nav"
+
+- if @job_postings.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @job_postings.each do |job_posting|
+        .list-group-item.py-3.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
+          .admin-job-posting
+            = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+            .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
+              %span
+                = ui.icon("person", class: "me-1")
+                = job_posting.user.name
+              - if job_posting.user.suspended?
+                = ui.badge "Autor suspenso", variant: :danger
+              %span
+                = ui.icon("geo-alt", class: "me-1")
+                = job_posting.locality.name
+              %span{ title: l(job_posting.created_at, format: :long) }
+                há #{time_ago_in_words(job_posting.created_at)}
+          = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover", size: :sm
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhuma vaga publicada.

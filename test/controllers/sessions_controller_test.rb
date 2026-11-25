@@ -47,4 +47,22 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
   end
+
+  test "conta suspensa não entra" do
+    post session_path, params: { email_address: "paulo@example.com", password: "password" }
+
+    assert_redirected_to new_session_path
+    assert_equal "Esta conta está suspensa.", flash[:alert]
+    assert cookies[:session_id].blank?
+  end
+
+  test "sessão de conta suspensa deixa de valer" do
+    user = users(:maria)
+    sign_in_as user
+    user.update_columns(suspended_at: Time.current)
+
+    get edit_profile_path
+
+    assert_redirected_to new_session_path
+  end
 end

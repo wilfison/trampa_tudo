@@ -23,11 +23,33 @@ class User < ApplicationRecord
   normalizes :phone, with: ->(phone) { normalize_phone(phone) }
   normalizes :bio, with: ->(bio) { bio.strip.presence }
 
+  scope :active, -> { where(suspended_at: nil) }
+  scope :recent, -> { order(created_at: :desc) }
+  scope :search, ->(term) {
+    pattern = "%#{sanitize_sql_like(term.to_s.squish)}%"
+    where("users.name ILIKE :pattern OR users.email_address ILIKE :pattern", pattern:)
+  }
+
   validates :name, presence: true, length: { maximum: 100 }
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :phone, format: { with: MOBILE_PHONE_FORMAT, allow_nil: true, message: :mobile_phone }
   validates :bio, length: { maximum: BIO_MAX_LENGTH }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
+
+  def suspended?
+    suspended_at.present?
+  end
+
+  def suspend!
+    transaction do
+      update_columns(suspended_at: Time.current)
+      sessions.destroy_all
+    end
+  end
+
+  def reactivate!
+    update_columns(suspended_at: nil)
+  end
 
   def profile_complete?
     email_verified? && phone.present?
