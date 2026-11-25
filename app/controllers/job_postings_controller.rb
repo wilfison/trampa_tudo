@@ -9,7 +9,7 @@ class JobPostingsController < ApplicationController
     # A ação é pública: authenticated? retoma a sessão, se houver.
     signed_in = authenticated?
     scope = Current.user&.admin? ? JobPosting : JobPosting.visible
-    @job_posting = scope.includes(:user, :locality).find(params[:id])
+    @job_posting = scope.includes(:user, :locality, :category).find(params[:id])
     return unless signed_in
 
     @owner = @job_posting.user == Current.user
@@ -81,6 +81,7 @@ class JobPostingsController < ApplicationController
     end
 
     def job_posting_params
-      params.expect(job_posting: %i[ title description locality_id employment_type work_mode salary deadline_on ])
+      params.expect(job_posting: %i[ title description category_id locality_id employment_type work_mode salary
+                                     deadline_on ])
     end
 end

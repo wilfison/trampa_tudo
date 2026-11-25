@@ -1,0 +1,18 @@
+= ui.page_header(title: @category.name, icon: "tag",
+                 subtitle: pluralize(@total, "vaga aberta", plural: "vagas abertas")) do |header|
+  - header.actions do
+    = ui.button "Todas as categorias", url: root_path, icon: "arrow-left"
+    = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
+
+- if @job_postings.any?
+  = ui.card(body: false) do |card|
+    - if @total > @job_postings.size
+      - card.footer do
+        %small.text-body-secondary Mostrando as #{@job_postings.size} mais recentes de #{@total}.
+    .list-group.list-group-flush
+      - @job_postings.each do |job_posting|
+        = render "job_postings/list_item", job_posting:,
+                                           application_count: @application_counts.fetch(job_posting.id, 0)
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhuma vaga aberta nesta categoria.

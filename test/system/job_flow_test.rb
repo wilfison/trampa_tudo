@@ -10,6 +10,7 @@ class JobFlowTest < ApplicationSystemTestCase
     click_on "Publicar vaga"
     fill_in "Título", with: "Pintor de parede"
     fill_in "Descrição", with: "Pintar uma casa de dois quartos."
+    select "Construção", from: "Categoria"
     select "Bico", from: "Tipo"
     select "Presencial", from: "Modalidade"
     click_on "Publicar"

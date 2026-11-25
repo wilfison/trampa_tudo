@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "position", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_categories_on_lower_name", unique: true
+    t.index ["slug"], name: "index_categories_on_slug", unique: true
+  end
 
   create_table "job_applications", force: :cascade do |t|
     t.bigint "job_posting_id", null: false
@@ -38,6 +48,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_140000) do
     t.integer "job_applications_count", default: 0, null: false
     t.date "deadline_on", null: false
     t.datetime "closed_at"
+    t.bigint "category_id", null: false
+    t.index ["category_id"], name: "index_job_postings_on_category_id"
     t.index ["created_at"], name: "index_job_postings_on_created_at"
     t.index ["deadline_on"], name: "index_job_postings_on_deadline_on_open", where: "(closed_at IS NULL)"
     t.index ["locality_id"], name: "index_job_postings_on_locality_id"
@@ -92,6 +104,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_140000) do
 
   add_foreign_key "job_applications", "job_postings"
   add_foreign_key "job_applications", "users"
+  add_foreign_key "job_postings", "categories"
   add_foreign_key "job_postings", "localities"
   add_foreign_key "job_postings", "users"
   add_foreign_key "localities", "municipalities"

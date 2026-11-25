@@ -1,0 +1,15 @@
+construcao:
+  name: Construção
+  slug: construcao
+  position: 1
+
+alimentacao:
+  name: Alimentação
+  slug: alimentacao
+  position: 4
+
+# Sem vaga aberta: só a encerrada e a vencida.
+outros:
+  name: Outros
+  slug: outros
+  position: 99

@@ -7,8 +7,9 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def valid_params
-    { job_posting: { title: "Diarista", description: "Limpeza às sextas.", locality_id: localities(:pacoval).id,
-                     employment_type: "bico", work_mode: "presencial", salary: "R$ 100" } }
+    { job_posting: { title: "Diarista", description: "Limpeza às sextas.", category_id: categories(:outros).id,
+                     locality_id: localities(:pacoval).id, employment_type: "bico", work_mode: "presencial",
+                     salary: "R$ 100" } }
   end
 
   test "show é livre e não mostra ações para visitante" do
@@ -125,7 +126,30 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     job_posting = @owner.job_postings.recent.first
     assert_redirected_to job_posting_path(job_posting)
     assert_equal localities(:pacoval), job_posting.locality
+    assert_equal categories(:outros), job_posting.category
     assert job_posting.bico?
+  end
+
+  test "update troca a categoria" do
+    sign_in_as @owner
+
+    patch job_posting_path(@job_posting), params: { job_posting: { category_id: categories(:outros).id } }
+
+    assert_equal categories(:outros), @job_posting.reload.category
+  end
+
+  test "new traz o select de categoria" do
+    sign_in_as @owner
+
+    get new_job_posting_path
+
+    assert_select "select[name='job_posting[category_id]'][required] option", Category.count + 1
+  end
+
+  test "show mostra a categoria com link para a página dela" do
+    get job_posting_path(@job_posting)
+
+    assert_select "a[href='#{category_path(categories(:construcao))}'] .badge", /Construção/
   end
 
   test "create inválido mostra os erros" do

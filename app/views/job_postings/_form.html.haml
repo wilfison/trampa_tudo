@@ -12,6 +12,9 @@
                                      class: "form-control", aria: { describedby: "description-help" }
       .form-text#description-help
         Conte o que a pessoa vai fazer, horário, requisitos e como é o trabalho.
+    .mb-3
+      = form.label :category_id, class: "form-label"
+      = category_select(form)
     .row
       .col-sm-6.mb-3
         = form.label :employment_type, class: "form-label"

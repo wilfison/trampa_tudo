@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   resources :job_applications, only: [], path: "candidaturas" do
     post :contact, on: :member, path: "contato", to: "job_application_contacts#create"
   end
+  resources :categories, only: :show, path: "categorias"
   get "minhas-vagas", to: "my_job_postings#index", as: :my_job_postings
   get "minhas-candidaturas", to: "my_job_applications#index", as: :my_job_applications
 

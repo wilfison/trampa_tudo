@@ -3,25 +3,21 @@
   - header.actions do
     = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
 
-- if @job_postings.any?
-  = ui.card(body: false) do
-    .list-group.list-group-flush
-      - @job_postings.each do |job_posting|
-        .list-group-item.py-3
-          = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
-          .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
-            %span
-              = ui.icon("geo-alt", class: "me-1")
-              = job_posting.locality.name
-            = ui.badge enum_label(job_posting, :employment_type), variant: :primary
-            %span
-              = ui.icon("person", class: "me-1")
-              = job_posting.user.name
-            %span
-              = ui.icon("people", class: "me-1")
-              = pluralize(@application_counts.fetch(job_posting.id, 0), "candidatura", plural: "candidaturas")
-            %span{ title: l(job_posting.created_at, format: :long) }
-              há #{time_ago_in_words(job_posting.created_at)}
+- if @categories.any?
+  - @categories.each do |category|
+    - job_postings = @job_postings_by_category.fetch(category.id)
+    - total = [ @category_counts.fetch(category.id, 0), job_postings.size ].max
+    = ui.card(title: link_to(category.name, category, class: "text-decoration-none"), body: false,
+              class: "mb-3") do |card|
+      - card.actions do
+        = ui.badge pluralize(total, "vaga", plural: "vagas")
+      .list-group.list-group-flush
+        - job_postings.each do |job_posting|
+          = render "job_postings/list_item", job_posting:,
+                                             application_count: @application_counts.fetch(job_posting.id, 0)
+      - if total > HomeController::SECTION_LIMIT
+        - card.footer do
+          = link_to "Ver todas as #{total} vagas", category, class: "small text-decoration-none"
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Ainda não há vagas publicadas.

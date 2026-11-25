@@ -28,6 +28,9 @@ pt-BR:
       locality:
         one: Localidade
         other: Localidades
+      category:
+        one: Categoria
+        other: Categorias
       user:
         one: Usuário
         other: Usuários
@@ -46,6 +49,11 @@ pt-BR:
         name: Nome
         municipality: Município
         position: Posição
+      category:
+        name: Nome
+        slug: Slug
+        position: Posição
+        job_postings: Vagas
       user:
         name: Nome
         email_address: E-mail
@@ -62,6 +70,8 @@ pt-BR:
         title: Título
         description: Descrição
         user: Autor
+        category: Categoria
+        category_id: Categoria
         locality: Localidade
         locality_id: Localidade
         employment_type: Tipo

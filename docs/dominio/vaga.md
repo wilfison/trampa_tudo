@@ -17,7 +17,7 @@ sources:
 
 # Visão geral
 
-O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Active Job. A vaga pertence a um [usuário](usuario.md) e a uma [localidade](localizacao.md); o município vem por `delegate :municipality, to: :locality`.
+O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Active Job. A vaga pertence a um [usuário](usuario.md), a uma [categoria](categoria.md) e a uma [localidade](localizacao.md); o município vem por `delegate :municipality, to: :locality`.
 
 # Schema
 
@@ -26,6 +26,7 @@ O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Activ
 | `title` | string | obrigatório, até 120, `squish` |
 | `description` | text | obrigatório, até 5000, `strip` |
 | `user_id` | bigint | autor |
+| `category_id` | bigint | [categoria](categoria.md), obrigatória; as vagas anteriores à coluna foram para "Outros" |
 | `locality_id` | bigint | localidade; o formulário vem com a do autor pré-selecionada |
 | `employment_type` | string | enum: `clt`, `temporario`, `freela`, `bico`, `diaria` |
 | `work_mode` | string | enum: `presencial` (padrão), `remoto`, `hibrido` |
@@ -51,15 +52,15 @@ Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (
 
 | Ação | Rota | Quem |
 |---|---|---|
-| Lista | `/` (home) | qualquer um, logado ou não; só vagas `visible.open` |
+| Lista | `/` (home) e `/categorias/:slug` | qualquer um, logado ou não; só vagas `visible.open`, em seções por [categoria](categoria.md) |
 | Ver | `/vagas/:id` | qualquer um, mesmo encerrada ou vencida; vaga de conta suspensa dá 404, exceto para admin |
 | Publicar | `/vagas/nova` | logado com [perfil completo](../funcionalidades/perfil-completo.md), até 5 por hora ([limites](../funcionalidades/limites-de-uso.md)) |
 | Editar e excluir | `/vagas/:id/editar`, `DELETE /vagas/:id` | só o dono: a busca é em `Current.user.job_postings`, e vaga de outro dá 404 |
 | Encerrar e renovar | `PATCH /vagas/:id/encerrar`, `PATCH /vagas/:id/renovar` | só o dono, como editar; os dois pedem confirmação |
 | Minhas vagas | `/minhas-vagas` | logado; todas as vagas do usuário, com o selo de estado e o número de candidaturas |
 
-- A home mostra as 50 vagas mais recentes (`HomeController::JOB_POSTINGS_LIMIT`, até haver paginação) em estilo fórum: título, localidade, tipo, autor, número de candidaturas e data relativa.
-- O número de candidaturas da home é contado com `JobApplication.visible` agrupado por vaga, e não pelo `job_applications_count`, porque o counter cache inclui as candidaturas de contas suspensas.
+- A home mostra uma seção por [categoria](categoria.md), com as 5 vagas mais recentes de cada (`HomeController::SECTION_LIMIT`); a página da categoria mostra até 50 (`HomeController::JOB_POSTINGS_LIMIT`, até haver paginação). Cada vaga sai em estilo fórum (partial `job_postings/_list_item`): título, localidade, tipo, autor, número de candidaturas e data relativa.
+- O número de candidaturas das listas é contado com `JobApplication.visible` agrupado por vaga, e não pelo `job_applications_count`, porque o counter cache inclui as candidaturas de contas suspensas.
 - Na página da vaga, o dono vê a lista de candidatos (nome, localidade e bio); os outros logados veem "Candidatar-se" ou, se já se candidataram, a data e "Retirar candidatura". Em vaga encerrada ou vencida, quem não se candidatou vê "Esta vaga não recebe mais candidaturas." no lugar do botão. Quem não está logado vê "Entre para se candidatar", que leva ao login e volta à vaga. Se o autor está suspenso, nenhum botão aparece (só o admin chega à página, e vê o alerta).
 - Excluir a vaga apaga as candidaturas num DELETE só (`dependent: :delete_all`: com `:destroy`, excluir uma conta com várias vagas dava N+1; `JobApplication` não tem callbacks). O botão usa o modal de confirmação do `ui.destroy_button` (ver [componentes de UI](../componentes-ui.md)).
 

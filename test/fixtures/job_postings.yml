@@ -1,6 +1,7 @@
 pedreiro:
   title: Ajudante de pedreiro
   description: Obra na rua principal, de segunda a sexta.
+  category: construcao
   user: maria
   locality: sede
   employment_type: diaria
@@ -13,6 +14,7 @@ pedreiro:
 cozinheira:
   title: Cozinheira para restaurante
   description: Almoço de terça a domingo.
+  category: alimentacao
   user: joao
   locality: pacoval
   employment_type: clt
@@ -23,6 +25,7 @@ cozinheira:
 eletricista:
   title: Eletricista para reforma
   description: Trocar a fiação de uma casa.
+  category: construcao
   user: paulo
   locality: sede
   employment_type: bico
@@ -34,6 +37,7 @@ eletricista:
 encerrada:
   title: Babá para as tardes
   description: Cuidar de duas crianças.
+  category: outros
   user: maria
   locality: sede
   employment_type: temporario
@@ -46,6 +50,7 @@ encerrada:
 vencida:
   title: Pescador para a safra
   description: Barco no rio Amazonas.
+  category: outros
   user: joao
   locality: pacoval
   employment_type: temporario

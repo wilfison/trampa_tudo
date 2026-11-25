@@ -9,6 +9,7 @@ class JobPosting < ApplicationRecord
 
   belongs_to :user
   belongs_to :locality
+  belongs_to :category
   # delete_all: um DELETE só, sem carregar cada candidatura (o :destroy dava N+1 ao
   # excluir a conta). JobApplication não tem callbacks, e o counter_cache fica na
   # própria vaga que está sendo apagada.

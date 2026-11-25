@@ -17,6 +17,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | Caminho | Controller#ação | Acesso |
 |---|---|---|
 | `/` | `home#index` | livre |
+| `/categorias/:slug` | `categories#show` | livre |
 | `/sessao/entrar`, `POST /sessao`, `DELETE /sessao` | `sessions` | livre (sair exige login) |
 | `/cadastro` | `registrations#new/create` | só deslogado |
 | `/senhas/esqueci`, `/senhas/:token/redefinir` | `passwords` | livre |

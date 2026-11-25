@@ -3,7 +3,7 @@ require "test_helper"
 class JobPostingTest < ActiveSupport::TestCase
   def build_job_posting(**attributes)
     JobPosting.new(title: "Diarista", description: "Limpeza às sextas.", user: users(:maria),
-                   locality: localities(:sede), employment_type: :diaria, work_mode: :presencial, **attributes)
+                   category: categories(:outros), locality: localities(:sede), employment_type: :diaria, work_mode: :presencial, **attributes)
   end
 
   test "fixture e vaga nova são válidas" do
@@ -11,14 +11,15 @@ class JobPostingTest < ActiveSupport::TestCase
     assert build_job_posting.valid?
   end
 
-  test "exige título, descrição, autor e localidade" do
-    job_posting = build_job_posting(title: " ", description: "", user: nil, locality: nil)
+  test "exige título, descrição, autor, categoria e localidade" do
+    job_posting = build_job_posting(title: " ", description: "", user: nil, locality: nil, category: nil)
 
     assert_not job_posting.valid?
     assert_includes job_posting.errors[:title], "não pode ficar em branco"
     assert_includes job_posting.errors[:description], "não pode ficar em branco"
     assert job_posting.errors[:user].any?
     assert job_posting.errors[:locality].any?
+    assert job_posting.errors[:category].any?
   end
 
   test "limita o tamanho de título, descrição e salário" do

@@ -11,7 +11,7 @@ class MyJobApplicationsControllerTest < ActionDispatch::IntegrationTest
 
   test "lista as candidaturas do usuário com o estado de cada vaga" do
     # Duas candidaturas: o Bullet só acusa N+1 com 2 ou mais registros.
-    faxina = JobPosting.create!(user: users(:ana), locality: localities(:sede), title: "Faxina semanal",
+    faxina = JobPosting.create!(user: users(:ana), locality: localities(:sede), category: categories(:outros), title: "Faxina semanal",
                                 description: "Casa pequena.", employment_type: :diaria, work_mode: :presencial)
     JobApplication.create!(job_posting: faxina, user: @joao)
     job_postings(:pedreiro).close!

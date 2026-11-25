@@ -129,8 +129,8 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 **Objetivo:** encontrar vagas como em seções de um fórum.
 
-- [ ] `Category` (`name`, `slug`) com seeds iniciais; `job_postings.category_id`
-- [ ] Home com seções por categoria e página de cada categoria
+- [x] `Category` (`name`, `slug`, `position`) com seeds iniciais; `job_postings.category_id` obrigatório (vagas antigas em "Outros")
+- [x] Home com seções por categoria (5 vagas cada, com "ver todas") e página de cada categoria (`/categorias/:slug`)
 - [ ] Busca full-text em título e descrição, sem gem
   - [ ] Scope em `JobPosting` com `to_tsvector('portuguese', ...)` e `websearch_to_tsquery`
   - [ ] Extensão `unaccent` do PostgreSQL para ignorar acentos

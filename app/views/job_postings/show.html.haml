@@ -16,6 +16,8 @@
     = ui.card(class: "mb-3") do |card|
       .d-flex.flex-wrap.gap-2.mb-3
         = job_posting_status_badge(@job_posting)
+        = link_to category_path(@job_posting.category), class: "text-decoration-none" do
+          = ui.badge @job_posting.category.name, variant: :success, icon: "tag"
         = ui.badge @job_posting.locality.name, icon: "geo-alt"
         = ui.badge enum_label(@job_posting, :employment_type), variant: :primary, icon: "briefcase"
         = ui.badge enum_label(@job_posting, :work_mode), variant: :info, icon: "building"
