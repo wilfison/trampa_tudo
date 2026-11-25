@@ -3,6 +3,8 @@
   %head
     %title= content_for(:title) || "TrampaTudo"
     %meta{ name: "viewport", content: "width=device-width,initial-scale=1" }
+    %meta{ name: "description",
+           content: content_for(:meta_description) || "Vagas de emprego, freelas e bicos em Prainha e comunidades." }
     %meta{ name: "apple-mobile-web-app-capable", content: "yes" }
     %meta{ name: "application-name", content: "TrampaTudo" }
     %meta{ name: "mobile-web-app-capable", content: "yes" }

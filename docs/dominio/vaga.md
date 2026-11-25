@@ -6,7 +6,7 @@ resource: ../../app/models/job_posting.rb
 tags: [vagas, localizacao]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-25T18:00:00Z
+  at: 2026-11-25T21:00:00Z
 sources:
   - resource: ../../app/models/job_posting.rb
   - resource: ../../app/controllers/job_postings_controller.rb
@@ -14,6 +14,7 @@ sources:
   - resource: ../../app/helpers/job_postings_helper.rb
   - resource: ../../app/controllers/my_job_postings_controller.rb
   - resource: ../../app/models/job_posting/filter.rb
+  - resource: ../../app/views/job_postings/_seo.html.haml
   - resource: ../../db/migrate/20261125160000_add_search_to_job_postings.rb
 ---
 
@@ -64,7 +65,7 @@ Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (
 |---|---|---|
 | Lista | `/` (home) e `/categorias/:slug` | qualquer um, logado ou não; só vagas `visible.open`, em seções por [categoria](categoria.md) |
 | Busca e filtros | `/vagas` (`job_postings#index`) | qualquer um; vagas `visible` filtradas por `JobPosting::Filter`, abertas por padrão, 20 por página; a home tem o campo "Buscar vagas" e o botão "Todas as vagas", e a categoria tem "Filtrar" |
-| Ver | `/vagas/:id` | qualquer um, mesmo encerrada ou vencida; vaga de conta suspensa dá 404, exceto para admin |
+| Ver | `/vagas/:id-slug` | qualquer um, mesmo encerrada ou vencida; vaga de conta suspensa dá 404, exceto para admin; só o id ou slug velho dá 301 para a URL canônica |
 | Publicar | `/vagas/nova` | logado com [perfil completo](../funcionalidades/perfil-completo.md), até 5 por hora ([limites](../funcionalidades/limites-de-uso.md)) |
 | Editar e excluir | `/vagas/:id/editar`, `DELETE /vagas/:id` | só o dono: a busca é em `Current.user.job_postings`, e vaga de outro dá 404 |
 | Encerrar e renovar | `PATCH /vagas/:id/encerrar`, `PATCH /vagas/:id/renovar` | só o dono, como editar; os dois pedem confirmação |
@@ -75,4 +76,10 @@ Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (
 - Na página da vaga, o dono vê a lista de candidatos (nome, localidade e bio); os outros logados veem "Candidatar-se" ou, se já se candidataram, a data e "Retirar candidatura". Em vaga encerrada ou vencida, quem não se candidatou vê "Esta vaga não recebe mais candidaturas." no lugar do botão. Quem não está logado vê "Entre para se candidatar", que leva ao login e volta à vaga. Se o autor está suspenso, nenhum botão aparece (só o admin chega à página, e vê o alerta).
 - Excluir a vaga apaga as candidaturas num DELETE só (`dependent: :delete_all`: com `:destroy`, excluir uma conta com várias vagas dava N+1; `JobApplication` não tem callbacks). O botão usa o modal de confirmação do `ui.destroy_button` (ver [componentes de UI](../componentes-ui.md)).
 
-Ainda não há slug na URL da vaga nem SEO: estão no fim da etapa 4 do [plano](../plano.md).
+# SEO
+
+- **Slug:** `to_param` devolve `id-titulo-parameterizado` (título cortado em até 60 caracteres sem partir palavra, `SLUG_MAX_LENGTH`), como `/vagas/123-ajudante-de-pedreiro`. O id vem primeiro porque o `find` só lê ele (`"123-titulo".to_i`): editar o título não quebra link antigo. As ações aceitam qualquer slug; só o `show` confere e manda com 301 para `job_posting_path(vaga)`, mantendo a query string. O 301 sai com `Cache-Control: no-store`: o navegador guarda 301 para sempre, e um título que vai e volta (A → B → A) prenderia o visitante num laço.
+- **Meta tags:** o partial `job_postings/_seo` põe no `<head>` (via `content_for :head`) o `link rel=canonical`, o Open Graph (`og:title` = título + lugar, como "Cozinheira em Pacoval, Prainha/PA", via `job_posting_place`, que tira a localidade da sede por começar com o nome do município; `og:description` = tipo + descrição, como "Diária · Obra na..."; `og:url`) e a `meta description` (descrição cortada em 160, via `content_for :meta_description`; o layout tem uma padrão).
+- **JSON-LD:** `JobPostingsHelper#job_posting_structured_data` monta o `JobPosting` do schema.org para o Google Vagas: `employmentType` mapeado (`SCHEMA_EMPLOYMENT_TYPES`: CLT → `FULL_TIME`, temporário → `TEMPORARY`, freela → `CONTRACTOR`, diária → `PER_DIEM`, bico → `OTHER`), `validThrough` no fim do dia do prazo, `hiringOrganization` com o nome do autor e `jobLocation` com município, UF e `BR`; vaga remota ganha `TELECOMMUTE`. Sem `baseSalary`: o salário é texto livre, e o Google pede valor e unidade. O `to_json` do Rails escapa `<`, `>` e `&`, então um título com `</script>` não fecha a tag.
+- **Vaga fechada:** encerrada, vencida ou de conta suspensa fica sem JSON-LD e com `meta robots noindex`, como o Google pede.
+- Sitemap ainda não existe (fica para o deploy, no [plano](../plano.md)).

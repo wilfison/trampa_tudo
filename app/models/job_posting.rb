@@ -3,6 +3,7 @@ class JobPosting < ApplicationRecord
   TITLE_MAX_LENGTH = 120
   DESCRIPTION_MAX_LENGTH = 5000
   SALARY_MAX_LENGTH = 100
+  SLUG_MAX_LENGTH = 60
   # Em dias. Toda vaga tem prazo, para nenhuma ficar aberta para sempre.
   DEFAULT_DURATION = 30
   MAX_DURATION = 60
@@ -62,6 +63,14 @@ class JobPosting < ApplicationRecord
   end
 
   delegate :municipality, to: :locality
+
+  # /vagas/123-titulo-da-vaga. O id vem primeiro porque é o que o find lê
+  # ("123-titulo".to_i): o título pode mudar sem quebrar o link antigo.
+  def to_param
+    return unless (id = super)
+
+    [ id, title.to_s.parameterize.truncate(SLUG_MAX_LENGTH, separator: "-", omission: "").delete_suffix("-") ].compact_blank.join("-")
+  end
 
   def closed?
     closed_at.present?

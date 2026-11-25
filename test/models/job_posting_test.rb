@@ -183,4 +183,17 @@ class JobPostingTest < ActiveSupport::TestCase
     assert_empty JobPosting.search("diarista")
     assert_equal [ job_posting ], JobPosting.search("faxineira").to_a
   end
+
+  test "to_param junta o id e o título em slug, cortado" do
+    job_posting = job_postings(:pedreiro)
+    assert_equal "#{job_posting.id}-ajudante-de-pedreiro", job_posting.to_param
+
+    job_posting.title = "!!!"
+    assert_equal job_posting.id.to_s, job_posting.to_param
+
+    job_posting.title = "Ajudante de pedreiro para obra residencial no bairro centro com experiência"
+    assert_equal "#{job_posting.id}-ajudante-de-pedreiro-para-obra-residencial-no-bairro-centro", job_posting.to_param
+
+    assert_nil build_job_posting.to_param
+  end
 end

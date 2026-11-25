@@ -17,8 +17,8 @@ class JobApplicationContactsController < ApplicationController
     # O padrão guarda request.url, que aqui é um POST sem rota GET: depois do
     # login, o GET daria 404. Volta para a vaga da candidatura.
     def request_authentication
-      job_posting_id = JobApplication.where(id: params[:id]).pick(:job_posting_id)
-      session[:return_to_after_authenticating] = job_posting_id ? job_posting_url(job_posting_id) : my_job_postings_url
+      job_posting = JobPosting.joins(:job_applications).find_by(job_applications: { id: params[:id] })
+      session[:return_to_after_authenticating] = job_posting ? job_posting_url(job_posting) : my_job_postings_url
       redirect_to new_session_path
     end
 

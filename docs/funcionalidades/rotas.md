@@ -5,7 +5,7 @@ description: Mapa das URLs em português do app, com o controller e quem pode ac
 resource: ../../config/routes.rb
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-25T18:00:00Z
+  at: 2026-11-25T21:00:00Z
 ---
 
 # Visão geral
@@ -25,7 +25,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/perfil`, `DELETE /perfil` | `profiles#edit/update/destroy` | logado; excluir a conta pede a senha atual |
 | `/termos`, `/privacidade` | `legal#terms/privacy` | livre |
 | `/vagas` | `job_postings#index` | livre; busca e filtros por query string (`q`, `category`, `locality_id`, `employment_type`, `work_mode`, `status`), ver [vaga](../dominio/vaga.md#busca-e-filtros) |
-| `/vagas/:id` | `job_postings#show` | livre |
+| `/vagas/:id-slug` | `job_postings#show` | livre; só o id ou slug velho dá 301 para a URL canônica ([SEO da vaga](../dominio/vaga.md#seo)) |
 | `/vagas/nova`, `POST /vagas` | `job_postings#new/create` | perfil completo |
 | `/vagas/:id/editar`, `PATCH`/`DELETE /vagas/:id` | `job_postings#edit/update/destroy` | dono |
 | `PATCH /vagas/:id/encerrar`, `PATCH /vagas/:id/renovar` | `job_postings#close/renew` | dono |

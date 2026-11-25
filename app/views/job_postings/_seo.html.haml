@@ -1,0 +1,17 @@
+- description = job_posting.description.squish.truncate(160)
+- content_for :meta_description, description
+- content_for :head do
+  %link{ rel: "canonical", href: job_posting_url(job_posting) }
+  %meta{ property: "og:type", content: "website" }
+  %meta{ property: "og:site_name", content: "TrampaTudo" }
+  -# No card do WhatsApp o título vai em negrito: título e lugar ali, tipo e descrição embaixo.
+  %meta{ property: "og:title", content: "#{job_posting.title} em #{job_posting_place(job_posting)}" }
+  %meta{ property: "og:description",
+         content: "#{enum_label(job_posting, :employment_type)} · #{job_posting.description.squish}".truncate(160) }
+  %meta{ property: "og:url", content: job_posting_url(job_posting) }
+  -# O Google pede que vaga fechada saia do índice e perca a marcação JobPosting.
+  - if job_posting.open? && !job_posting.user.suspended?
+    -# to_json escapa < > &: um título com </script> não fecha a tag.
+    = tag.script(job_posting_structured_data(job_posting).to_json.html_safe, type: "application/ld+json")
+  - else
+    %meta{ name: "robots", content: "noindex" }

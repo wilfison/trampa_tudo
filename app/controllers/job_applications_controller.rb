@@ -39,8 +39,10 @@ class JobApplicationsController < ApplicationController
       job_posting_return_url
     end
 
+    # O login roda antes do set_job_posting. A vaga carregada dá a URL canônica,
+    # sem o 301 de um slug velho.
     def job_posting_return_url
-      job_posting_url(params[:job_posting_id])
+      job_posting_url(@job_posting || JobPosting.find_by(id: params[:job_posting_id]) || params[:job_posting_id])
     end
 
     # Retirar vale mesmo com a vaga escondida pela suspensão do autor, que pode voltar.

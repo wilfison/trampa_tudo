@@ -41,4 +41,45 @@ module JobPostingsHelper
   def filter_status_options
     [ [ "Abertas", "open" ], [ "Encerradas", "finished" ], [ "Todas", "all" ] ]
   end
+
+  # "Pacoval, Prainha/PA". A sede ("Prainha (Sede)") já tem o nome do
+  # município: vira só "Prainha/PA".
+  def job_posting_place(job_posting)
+    municipality = job_posting.municipality
+    city = "#{municipality.name}/#{municipality.state}"
+    locality = job_posting.locality.name
+    locality.start_with?(municipality.name) ? city : "#{locality}, #{city}"
+  end
+
+  # Tipos do schema.org que o Google Vagas aceita.
+  SCHEMA_EMPLOYMENT_TYPES = {
+    "clt" => "FULL_TIME", "temporario" => "TEMPORARY", "freela" => "CONTRACTOR", "diaria" => "PER_DIEM",
+    "bico" => "OTHER"
+  }.freeze
+
+  # Marcação JobPosting do schema.org (JSON-LD), para o Google Vagas.
+  # Sem baseSalary: o salário é texto livre, e o Google pede valor e unidade.
+  def job_posting_structured_data(job_posting)
+    municipality = job_posting.municipality
+    data = {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      title: job_posting.title,
+      description: simple_format(job_posting.description).to_str,
+      datePosted: job_posting.created_at.to_date.iso8601,
+      validThrough: job_posting.deadline_on.in_time_zone.end_of_day.iso8601,
+      employmentType: SCHEMA_EMPLOYMENT_TYPES.fetch(job_posting.employment_type),
+      hiringOrganization: { "@type": "Organization", name: job_posting.user.name },
+      jobLocation: {
+        "@type": "Place",
+        address: { "@type": "PostalAddress", addressLocality: municipality.name, addressRegion: municipality.state,
+                   addressCountry: "BR" }
+      }
+    }
+    if job_posting.remoto?
+      data[:jobLocationType] = "TELECOMMUTE"
+      data[:applicantLocationRequirements] = { "@type": "Country", name: "Brasil" }
+    end
+    data
+  end
 end

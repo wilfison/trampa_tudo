@@ -62,6 +62,79 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav.pagy-bootstrap li.next a[href=?]", job_postings_path(category: "construcao", page: 2)
   end
 
+  def structured_data
+    JSON.parse(css_select('script[type="application/ld+json"]').sole.text)
+  end
+
+  test "show usa a URL com slug e manda só o id ou slug velho para ela com 301" do
+    assert_equal "/vagas/#{@job_posting.id}-ajudante-de-pedreiro", job_posting_path(@job_posting)
+
+    get "/vagas/#{@job_posting.id}"
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_response :moved_permanently
+    assert_includes response.headers["Cache-Control"], "no-store"
+
+    get "/vagas/#{@job_posting.id}-titulo-antigo?ref=x"
+    assert_redirected_to job_posting_path(@job_posting, ref: "x")
+
+    get job_posting_path(@job_posting)
+    assert_response :success
+  end
+
+  test "show tem canonical, description, Open Graph e JSON-LD da vaga aberta" do
+    get job_posting_path(@job_posting)
+
+    url = job_posting_url(@job_posting)
+    assert_select "link[rel=canonical][href=?]", url
+    assert_select "meta[name=description][content=?]", "Obra na rua principal, de segunda a sexta."
+    assert_select "meta[property='og:url'][content=?]", url
+    assert_select "meta[property='og:title'][content=?]", "Ajudante de pedreiro em Prainha/PA"
+    assert_select "meta[property='og:description'][content=?]", "Diária · Obra na rua principal, de segunda a sexta."
+    assert_select "meta[name=robots]", 0
+
+    data = structured_data
+    assert_equal "JobPosting", data["@type"]
+    assert_equal "Ajudante de pedreiro", data["title"]
+    assert_equal "PER_DIEM", data["employmentType"]
+    assert_equal @job_posting.deadline_on.in_time_zone.end_of_day.iso8601, data["validThrough"]
+    assert_equal @owner.name, data.dig("hiringOrganization", "name")
+    assert_equal "PA", data.dig("jobLocation", "address", "addressRegion")
+    assert_nil data["jobLocationType"]
+  end
+
+  test "og:title de vaga em comunidade traz a localidade antes do município" do
+    get job_posting_path(job_postings(:cozinheira))
+
+    assert_select "meta[property='og:title'][content=?]", "Cozinheira para restaurante em Pacoval, Prainha/PA"
+  end
+
+  test "vaga remota marca TELECOMMUTE" do
+    @job_posting.update!(work_mode: :remoto)
+
+    get job_posting_path(@job_posting)
+
+    assert_equal "TELECOMMUTE", structured_data["jobLocationType"]
+  end
+
+  test "vaga encerrada ou vencida fica sem JSON-LD e com noindex" do
+    %i[ encerrada vencida ].each do |name|
+      get job_posting_path(job_postings(name))
+
+      assert_response :success
+      assert_select 'script[type="application/ld+json"]', 0
+      assert_select "meta[name=robots][content=noindex]"
+    end
+  end
+
+  test "título com </script> não fecha a tag do JSON-LD" do
+    @job_posting.update!(title: "Vaga </script><script>alert(1)</script>")
+
+    get job_posting_path(@job_posting)
+
+    assert_equal "Vaga </script><script>alert(1)</script>", structured_data["title"]
+    assert_select "script", text: "alert(1)", count: 0
+  end
+
   test "show é livre e não mostra ações para visitante" do
     get job_posting_path(@job_posting)
 
@@ -221,8 +294,8 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     patch job_posting_path(@job_posting), params: { job_posting: { title: "Servente de obra" } }
-    assert_redirected_to job_posting_path(@job_posting)
     assert_equal "Servente de obra", @job_posting.reload.title
+    assert_redirected_to job_posting_path(@job_posting)
   end
 
   test "update inválido devolve 422" do
@@ -439,7 +512,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     patch job_posting_path(job_posting), params: { job_posting: { title: "Pescador experiente",
                                                                   deadline_on: job_posting.deadline_on } }
 
-    assert_redirected_to job_posting_path(job_posting)
     assert_equal "Pescador experiente", job_posting.reload.title
+    assert_redirected_to job_posting_path(job_posting)
   end
 end

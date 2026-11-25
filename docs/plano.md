@@ -137,9 +137,10 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 - [x] Filtros: categoria, localidade, tipo, modalidade, abertas/encerradas (`JobPosting::Filter`; abertas por padrão)
 - [x] Paginação com `pagy` (20 por página: categoria, minhas vagas, minhas candidaturas e admin)
 - [x] Índices para os filtros e para a busca (GIN)
-- [ ] SEO
-  - [ ] URL da vaga com slug (`/vagas/123-titulo-da-vaga`)
-  - [ ] Meta tags e marcação `JobPosting` do schema.org (JSON-LD), para aparecer no Google Vagas
+- [x] SEO
+  - [x] URL da vaga com slug (`/vagas/123-titulo-da-vaga`); slug velho ou só o id dá 301 para a canônica
+  - [x] Meta tags e marcação `JobPosting` do schema.org (JSON-LD), para aparecer no Google Vagas; vaga fechada fica sem JSON-LD e com `noindex`
+  - [ ] Sitemap (fica para o deploy)
 
 ## Etapa 5 - Admin completo e denúncias
 

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-25
+* **Update**: SEO da vaga — [vaga](/dominio/vaga.md) (slug `id-titulo` com 301 para a canônica, meta tags, JSON-LD `JobPosting`, `noindex` na vaga fechada), [rotas](/funcionalidades/rotas.md); [plano](/plano.md) fecha a etapa 4 (sitemap fica para o deploy).
 * **Update**: busca full-text e filtros em `/vagas` — [vaga](/dominio/vaga.md) (`search_vector`, `unaccent`, `JobPosting::Filter`, scopes `search` e `finished`), [rotas](/funcionalidades/rotas.md), [categoria](/dominio/categoria.md) ("Filtrar"), [banco](/infraestrutura/banco-de-dados.md); [plano](/plano.md) marca busca, filtros e índices.
 * **Update**: paginação com `pagy` (20 por página) — [componentes de UI](/componentes-ui.md) (`ui.pagination`), [frontend](/infraestrutura/frontend.md), [categoria](/dominio/categoria.md), [vaga](/dominio/vaga.md), [candidatura](/dominio/candidatura.md), [admin](/funcionalidades/admin.md); [plano](/plano.md) marca a paginação.
 * **Creation**: [categoria](/dominio/categoria.md) — seções de vagas, home agrupada por categoria e página `/categorias/:slug`.

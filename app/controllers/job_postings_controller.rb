@@ -17,7 +17,14 @@ class JobPostingsController < ApplicationController
     # A ação é pública: authenticated? retoma a sessão, se houver.
     signed_in = authenticated?
     scope = Current.user&.admin? ? JobPosting : JobPosting.visible
-    @job_posting = scope.includes(:user, :locality, :category).find(params[:id])
+    @job_posting = scope.includes(:user, :category, locality: :municipality).find(params[:id])
+    # Só o id ou o slug de um título antigo: 301 para a URL canônica, a que o Google indexa.
+    # no-store: o navegador guarda 301 para sempre, e um título que vai e volta
+    # (A → B → A) prenderia o visitante num laço de redirect.
+    if params[:id] != @job_posting.to_param
+      no_store
+      return redirect_to job_posting_path(@job_posting, request.query_parameters), status: :moved_permanently
+    end
     return unless signed_in
 
     @owner = @job_posting.user == Current.user
