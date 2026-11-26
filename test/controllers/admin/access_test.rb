@@ -32,6 +32,13 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
 
+    get admin_reports_path
+    assert_response :not_found
+
+    post admin_job_posting_report_review_path(job_postings(:pedreiro), outcome: "resolved")
+    assert_response :not_found
+    assert reports(:golpe_pedreiro).reload.pending?
+
     post admin_user_suspension_path(users(:joao))
     assert_response :not_found
     assert_not users(:joao).reload.suspended?

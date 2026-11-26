@@ -1,0 +1,28 @@
+.row.justify-content-center
+  .col-md-10.col-lg-8
+    = ui.page_header(title: "Denunciar vaga", icon: "flag", subtitle: @job_posting.title)
+
+    = form_with model: @report, url: job_posting_report_path(@job_posting) do |form|
+      = render "shared/form_errors", record: @report
+
+      = ui.card(class: "mb-3") do
+        %fieldset.mb-3
+          %legend.form-label.fs-6= Report.human_attribute_name(:reason)
+          - enum_options(Report, :reason).each do |label, value|
+            .form-check
+              = form.radio_button :reason, value, class: token_list("form-check-input",
+                                                                     "is-invalid": @report.errors.include?(:reason)),
+                                                  required: true
+              = form.label :reason, label, value:, class: "form-check-label"
+        .mb-0
+          = form.label :details, class: "form-label"
+          = form.text_area :details, rows: 4, maxlength: Report::DETAILS_MAX_LENGTH,
+                                     class: token_list("form-control", "is-invalid": @report.errors.include?(:details)),
+                                     aria: { describedby: "details-help" }
+          .form-text#details-help
+            Conte o que está errado. Opcional, a não ser em "Outro motivo". Quem publicou a vaga não vê quem denunciou.
+
+      .d-flex.gap-2
+        = ui.button "Enviar denúncia", type: :submit, variant: :danger, icon: "flag",
+                                       data: { turbo_submits_with: "Enviando..." }
+        = ui.button "Cancelar", url: job_posting_path(@job_posting)

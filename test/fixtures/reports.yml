@@ -1,0 +1,27 @@
+golpe_pedreiro:
+  job_posting: pedreiro
+  user: joao
+  reason: golpe
+  created_at: <%= 2.hours.ago.to_fs(:db) %>
+
+spam_pedreiro:
+  job_posting: pedreiro
+  user: ana
+  reason: spam
+  details: Propaganda de loja no meio da vaga.
+  created_at: <%= 1.hour.ago.to_fs(:db) %>
+
+outro_cozinheira:
+  job_posting: cozinheira
+  user: maria
+  reason: outro
+  details: Pede depósito antecipado.
+  created_at: <%= 3.hours.ago.to_fs(:db) %>
+
+descartada_cozinheira:
+  job_posting: cozinheira
+  user: ana
+  reason: falsa
+  status: dismissed
+  reviewed_at: <%= 1.day.ago.to_fs(:db) %>
+  created_at: <%= 2.days.ago.to_fs(:db) %>

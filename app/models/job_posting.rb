@@ -19,6 +19,7 @@ class JobPosting < ApplicationRecord
   # excluir a conta). JobApplication não tem callbacks, e o counter_cache fica na
   # própria vaga que está sendo apagada.
   has_many :job_applications, dependent: :delete_all
+  has_many :reports, dependent: :delete_all
 
   # Valores em string, legíveis no banco. Com validate: true, um valor fora da
   # lista vira erro de validação em vez de ArgumentError.

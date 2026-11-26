@@ -34,6 +34,7 @@ class JobPostingsController < ApplicationController
       @job_applications = @job_posting.job_applications.visible.includes(user: :locality).order(:created_at).load
     else
       @job_application = @job_posting.job_applications.find_by(user: Current.user)
+      @report = @job_posting.reports.find_by(user: Current.user) unless @admin
     end
   end
 

@@ -508,6 +508,34 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{admin_job_posting_closure_path(@job_posting)}']", count: 0
   end
 
+  test "visitante e quem não é dono veem o link de denunciar" do
+    get job_posting_path(@job_posting)
+    assert_select ".job-posting-report a[href=?]", new_job_posting_report_path(@job_posting)
+
+    sign_in_as users(:lucas)
+    get job_posting_path(@job_posting)
+    assert_select ".job-posting-report a[href=?]", new_job_posting_report_path(@job_posting)
+  end
+
+  test "quem já denunciou vê a data, sem o link" do
+    sign_in_as users(:joao)
+
+    get job_posting_path(@job_posting)
+
+    assert_select ".job-posting-report", /Você denunciou esta vaga em/
+    assert_select ".job-posting-report a", count: 0
+  end
+
+  test "o dono e o admin não veem o link de denunciar" do
+    sign_in_as @owner
+    get job_posting_path(@job_posting)
+    assert_select ".job-posting-report", count: 0
+
+    sign_in_as users(:carla)
+    get job_posting_path(@job_posting)
+    assert_select ".job-posting-report", count: 0
+  end
+
   test "quem não é dono não encerra nem renova" do
     sign_in_as users(:joao)
 

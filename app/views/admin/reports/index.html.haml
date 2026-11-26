@@ -1,0 +1,41 @@
+:ruby
+  subtitle = if @tab == "pendentes"
+    "#{pluralize(@pagy.count, 'vaga denunciada', plural: 'vagas denunciadas')}, as mais denunciadas primeiro."
+  else
+    "#{pluralize(@pagy.count, 'denúncia revisada', plural: 'denúncias revisadas')}, as mais recentes primeiro."
+  end
+= ui.page_header(title: "Admin", icon: "shield-lock", subtitle:)
+= render "admin/shared/nav"
+
+%ul.nav.nav-pills.mb-3
+  - { "Pendentes" => "pendentes", "Revisadas" => "revisadas" }.each do |label, tab|
+    %li.nav-item
+      = link_to label, admin_reports_path(tab: (tab unless tab == "pendentes")),
+                class: token_list("nav-link", active: @tab == tab), aria: { current: ("page" if @tab == tab) }
+
+- if @tab == "pendentes"
+  - if @job_postings.any?
+    - @job_postings.each do |job_posting|
+      = render "pending_job_posting", job_posting:, reports: @reports_by_job_posting.fetch(job_posting.id, [])
+  - else
+    = ui.card do
+      %p.mb-0.text-body-secondary Nenhuma denúncia pendente.
+- elsif @reports.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @reports.each do |report|
+        .list-group-item.py-3.admin-reviewed-report
+          .d-flex.flex-wrap.align-items-center.gap-2
+            = link_to report.job_posting.title, report.job_posting, class: "fw-semibold text-decoration-none"
+            = ui.badge enum_label(report, :status), variant: (report.resolved? ? :success : :secondary)
+          .small.text-body-secondary
+            = enum_label(report, :reason)
+            · por #{report.user.name}
+            · revisada há #{time_ago_in_words(report.reviewed_at)}
+          - if report.details
+            %p.small.mb-0.mt-1= report.details
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhuma denúncia revisada.
+
+= ui.pagination(@pagy)

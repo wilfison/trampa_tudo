@@ -1,0 +1,40 @@
+- until_id = reports.map(&:id).max
+= ui.card(class: "mb-3 admin-report-queue-item") do
+  .d-flex.flex-wrap.align-items-start.justify-content-between.gap-2
+    %div
+      .d-flex.flex-wrap.align-items-center.gap-2
+        = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+        = ui.badge pluralize(job_posting.pending_reports_count, "denúncia", plural: "denúncias"), variant: :danger,
+                                                                                                  icon: "flag"
+        = job_posting_status_badge(job_posting)
+      .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
+        %span
+          = ui.icon("person", class: "me-1")
+          = link_to job_posting.user.name, admin_job_postings_path(user_id: job_posting.user_id),
+                    class: "link-secondary"
+        - if job_posting.user.suspended?
+          = ui.badge "Autor suspenso", variant: :danger
+        %span
+          = ui.icon("geo-alt", class: "me-1")
+          = job_posting.locality.name
+    .d-flex.flex-wrap.gap-2
+      = ui.button "Resolver", url: admin_job_posting_report_review_path(job_posting, outcome: "resolved", until_id:),
+                              method: :post, variant: :success, size: :sm, icon: "check-lg",
+                              confirm: "Marcar as denúncias desta vaga como resolvidas?"
+      = ui.button "Descartar", url: admin_job_posting_report_review_path(job_posting, outcome: "dismissed", until_id:),
+                               method: :post, size: :sm, icon: "x-lg",
+                               confirm: "Descartar as denúncias desta vaga (sem procedência)?"
+
+  %ul.list-unstyled.mt-3.mb-3.small
+    - reports.each do |report|
+      %li.border-start.border-3.ps-2.mb-2.admin-report
+        %strong= enum_label(report, :reason)
+        %span.text-body-secondary
+          · #{report.user.name}, há #{time_ago_in_words(report.created_at)}
+        - if report.details
+          .text-break= report.details
+
+  .d-flex.flex-wrap.gap-2
+    = admin_job_posting_closure_button(job_posting, size: :sm)
+    = admin_user_suspension_button(job_posting.user, suffix: "autor", size: :sm)
+    = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover vaga", size: :sm

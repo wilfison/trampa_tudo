@@ -32,13 +32,7 @@
                 = link_to pluralize(count, "vaga", plural: "vagas"), admin_job_postings_path(user_id: user.id)
               - else
                 nenhuma vaga
-          - if user.suspended?
-            = ui.button "Reativar", url: admin_user_suspension_path(user), method: :delete, size: :sm,
-                                    icon: "arrow-counterclockwise", confirm: "Reativar a conta de #{user.name}?"
-          - elsif !user.admin?
-            = ui.button "Suspender", url: admin_user_suspension_path(user), method: :post, size: :sm,
-                                     variant: :danger, icon: "slash-circle",
-                                     confirm: "Suspender a conta de #{user.name}? Ela sai do sistema e as vagas somem."
+          = admin_user_suspension_button(user, size: :sm)
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Nenhuma conta encontrada.

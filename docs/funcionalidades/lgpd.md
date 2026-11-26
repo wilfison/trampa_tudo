@@ -41,6 +41,8 @@ Três peças: os textos legais (`/termos` e `/privacidade`), o aceite deles no c
 - Chama `@user.destroy!` e só depois apaga o cookie: se a exclusão falhar, a pessoa continua logada. Os `dependent: :destroy` do `User` apagam:
   - as sessões;
   - as [vagas](../dominio/vaga.md), e com elas as candidaturas que receberam (`dependent: :delete_all` em `JobPosting`);
-  - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar.
+  - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar;
+  - as [denúncias](../dominio/denuncia.md) que a pessoa fez (`dependent: :delete_all`).
+- A política de privacidade diz que a denúncia guarda motivo e detalhe e que só o admin vê quem denunciou.
 - Não há e-mail de confirmação nem prazo de arrependimento: a exclusão é imediata.
 - E-mail ainda na fila para a conta apagada (código de verificação, aviso de troca) é descartado: o `ApplicationMailer` faz `rescue_from ActiveJob::DeserializationError`, que o `MailDeliveryJob` repassa ao mailer.

@@ -10,6 +10,18 @@ module AdminHelper
     end
   end
 
+  # Admin não é suspenso pelo painel: sem botão (Admin::SuspensionsController também recusa).
+  def admin_user_suspension_button(user, suffix: nil, **options)
+    url = admin_user_suspension_path(user)
+    if user.suspended?
+      ui.button [ "Reativar", suffix ].compact.join(" "), url:, method: :delete, icon: "arrow-counterclockwise",
+                            confirm: "Reativar a conta de #{user.name}?", **options
+    elsif !user.admin?
+      ui.button [ "Suspender", suffix ].compact.join(" "), url:, method: :post, variant: :danger, icon: "slash-circle", **options,
+                             confirm: "Suspender a conta de #{user.name}? Ela sai do sistema e as vagas somem."
+    end
+  end
+
   def admin_user_state_options
     [ [ "Ativas", "active" ], [ "Suspensas", "suspended" ], [ "Admins", "admin" ] ]
   end

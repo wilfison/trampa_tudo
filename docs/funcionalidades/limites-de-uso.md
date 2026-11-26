@@ -28,6 +28,7 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Publicar [vaga](../dominio/vaga.md) | 5 em 1 h | usuário | renderiza o formulário com o texto digitado, status 429 |
 | Candidatar-se ([candidatura](../dominio/candidatura.md)) | 20 em 1 h | usuário | volta à vaga com alerta, 303 |
 | Contatar candidato ([contato](../dominio/candidatura.md#contato)) | 30 em 1 h | usuário | volta à vaga com alerta, 303 |
+| Denunciar vaga ([denúncia](../dominio/denuncia.md)) | 10 em 1 h | usuário | volta à vaga com alerta, 303 |
 
 Nos limites por usuário o `before_action` da autenticação roda antes, então o `Current.user` já existe.
 

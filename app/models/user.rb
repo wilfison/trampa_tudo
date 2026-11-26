@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :job_postings, dependent: :destroy
   has_many :job_applications, dependent: :destroy
+  has_many :reports, dependent: :delete_all
   belongs_to :locality
 
   normalizes :name, with: ->(name) { name.squish }

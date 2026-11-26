@@ -1,6 +1,8 @@
 # Update Log
 
 ## 2026-11-25
+* **Creation**: [denúncia](/dominio/denuncia.md) — `Report`, denunciar vaga e fila de moderação.
+* **Update**: [admin](/funcionalidades/admin.md#denúncias) (fila `/admin/denuncias`), [rotas](/funcionalidades/rotas.md), [limites de uso](/funcionalidades/limites-de-uso.md) (10/h), [LGPD](/funcionalidades/lgpd.md), índice do domínio; [plano](/plano.md) marca `Report`.
 * **Update**: CRUD de categorias no admin — [admin](/funcionalidades/admin.md#categorias), [categoria](/dominio/categoria.md) (`NAME_MAX_LENGTH`, slug normalizado, `to_param` com o slug gravado), [rotas](/funcionalidades/rotas.md); [plano](/plano.md) marca o CRUD.
 * **Update**: admin encerra e reabre vaga — [admin](/funcionalidades/admin.md#encerrar-vaga) (`Admin::JobPostingClosuresController`), [vaga](/dominio/vaga.md) (`closed_by_admin`, trava do renovar, `reopen!`), [rotas](/funcionalidades/rotas.md); [plano](/plano.md) marca "Encerrar vaga".
 * **Update**: busca e filtros no admin — [admin](/funcionalidades/admin.md) (`JobPosting::AdminFilter` com autor e todas as situações; filtro de estado e contagem de vagas nas contas), [vaga](/dominio/vaga.md) (partial `_filter_form`, `#default_status`), [usuário](/dominio/usuario.md) (scopes `suspended` e `admins`); [plano](/plano.md) marca o primeiro item da etapa 5.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -79,6 +79,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_170000) do
     t.index "lower((name)::text), state", name: "index_municipalities_on_lower_name_and_state", unique: true
   end
 
+  create_table "reports", force: :cascade do |t|
+    t.bigint "job_posting_id", null: false
+    t.bigint "user_id", null: false
+    t.string "reason", null: false
+    t.text "details"
+    t.string "status", default: "pending", null: false
+    t.datetime "reviewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_posting_id", "user_id"], name: "index_reports_on_job_posting_id_and_user_id", unique: true
+    t.index ["status", "job_posting_id"], name: "index_reports_on_status_and_job_posting_id"
+    t.index ["user_id"], name: "index_reports_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -114,6 +128,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_170000) do
   add_foreign_key "job_postings", "localities"
   add_foreign_key "job_postings", "users"
   add_foreign_key "localities", "municipalities"
+  add_foreign_key "reports", "job_postings"
+  add_foreign_key "reports", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "localities"
 end

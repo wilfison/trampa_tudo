@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "privacidade", to: "legal#privacy", as: :privacy
   resources :job_postings, path: "vagas", path_names: { new: "nova", edit: "editar" } do
     resource :job_application, only: %i[ create destroy ], path: "candidatura"
+    resource :report, only: %i[ new create ], path: "denuncia", path_names: { new: "" }
     member do
       patch :close, path: "encerrar"
       patch :renew, path: "renovar"
@@ -29,7 +30,9 @@ Rails.application.routes.draw do
     root "job_postings#index"
     resources :job_postings, only: %i[ index destroy ], path: "vagas" do
       resource :closure, only: %i[ create destroy ], path: "encerramento", controller: "job_posting_closures"
+      resource :report_review, only: :create, path: "denuncias/revisao"
     end
+    resources :reports, only: :index, path: "denuncias"
     resources :categories, except: :show, path: "categorias", path_names: { new: "nova", edit: "editar" }
     resources :users, only: :index, path: "usuarios" do
       resource :suspension, only: %i[ create destroy ], path: "suspensao"

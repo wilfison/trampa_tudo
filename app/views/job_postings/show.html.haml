@@ -56,3 +56,12 @@
       = render "applicants", job_applications: @job_applications
     - else
       = render "application", job_posting: @job_posting, job_application: @job_application
+
+    -# Admin modera pela fila; o dono não denuncia a própria vaga.
+    - unless @owner || @admin
+      %p.small.text-body-secondary.mt-4.mb-0.job-posting-report
+        = ui.icon("flag", class: "me-1")
+        - if @report
+          Você denunciou esta vaga em #{l(@report.created_at.to_date, format: :long)}.
+        - else
+          = link_to "Denunciar vaga", new_job_posting_report_path(@job_posting), class: "link-secondary"

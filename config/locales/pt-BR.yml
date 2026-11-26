@@ -26,6 +26,11 @@ pt-BR:
               own_job_posting: Você não pode se candidatar à própria vaga.
               already_applied: Você já se candidatou a esta vaga.
               job_posting_closed: Esta vaga não recebe mais candidaturas.
+        report:
+          attributes:
+            base:
+              own_job_posting: Você não pode denunciar a própria vaga.
+              already_reported: Você já denunciou esta vaga.
         job_posting:
           attributes:
             deadline_on:
@@ -50,6 +55,9 @@ pt-BR:
       job_application:
         one: Candidatura
         other: Candidaturas
+      report:
+        one: Denúncia
+        other: Denúncias
     attributes:
       municipality:
         name: Nome
@@ -95,6 +103,24 @@ pt-BR:
         job_posting: Vaga
         user: Candidato
         user_id: Candidato
+      report:
+        job_posting: Vaga
+        user: Quem denunciou
+        reason: Motivo
+        details: Detalhes
+        status: Situação
+        reviewed_at: Revisada em
+      report/reason:
+        golpe: Golpe ou fraude
+        ofensivo: Conteúdo ofensivo
+        discriminacao: Discriminação
+        falsa: Vaga falsa ou já preenchida
+        spam: Spam ou propaganda
+        outro: Outro motivo
+      report/status:
+        pending: Pendente
+        resolved: Resolvida
+        dismissed: Descartada
       job_posting/employment_type:
         clt: CLT
         temporario: Temporário
