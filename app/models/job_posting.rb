@@ -100,9 +100,9 @@ class JobPosting < ApplicationRecord
     closed? || deadline_on < Date.current + DEFAULT_DURATION
   end
 
-  # Mantém a data de quem encerrou primeiro (o dono, antes da moderação).
+  # Mantém a data de quem encerrou primeiro e nunca tira a trava da moderação.
   def close!(by_admin: false)
-    update!(closed_at: closed_at || Time.current, closed_by_admin: by_admin)
+    update!(closed_at: closed_at || Time.current, closed_by_admin: closed_by_admin? || by_admin)
   end
 
   # Mantém o prazo: vaga reaberta com prazo vencido fica vencida.

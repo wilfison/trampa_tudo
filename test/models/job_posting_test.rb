@@ -166,6 +166,15 @@ class JobPostingTest < ActiveSupport::TestCase
     assert_not_includes JobPosting.visible, job_posting
   end
 
+  test "encerrar como dono não tira a trava da moderação" do
+    job_posting = job_postings(:pedreiro)
+    job_posting.close!(by_admin: true)
+
+    job_posting.close!
+
+    assert job_posting.reload.closed_by_admin?
+  end
+
   test "finished pega as encerradas e as vencidas" do
     assert_equal %w[ encerrada vencida ].map { job_postings(it) }.sort, JobPosting.finished.sort
   end
