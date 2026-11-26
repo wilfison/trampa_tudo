@@ -35,6 +35,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `POST /candidaturas/:id/contato?channel=phone\|whatsapp` | `job_application_contacts#create` | dono da vaga (404 para os outros); redireciona para `tel:` ou `wa.me` |
 | `/admin`, `/admin/vagas` | `admin/job_postings#index/destroy` | admin (404 para os outros) |
 | `POST`/`DELETE /admin/vagas/:id/encerramento` | `admin/job_posting_closures#create/destroy` | admin |
+| `/admin/categorias`, `/admin/categorias/nova`, `/admin/categorias/:slug/editar` | `admin/categories` (sem `show`) | admin |
 | `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
 | `/up` | `rails/health#show` | health check |
 

@@ -1,0 +1,29 @@
+- total = pluralize(@categories.size, "categoria", plural: "categorias")
+= ui.page_header(title: "Admin", icon: "shield-lock", subtitle: "#{total}, na ordem da home.") do |header|
+  - header.actions do
+    = ui.button "Nova categoria", url: new_admin_category_path, variant: :primary, icon: "plus-lg"
+= render "admin/shared/nav"
+
+- if @categories.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @categories.each do |category|
+        - count = @job_posting_counts.fetch(category.id, 0)
+        .list-group-item.py-3.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
+          .admin-category
+            = link_to category.name, category, class: "fw-semibold text-decoration-none"
+            .small.text-body-secondary
+              posição #{category.position}
+              · /categorias/#{category.slug}
+              ·
+              - if count.positive?
+                = link_to pluralize(count, "vaga", plural: "vagas"), admin_job_postings_path(category: category.slug)
+              - else
+                nenhuma vaga
+          .d-flex.gap-2
+            = ui.button "Editar", url: edit_admin_category_path(category), icon: "pencil", size: :sm
+            - if count.zero?
+              = ui.destroy_button admin_category_path(category), label: "Remover", size: :sm
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhuma categoria cadastrada.

@@ -1,0 +1,26 @@
+= form_with model: [ :admin, category ] do |form|
+  = render "shared/form_errors", record: category
+
+  = ui.card(class: "mb-3") do
+    .mb-3
+      = form.label :name, class: "form-label"
+      = form.text_field :name, required: true, maxlength: Category::NAME_MAX_LENGTH, class: "form-control",
+                               placeholder: "Ex.: Construção"
+    .mb-3
+      = form.label :slug, class: "form-label"
+      = form.text_field :slug, maxlength: Category::NAME_MAX_LENGTH, class: "form-control",
+                               aria: { describedby: "slug-help" }
+      .form-text#slug-help
+        Endereço da página: /categorias/slug. Só minúsculas, números e hífen. Em branco, sai do nome.
+        - if category.persisted?
+          Mudar quebra os links antigos.
+    .mb-0
+      = form.label :position, class: "form-label"
+      = form.number_field :position, required: true, min: 0, step: 1, class: "form-control",
+                                     aria: { describedby: "position-help" }
+      .form-text#position-help Ordem das seções na home e nos selects; menor primeiro.
+
+  .d-flex.gap-2
+    = ui.button submit_label, variant: :success, type: :submit, icon: "check-lg",
+                              data: { turbo_submits_with: "Salvando..." }
+    = ui.button "Cancelar", url: admin_categories_path

@@ -33,6 +33,33 @@ class CategoryTest < ActiveSupport::TestCase
     end
   end
 
+  test "slug vai para minúsculas, sem espaço nas pontas" do
+    category = Category.new(name: "Pesca", slug: " Pesca ")
+
+    assert category.valid?
+    assert_equal "pesca", category.slug
+  end
+
+  test "a busca pelo slug não normaliza: URL com maiúscula não acha" do
+    assert_nil Category.find_by(slug: "CONSTRUCAO")
+  end
+
+  test "slug gerado que passa do limite é cortado" do
+    category = Category.new(name: "Æ" * 30)
+
+    assert category.valid?
+    assert_operator category.slug.length, :<=, Category::NAME_MAX_LENGTH
+    assert_not category.slug.end_with?("-")
+  end
+
+  test "to_param usa o slug gravado enquanto o novo não é salvo" do
+    category = categories(:alimentacao)
+    category.slug = "comida"
+
+    assert_equal "alimentacao", category.to_param
+    assert_equal "comida", Category.new(slug: "comida").to_param
+  end
+
   test "ordena pela posição e depois pelo nome" do
     assert_equal %w[ construcao alimentacao outros ], Category.ordered.pluck(:slug)
   end

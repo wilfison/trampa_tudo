@@ -24,6 +24,14 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_not job_postings(:cozinheira).reload.closed?
 
+    get admin_categories_path
+    assert_response :not_found
+
+    assert_no_difference -> { Category.count } do
+      post admin_categories_path, params: { category: { name: "Pesca", position: 5 } }
+    end
+    assert_response :not_found
+
     post admin_user_suspension_path(users(:joao))
     assert_response :not_found
     assert_not users(:joao).reload.suspended?

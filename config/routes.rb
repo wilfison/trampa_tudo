@@ -30,6 +30,7 @@ Rails.application.routes.draw do
     resources :job_postings, only: %i[ index destroy ], path: "vagas" do
       resource :closure, only: %i[ create destroy ], path: "encerramento", controller: "job_posting_closures"
     end
+    resources :categories, except: :show, path: "categorias", path_names: { new: "nova", edit: "editar" }
     resources :users, only: :index, path: "usuarios" do
       resource :suspension, only: %i[ create destroy ], path: "suspensao"
     end

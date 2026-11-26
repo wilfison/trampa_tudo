@@ -18,17 +18,17 @@ sources:
 
 # Visão geral
 
-A categoria agrupa as [vagas](vaga.md) como as seções de um fórum. Toda vaga tem uma (`belongs_to :category`, obrigatória). A home mostra uma seção por categoria com vaga aberta, e cada categoria tem página própria. O CRUD de categorias no admin fica para a etapa 5; por enquanto elas vêm do seed.
+A categoria agrupa as [vagas](vaga.md) como as seções de um fórum. Toda vaga tem uma (`belongs_to :category`, obrigatória). A home mostra uma seção por categoria com vaga aberta, e cada categoria tem página própria. As categorias iniciais vêm do seed, e o [admin](../funcionalidades/admin.md#categorias) cria, edita e remove.
 
 # Schema
 
 | Coluna | Tipo | Regra |
 |---|---|---|
-| `name` | string | obrigatório, `squish`, único sem diferenciar maiúsculas (validação e índice único em `lower(name)`) |
-| `slug` | string | obrigatório, único, só minúsculas, números e hífen (`SLUG_FORMAT`); vazio é gerado do nome com `parameterize` |
+| `name` | string | obrigatório, `squish`, até 50 caracteres (`NAME_MAX_LENGTH`), único sem diferenciar maiúsculas (validação e índice único em `lower(name)`) |
+| `slug` | string | obrigatório, único, até 50 caracteres, só minúsculas, números e hífen (`SLUG_FORMAT`); vai para `strip.downcase` no `before_validation` (não no `normalizes`, que valeria também nas consultas e faria `/categorias/CONSTRUCAO` responder); vazio é gerado do nome com `parameterize`, cortado em 50 |
 | `position` | integer | ordem das seções (padrão 1); `Category.ordered` usa `position` e depois `name` |
 
-`to_param` devolve o `slug`, então `category_path(category)` gera `/categorias/construcao`. `has_many :job_postings, dependent: :restrict_with_error`: categoria com vaga não é apagada.
+`to_param` devolve o `slug` gravado (`slug_in_database`; num registro novo, o atribuído), para o form reexibido com slug inválido não mandar para uma URL que dá 404; então `category_path(category)` gera `/categorias/construcao`. `has_many :job_postings, dependent: :restrict_with_error`: categoria com vaga não é apagada.
 
 # Seed
 
