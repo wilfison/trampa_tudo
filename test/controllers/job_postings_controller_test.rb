@@ -431,6 +431,83 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Date.current + 30, job_posting.deadline_on
   end
 
+  test "o dono não renova a vaga encerrada pelo admin" do
+    @job_posting.close!(by_admin: true)
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+    assert_select "form[action='#{renew_job_posting_path(@job_posting)}']", count: 0
+    assert_select ".badge", text: "Encerrada pela moderação"
+    assert_select ".alert", /A moderação encerrou esta vaga/
+
+    patch renew_job_posting_path(@job_posting)
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_equal "A vaga foi encerrada pela moderação e não pode ser reaberta nem editada.", flash[:alert]
+    assert @job_posting.reload.closed_by_admin?
+  end
+
+  test "vaga encerrada pela moderação some das listas e da página pública" do
+    @job_posting.close!(by_admin: true)
+
+    get job_postings_path(status: "all")
+    assert_select ".list-group-item", text: /Ajudante de pedreiro/, count: 0
+
+    get job_posting_path(@job_posting)
+    assert_response :not_found
+
+    sign_in_as users(:joao)
+    get job_posting_path(@job_posting)
+    assert_response :not_found
+  end
+
+  test "o dono não edita a vaga encerrada pela moderação" do
+    @job_posting.close!(by_admin: true)
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+    assert_select "a[href=?]", edit_job_posting_path(@job_posting), count: 0
+
+    get edit_job_posting_path(@job_posting)
+    assert_redirected_to job_posting_path(@job_posting)
+
+    patch job_posting_path(@job_posting), params: { job_posting: { title: "Outro título" } }
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_equal "Ajudante de pedreiro", @job_posting.reload.title
+  end
+
+  test "o admin dono reabre pela própria página a vaga que moderou" do
+    job_posting = users(:carla).job_postings.create!(
+      title: "Faxina", description: "Casa.", category: categories(:outros), locality: localities(:sede),
+      employment_type: "bico", work_mode: "presencial"
+    )
+    job_posting.close!(by_admin: true)
+    sign_in_as users(:carla)
+
+    get job_posting_path(job_posting)
+
+    assert_select "form[action='#{admin_job_posting_closure_path(job_posting)}'] input[name=_method][value=delete]"
+  end
+
+  test "o admin encerra ou reabre pela página da vaga de outro" do
+    sign_in_as users(:carla)
+    closure_path = admin_job_posting_closure_path(@job_posting)
+
+    get job_posting_path(@job_posting)
+    assert_select "form[action='#{closure_path}'] button", text: /Encerrar/
+
+    @job_posting.close!(by_admin: true)
+    get job_posting_path(@job_posting)
+    assert_select "form[action='#{closure_path}'] input[name=_method][value=delete]"
+  end
+
+  test "quem não é admin não vê o encerramento da moderação" do
+    sign_in_as users(:joao)
+
+    get job_posting_path(@job_posting)
+
+    assert_select "form[action='#{admin_job_posting_closure_path(@job_posting)}']", count: 0
+  end
+
   test "quem não é dono não encerra nem renova" do
     sign_in_as users(:joao)
 

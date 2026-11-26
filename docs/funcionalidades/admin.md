@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: Painel de admin
-description: Namespace /admin, invisível (404) para quem não é admin, para listar, buscar e filtrar vagas e contas, remover vagas e suspender ou reativar contas.
+description: Namespace /admin, invisível (404) para quem não é admin, para listar, buscar e filtrar vagas e contas, encerrar, reabrir e remover vagas e suspender ou reativar contas.
 resource: ../../app/controllers/admin/base_controller.rb
 tags: [abuso]
 generated:
@@ -31,6 +31,7 @@ bin/rails "admin:rebaixar[email]"   # admin: false
 |---|---|
 | `/admin` e `/admin/vagas` | lista as vagas, mais recentes primeiro e 20 por página ([paginação](../componentes-ui.md)), inclusive as de contas suspensas, com a situação (badge) e o botão de remover; remover volta para a mesma página. Tem a busca e os filtros da lista pública (ver abaixo) |
 | `DELETE /admin/vagas/:id` | apaga a [vaga](../dominio/vaga.md) e as candidaturas dela |
+| `POST`/`DELETE /admin/vagas/:id/encerramento` | encerra ou reabre a vaga ([abaixo](#encerrar-vaga)) |
 | `/admin/usuarios?q=&state=` | lista as contas, mais recentes primeiro e 20 por página (o link de página mantém os parâmetros), com busca por nome ou e-mail (`User.search`) e filtro de estado: `active`, `suspended` ou `admin` (scopes `active`, `suspended`, `admins`; valor fora da lista mostra todas). Cada conta mostra quantas vagas tem, com link para `/admin/vagas?user_id=` |
 | `POST /admin/usuarios/:id/suspensao` | suspende a conta |
 | `DELETE /admin/usuarios/:id/suspensao` | reativa a conta |
@@ -46,6 +47,16 @@ O escopo base é `JobPosting.all`: aparecem as vagas de contas suspensas.
 
 Suspender e reativar voltam para a página de onde o admin veio (`redirect_back_or_to`), mantendo a busca.
 
+# Encerrar vaga
+
+`Admin::JobPostingClosuresController` (`/admin/vagas/:id/encerramento`) é a moderação branda: a vaga sai das listas e não recebe candidaturas, mas o histórico fica (remover apaga as candidaturas).
+
+- `POST` chama `close!(by_admin: true)`. Vale também para vaga vencida ou já encerrada pelo dono, que passa a ser da moderação.
+- `DELETE` chama `reopen!`, só quando `closed_by_admin?`; senão, alert. O prazo não muda.
+- A vaga sai de `JobPosting.visible`: some das listas públicas (inclusive `/vagas?status=all`) e dá 404 para quem não é dono nem admin.
+- O dono não reabre nem edita: "Renovar prazo" e "Editar" somem, e `renew`, `edit` e `update` recusam (ver [vaga](../dominio/vaga.md#prazo-e-estado)).
+- O botão "Encerrar"/"Reabrir" (`admin_job_posting_closure_button`, em `AdminHelper`) aparece na lista `/admin/vagas` e na página da vaga, para o admin (o admin dono vê o "Reabrir" na própria vaga moderada). Os dois voltam para a página de onde o admin veio.
+
 # Efeitos da suspensão
 
 - Bloqueia o login e apaga as sessões abertas (ver [usuário](../dominio/usuario.md#suspensão) e [autenticação](autenticacao.md)).
@@ -53,4 +64,4 @@ Suspender e reativar voltam para a página de onde o admin veio (`redirect_back_
 - Não apaga nada: reativar devolve tudo como estava.
 - Admin não pode ser suspenso pelo painel: a lista não mostra o botão e o `Admin::SuspensionsController` recusa. A trava está só no controller; `User#suspend!` não confere o papel.
 
-Ainda não há log de ações de admin, fila de denúncias, CRUD de categorias nem encerramento de vaga pelo admin: estão nas etapas seguintes do [plano](../plano.md).
+Ainda não há log de ações de admin, fila de denúncias nem CRUD de categorias: estão nas etapas seguintes do [plano](../plano.md).

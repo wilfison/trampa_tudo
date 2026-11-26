@@ -4,6 +4,7 @@ class JobPostingsController < ApplicationController
   require_complete_profile only: %i[ new create ]
   rate_limit to: 5, within: 1.hour, only: :create, by: -> { Current.user.id }, with: :render_rate_limited_job_posting
   before_action :set_own_job_posting, only: %i[ edit update destroy close renew ]
+  before_action :refuse_moderated_job_posting, only: %i[ edit update renew ]
 
   def index
     @filter = JobPosting::Filter.new(filter_params)
@@ -16,8 +17,8 @@ class JobPostingsController < ApplicationController
   def show
     # A ação é pública: authenticated? retoma a sessão, se houver.
     signed_in = authenticated?
-    scope = Current.user&.admin? ? JobPosting : JobPosting.visible
-    @job_posting = scope.includes(:user, :category, locality: :municipality).find(params[:id])
+    @job_posting = JobPosting.includes(:user, :category, locality: :municipality).find(params[:id])
+    raise ActiveRecord::RecordNotFound unless viewable?(@job_posting)
     # Só o id ou o slug de um título antigo: 301 para a URL canônica, a que o Google indexa.
     # no-store: o navegador guarda 301 para sempre, e um título que vai e volta
     # (A → B → A) prenderia o visitante num laço de redirect.
@@ -27,6 +28,7 @@ class JobPostingsController < ApplicationController
     end
     return unless signed_in
 
+    @admin = Current.user.admin?
     @owner = @job_posting.user == Current.user
     if @owner
       @job_applications = @job_posting.job_applications.visible.includes(user: :locality).order(:created_at).load
@@ -86,6 +88,21 @@ class JobPostingsController < ApplicationController
     # Busca só entre as vagas do usuário logado: vaga de outro dá 404.
     def set_own_job_posting
       @job_posting = Current.user.job_postings.find(params[:id])
+    end
+
+    # Vaga de conta suspensa ou encerrada pela moderação: só o admin vê, e o
+    # dono vê a sua (a conta suspensa nem loga).
+    def viewable?(job_posting)
+      (!job_posting.user.suspended? && !job_posting.closed_by_admin?) ||
+        job_posting.user == Current.user || Current.user&.admin?
+    end
+
+    # O dono não reabre nem reescreve a vaga que a moderação encerrou; ainda pode apagá-la.
+    def refuse_moderated_job_posting
+      return unless @job_posting.closed_by_admin?
+
+      redirect_to @job_posting, status: :see_other,
+                                alert: "A vaga foi encerrada pela moderação e não pode ser reaberta nem editada."
     end
 
     # Volta ao formulário com o que foi digitado, para não perder o texto.

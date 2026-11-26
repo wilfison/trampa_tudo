@@ -12,8 +12,14 @@
           - if @job_posting.open?
             = ui.button "Encerrar vaga", url: close_job_posting_path(@job_posting), method: :patch, icon: "lock",
                                          confirm: "Encerrar a vaga? Ela sai da lista e não recebe mais candidaturas."
-          = ui.button "Editar", url: edit_job_posting_path(@job_posting), icon: "pencil"
+          - if @job_posting.closed_by_admin?
+            = admin_job_posting_closure_button(@job_posting) if @admin
+          - else
+            = ui.button "Editar", url: edit_job_posting_path(@job_posting), icon: "pencil"
           = ui.destroy_button job_posting_path(@job_posting)
+      - elsif @admin
+        - header.actions do
+          = admin_job_posting_closure_button(@job_posting)
 
     = ui.card(class: "mb-3") do |card|
       .d-flex.flex-wrap.gap-2.mb-3
@@ -37,6 +43,10 @@
           %span= @job_posting.user.name
           %small.text-body-secondary
             · publicada em #{l(@job_posting.created_at, format: :long)}
+
+    - if @owner && @job_posting.closed_by_admin?
+      = ui.alert "A moderação encerrou esta vaga: ela não aparece nas listas e não recebe candidaturas.",
+                 variant: :danger, icon: true
 
     - if @job_posting.user.suspended?
       -# Só o admin chega aqui: para os outros, a vaga de conta suspensa dá 404.

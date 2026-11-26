@@ -45,10 +45,10 @@ class JobPosting < ApplicationRecord
 
   # id desempata: a paginação por OFFSET precisa de ordem estável.
   scope :recent, -> { order(created_at: :desc, id: :desc) }
-  # Esconde as vagas de contas suspensas.
-  scope :visible, -> { joins(:user).merge(User.active) }
+  # Esconde as vagas de contas suspensas e as encerradas pela moderação.
+  scope :visible, -> { joins(:user).merge(User.active).where(closed_by_admin: false) }
   scope :open, -> { where(closed_at: nil).where(deadline_on: Date.current..) }
-  # Encerradas pelo dono ou com o prazo vencido: o contrário de open.
+  # Encerradas (pelo dono ou pela moderação) ou com o prazo vencido: o contrário de open.
   scope :finished, -> { where.not(closed_at: nil).or(where(deadline_on: ...Date.current)) }
   # Mais relevantes primeiro; recent desempata. Termo só de stopwords ("de", "para")
   # dá tsquery vazia, que não casa com nada: aí a busca não filtra.
@@ -84,7 +84,7 @@ class JobPosting < ApplicationRecord
     !closed? && !expired?
   end
 
-  # Encerrada pelo dono vence o prazo vencido.
+  # Encerrada (pelo dono ou pela moderação) vence o prazo vencido.
   def status
     if closed? then :closed
     elsif expired? then :expired
@@ -93,16 +93,25 @@ class JobPosting < ApplicationRecord
   end
 
   # Renovar nunca encurta um prazo mais longo que o padrão.
+  # Vaga encerrada pela moderação só o admin reabre (reopen!).
   def renewable?
+    return false if closed_by_admin?
+
     closed? || deadline_on < Date.current + DEFAULT_DURATION
   end
 
-  def close!
-    update!(closed_at: Time.current)
+  # Mantém a data de quem encerrou primeiro (o dono, antes da moderação).
+  def close!(by_admin: false)
+    update!(closed_at: closed_at || Time.current, closed_by_admin: by_admin)
+  end
+
+  # Mantém o prazo: vaga reaberta com prazo vencido fica vencida.
+  def reopen!
+    update!(closed_at: nil, closed_by_admin: false)
   end
 
   def renew!
-    update!(closed_at: nil, deadline_on: Date.current + DEFAULT_DURATION)
+    update!(closed_at: nil, closed_by_admin: false, deadline_on: Date.current + DEFAULT_DURATION)
   end
 
   private

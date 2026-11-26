@@ -27,7 +27,9 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "job_postings#index"
-    resources :job_postings, only: %i[ index destroy ], path: "vagas"
+    resources :job_postings, only: %i[ index destroy ], path: "vagas" do
+      resource :closure, only: %i[ create destroy ], path: "encerramento", controller: "job_posting_closures"
+    end
     resources :users, only: :index, path: "usuarios" do
       resource :suspension, only: %i[ create destroy ], path: "suspensao"
     end

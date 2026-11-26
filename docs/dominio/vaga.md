@@ -36,19 +36,21 @@ O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Activ
 | `salary` | string | texto livre opcional, até 100; vazio vira `nil` |
 | `job_applications_count` | integer | `counter_cache` das [candidaturas](candidatura.md) |
 | `deadline_on` | date | obrigatório; padrão hoje + 30 (`DEFAULT_DURATION`); ao mudar, de hoje até hoje + 60 (`MAX_DURATION`) |
-| `closed_at` | datetime | preenchido quando o dono encerra |
+| `closed_at` | datetime | preenchido quando o dono ou o admin encerra |
+| `closed_by_admin` | boolean | `true` quando quem encerrou foi a moderação (padrão `false`) |
 | `search_vector` | tsvector | vetor da busca, com índice GIN; preenchido no `before_save` (ver [Busca e filtros](#busca-e-filtros)) |
 
 Os enums guardam o valor em string, legível no banco, e usam `validate: true`: valor fora da lista vira erro de validação, não `ArgumentError`. Os rótulos em português vêm do `pt-BR.yml` (`activerecord.attributes.job_posting/employment_type.clt`), lidos pelos helpers `enum_label`, `enum_options` e `enum_select`.
 
-Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (só de autores ativos, que esconde as vagas de contas suspensas), `open` (`closed_at` nulo e `deadline_on` de hoje em diante, com índice parcial em `deadline_on WHERE closed_at IS NULL`), `finished` (o contrário de `open`: encerradas ou vencidas) e `search` (ver abaixo). `employment_type` e `work_mode` têm índice para os filtros.
+Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (só de autores ativos e sem `closed_by_admin`: esconde as vagas de contas suspensas e as encerradas pela moderação), `open` (`closed_at` nulo e `deadline_on` de hoje em diante, com índice parcial em `deadline_on WHERE closed_at IS NULL`), `finished` (o contrário de `open`: encerradas ou vencidas) e `search` (ver abaixo). `employment_type` e `work_mode` têm índice para os filtros.
 
 # Prazo e estado
 
 - `status` devolve `:open`, `:closed` (encerrada pelo dono) ou `:expired` (prazo vencido); o encerramento vence o prazo. `open?`, `closed?` e `expired?` dizem o mesmo. O selo da tela vem de `JobPostingsHelper#job_posting_status_badge`.
 - A validação do intervalo do prazo só roda quando `deadline_on` muda: editar o título de uma vaga vencida não falha pelo prazo antigo.
-- `close!` grava `closed_at`. `renew!` limpa `closed_at` e põe o prazo em hoje + 30, então também reabre a vaga encerrada.
-- `renewable?` (encerrada ou com prazo antes de hoje + 30) controla o botão "Renovar prazo": renovar nunca encurta um prazo mais longo.
+- `close!(by_admin: false)` grava `closed_at` e `closed_by_admin`. `renew!` limpa `closed_at` e põe o prazo em hoje + 30, então também reabre a vaga encerrada.
+- Vaga encerrada pelo [admin](../funcionalidades/admin.md#encerrar-vaga) fica travada: sai de `visible` (some das listas e dá 404 na página para quem não é dono nem admin), `renewable?` dá `false`, o dono não renova nem edita (`edit`/`update`/`renew` redirecionam com alert; apagar ainda pode), e `close!` mantém o `closed_at` de quando o dono já tinha encerrado. Só o admin reabre (`reopen!`, que limpa os dois campos e mantém o prazo). O badge mostra "Encerrada pela moderação" e o dono vê um alerta na página.
+- `renewable?` (encerrada, mas não pelo admin, ou com prazo antes de hoje + 30) controla o botão "Renovar prazo": renovar nunca encurta um prazo mais longo.
 - As vagas criadas antes da coluna ganharam, na migração, a data de criação (no fuso do app) + 30 dias.
 - `Date.current` segue o fuso `Brasilia` (`config.time_zone`): a vaga vence à meia-noite de Brasília.
 

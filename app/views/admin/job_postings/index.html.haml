@@ -40,7 +40,9 @@
                 = job_posting.locality.name
               %span{ title: l(job_posting.created_at, format: :long) }
                 há #{time_ago_in_words(job_posting.created_at)}
-          = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover", size: :sm
+          .d-flex.gap-2
+            = admin_job_posting_closure_button(job_posting, size: :sm)
+            = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover", size: :sm
 - else
   = ui.card do
     %p.mb-0.text-body-secondary

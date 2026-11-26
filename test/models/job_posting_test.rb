@@ -143,6 +143,29 @@ class JobPostingTest < ActiveSupport::TestCase
     assert_not build_job_posting(deadline_on: Date.current + 40).renewable?
   end
 
+  test "encerrada pelo admin não é renovável e só reopen! reabre, com o mesmo prazo" do
+    job_posting = job_postings(:vencida)
+
+    job_posting.close!(by_admin: true)
+    assert job_posting.closed_by_admin?
+    assert_not job_posting.renewable?
+
+    job_posting.reopen!
+    assert_nil job_posting.closed_at
+    assert_not job_posting.closed_by_admin?
+    assert_equal :expired, job_posting.status
+  end
+
+  test "a moderação mantém a data em que o dono encerrou e some de visible" do
+    job_posting = job_postings(:encerrada)
+    closed_at = job_posting.closed_at
+
+    job_posting.close!(by_admin: true)
+
+    assert_equal closed_at, job_posting.reload.closed_at
+    assert_not_includes JobPosting.visible, job_posting
+  end
+
   test "finished pega as encerradas e as vencidas" do
     assert_equal %w[ encerrada vencida ].map { job_postings(it) }.sort, JobPosting.finished.sort
   end

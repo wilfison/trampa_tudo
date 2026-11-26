@@ -4,6 +4,8 @@ module JobPostingsHelper
     when :open
       ui.badge "Aberta até #{l(job_posting.deadline_on, format: :short)}", variant: :success, icon: "calendar-check"
     when :closed
+      return ui.badge("Encerrada pela moderação", variant: :danger, icon: "shield-lock") if job_posting.closed_by_admin?
+
       ui.badge "Encerrada", variant: :secondary, icon: "lock"
     when :expired
       ui.badge "Prazo vencido", variant: :warning, icon: "calendar-x"

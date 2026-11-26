@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-25
+* **Update**: admin encerra e reabre vaga — [admin](/funcionalidades/admin.md#encerrar-vaga) (`Admin::JobPostingClosuresController`), [vaga](/dominio/vaga.md) (`closed_by_admin`, trava do renovar, `reopen!`), [rotas](/funcionalidades/rotas.md); [plano](/plano.md) marca "Encerrar vaga".
 * **Update**: busca e filtros no admin — [admin](/funcionalidades/admin.md) (`JobPosting::AdminFilter` com autor e todas as situações; filtro de estado e contagem de vagas nas contas), [vaga](/dominio/vaga.md) (partial `_filter_form`, `#default_status`), [usuário](/dominio/usuario.md) (scopes `suspended` e `admins`); [plano](/plano.md) marca o primeiro item da etapa 5.
 * **Update**: SEO da vaga — [vaga](/dominio/vaga.md) (slug `id-titulo` com 301 para a canônica, meta tags, JSON-LD `JobPosting`, `noindex` na vaga fechada), [rotas](/funcionalidades/rotas.md); [plano](/plano.md) fecha a etapa 4 (sitemap fica para o deploy).
 * **Update**: busca full-text e filtros em `/vagas` — [vaga](/dominio/vaga.md) (`search_vector`, `unaccent`, `JobPosting::Filter`, scopes `search` e `finished`), [rotas](/funcionalidades/rotas.md), [categoria](/dominio/categoria.md) ("Filtrar"), [banco](/infraestrutura/banco-de-dados.md); [plano](/plano.md) marca busca, filtros e índices.

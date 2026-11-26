@@ -35,6 +35,17 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_job_postings_path(user_id: maria.id), text: /Limpar/
   end
 
+  test "oferece encerrar ou reabrir conforme quem encerrou" do
+    job_postings(:cozinheira).close!(by_admin: true)
+
+    get admin_job_postings_path
+
+    assert_select "form[action=?] button", admin_job_posting_closure_path(job_postings(:pedreiro)), text: /Encerrar/
+    assert_select "form[action=?] button", admin_job_posting_closure_path(job_postings(:encerrada)), text: /Encerrar/
+    assert_select "form[action=?] button", admin_job_posting_closure_path(job_postings(:cozinheira)), text: /Reabrir/
+    assert_select ".admin-job-posting", text: /Cozinheira.*Encerrada pela moderação/m
+  end
+
   test "remove a vaga de qualquer usuário" do
     job_posting = job_postings(:pedreiro)
 

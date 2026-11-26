@@ -20,6 +20,10 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
 
+    post admin_job_posting_closure_path(job_postings(:cozinheira))
+    assert_response :not_found
+    assert_not job_postings(:cozinheira).reload.closed?
+
     post admin_user_suspension_path(users(:joao))
     assert_response :not_found
     assert_not users(:joao).reload.suspended?
