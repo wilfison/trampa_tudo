@@ -4,31 +4,7 @@
     = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
 
 = ui.card(class: "mb-3") do
-  = form_with url: job_postings_path, method: :get, role: "search", class: "job-posting-filter" do |form|
-    .mb-3
-      = form.search_field :q, value: @filter.q, maxlength: JobPosting::Filter::QUERY_MAX_LENGTH,
-                              placeholder: "Buscar no título e na descrição",
-                              class: "form-control", aria: { label: "Buscar no título e na descrição" }
-    .row.g-2
-      .col-sm-6.col-lg
-        = filter_select(form, :category, Category.ordered.map { |category| [ category.name, category.slug ] },
-                        selected: @filter.category, blank: "Todas as categorias", label: "Categoria")
-      .col-sm-6.col-lg
-        = filter_select(form, :locality_id, Locality.ordered.map { |locality| [ locality.name, locality.id ] },
-                        selected: @filter.locality_id, blank: "Todas as localidades", label: "Localidade")
-      .col-sm-4.col-lg
-        = filter_select(form, :employment_type, enum_options(JobPosting, :employment_type),
-                        selected: @filter.employment_type, blank: "Todos os tipos", label: "Tipo")
-      .col-sm-4.col-lg
-        = filter_select(form, :work_mode, enum_options(JobPosting, :work_mode),
-                        selected: @filter.work_mode, blank: "Todas as modalidades", label: "Modalidade")
-      .col-sm-4.col-lg
-        = filter_select(form, :status, filter_status_options, selected: @filter.status_value, blank: false,
-                                                              label: "Situação")
-    .d-flex.gap-2.mt-3
-      = ui.button "Filtrar", type: :submit, variant: :primary, icon: "funnel"
-      - if @filter.any?
-        = ui.button "Limpar", url: job_postings_path, icon: "x-lg"
+  = render "job_postings/filter_form", url: job_postings_path, filter: @filter
 
 - if @job_postings.any?
   = ui.card(body: false) do

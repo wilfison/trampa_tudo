@@ -1,7 +1,25 @@
-- total = pluralize(@pagy.count, "vaga", plural: "vagas")
-= ui.page_header(title: "Admin", icon: "shield-lock",
-                 subtitle: "#{total}, das mais recentes às mais antigas, inclusive as de contas suspensas.")
+:ruby
+  subtitle = if @filter.any?
+    pluralize(@pagy.count, "vaga encontrada", plural: "vagas encontradas")
+  else
+    total = pluralize(@pagy.count, "vaga", plural: "vagas")
+    "#{total}, das mais recentes às mais antigas, inclusive as de contas suspensas."
+  end
+= ui.page_header(title: "Admin", icon: "shield-lock", subtitle:)
 = render "admin/shared/nav"
+
+= ui.card(class: "mb-3") do
+  - if (author = @filter.selected_user)
+    .admin-author-filter.d-flex.flex-wrap.align-items-center.gap-2.mb-3
+      = ui.icon("person")
+      %span
+        Vagas de
+        %strong= author.name
+        (#{author.email_address})
+      = link_to "Ver de todos os autores", admin_job_postings_path(@filter.attributes.except("user_id").compact_blank),
+                class: "small"
+  = render "job_postings/filter_form", url: admin_job_postings_path, filter: @filter,
+                                       hidden: { user_id: @filter.selected_user&.id }
 
 - if @job_postings.any?
   = ui.card(body: false) do
@@ -10,6 +28,7 @@
         .list-group-item.py-3.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
           .admin-job-posting
             = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+            = job_posting_status_badge(job_posting)
             .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
               %span
                 = ui.icon("person", class: "me-1")
@@ -24,6 +43,7 @@
           = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover", size: :sm
 - else
   = ui.card do
-    %p.mb-0.text-body-secondary Nenhuma vaga publicada.
+    %p.mb-0.text-body-secondary
+      = @filter.any? ? "Nenhuma vaga encontrada com esses filtros." : "Nenhuma vaga publicada."
 
 = ui.pagination(@pagy)

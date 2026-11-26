@@ -1,4 +1,4 @@
-# Busca e filtros da lista /vagas. Valor fora da lista (de um link antigo ou
+# Busca e filtros da lista /vagas, base do JobPosting::AdminFilter. Valor fora da lista (de um link antigo ou
 # digitado na URL) é ignorado em vez de dar erro.
 class JobPosting::Filter
   include ActiveModel::Model
@@ -13,7 +13,7 @@ class JobPosting::Filter
   attribute :locality_id, :integer
   attribute :employment_type, :string
   attribute :work_mode, :string
-  attribute :status, :string, default: "open"
+  attribute :status, :string
 
   def apply(scope)
     scope = scope.where(category: selected_category) if selected_category
@@ -24,10 +24,10 @@ class JobPosting::Filter
     search_term ? scope.search(search_term) : scope.recent
   end
 
-  # Algum filtro aplicado além do padrão (abertas, sem busca).
+  # Algum filtro aplicado além do padrão (sem busca, situação padrão).
   def any?
     [ search_term, selected_category, selected_locality, valid_employment_type?, valid_work_mode? ].any? ||
-      status_value != "open"
+      status_value != default_status
   end
 
   def search_term
@@ -35,7 +35,11 @@ class JobPosting::Filter
   end
 
   def status_value
-    STATUSES.include?(status) ? status : "open"
+    STATUSES.include?(status) ? status : default_status
+  end
+
+  def default_status
+    "open"
   end
 
   private

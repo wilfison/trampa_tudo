@@ -19,6 +19,35 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-user", /Maria Souza/
   end
 
+  test "filtra pelo estado da conta" do
+    get admin_users_path, params: { state: "suspended" }
+    assert_select ".admin-user", 1
+    assert_select ".admin-user", /Paulo Rocha/
+
+    get admin_users_path, params: { state: "admin" }
+    assert_select ".admin-user", 1
+    assert_select ".admin-user", /Carla Mendes/
+
+    get admin_users_path, params: { state: "active", q: "souza" }
+    assert_select ".admin-user", 1
+    assert_select ".admin-user", /Maria Souza/
+
+    get admin_users_path, params: { state: "active", q: "paulo" }
+    assert_select ".admin-user", 0
+
+    get admin_users_path, params: { state: "x" }
+    assert_select ".admin-user", User.count
+  end
+
+  test "mostra quantas vagas a conta tem, com link para elas" do
+    get admin_users_path
+
+    assert_select ".admin-user", text: /Maria Souza/ do
+      assert_select "a[href=?]", admin_job_postings_path(user_id: users(:maria).id), text: "2 vagas"
+    end
+    assert_select ".admin-user", text: /Lucas Dias.*nenhuma vaga/m
+  end
+
   test "não oferece suspender admin" do
     get admin_users_path, params: { q: "carla" }
 

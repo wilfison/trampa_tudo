@@ -24,6 +24,8 @@ class User < ApplicationRecord
   normalizes :bio, with: ->(bio) { bio.strip.presence }
 
   scope :active, -> { where(suspended_at: nil) }
+  scope :suspended, -> { where.not(suspended_at: nil) }
+  scope :admins, -> { where(admin: true) }
   # id desempata: a paginação por OFFSET precisa de ordem estável.
   scope :recent, -> { order(created_at: :desc, id: :desc) }
   scope :search, ->(term) {

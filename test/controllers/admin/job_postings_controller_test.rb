@@ -11,6 +11,30 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-job-posting", text: /Eletricista para reforma.*Autor suspenso/m
   end
 
+  test "busca e filtra, inclusive encerradas" do
+    JobPosting.refresh_search_vectors
+
+    get admin_job_postings_path, params: { q: "criancas" }
+    assert_select ".admin-job-posting", 1
+    assert_select ".admin-job-posting", text: /Babá para as tardes.*Encerrada/m
+    assert_select "body", /1 vaga encontrada/
+
+    get admin_job_postings_path, params: { status: "open", category: "construcao" }
+    assert_select ".admin-job-posting", 2
+  end
+
+  test "filtra pelo autor e mantém o autor no form" do
+    maria = users(:maria)
+
+    get admin_job_postings_path, params: { user_id: maria.id, status: "all" }
+
+    assert_select ".admin-job-posting", 2
+    assert_select ".admin-author-filter", /Vagas de Maria Souza/
+    assert_select ".admin-author-filter a[href=?]", admin_job_postings_path(status: "all")
+    assert_select "form.job-posting-filter input[type=hidden][name=user_id][value=?]", maria.id.to_s
+    assert_select "a[href=?]", admin_job_postings_path(user_id: maria.id), text: /Limpar/
+  end
+
   test "remove a vaga de qualquer usuário" do
     job_posting = job_postings(:pedreiro)
 

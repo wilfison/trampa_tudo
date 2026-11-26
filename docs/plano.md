@@ -146,7 +146,7 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 **Objetivo:** moderar o conteúdo com fila e histórico.
 
-- [ ] Listar e buscar usuários e vagas
+- [x] Listar e buscar usuários e vagas
 - [ ] Encerrar vaga (além de remover, que já existe desde a etapa 2)
 - [ ] CRUD de categorias
 - [ ] `Report`: denúncia de vaga por usuários, com fila de moderação

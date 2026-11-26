@@ -3,9 +3,11 @@
 = render "admin/shared/nav"
 
 = form_with url: admin_users_path, method: :get, class: "mb-3", role: "search" do |form|
-  .input-group
-    = form.search_field :q, value: params[:q], placeholder: "Buscar por nome ou e-mail", class: "form-control",
-                            aria: { label: "Buscar por nome ou e-mail" }
+  .d-flex.flex-wrap.gap-2
+    = form.search_field :q, value: params[:q], placeholder: "Buscar por nome ou e-mail",
+                            class: "form-control w-auto flex-grow-1", aria: { label: "Buscar por nome ou e-mail" }
+    = form.select :state, admin_user_state_options, { include_blank: "Todas as contas", selected: @state },
+                  class: "form-select w-auto", aria: { label: "Estado da conta" }
     = ui.button "Buscar", type: :submit, icon: "search"
 
 - if @users.any?
@@ -24,6 +26,12 @@
               = user.email_address
               · #{user.locality.name}
               · desde #{l(user.created_at.to_date, format: :long)}
+              ·
+              - count = @job_posting_counts.fetch(user.id, 0)
+              - if count.positive?
+                = link_to pluralize(count, "vaga", plural: "vagas"), admin_job_postings_path(user_id: user.id)
+              - else
+                nenhuma vaga
           - if user.suspended?
             = ui.button "Reativar", url: admin_user_suspension_path(user), method: :delete, size: :sm,
                                     icon: "arrow-counterclockwise", confirm: "Reativar a conta de #{user.name}?"

@@ -59,3 +59,4 @@ O `generates_token_for :password_reset` inclui o `email_address`, além do trech
 
 - `recent`: `created_at` decrescente.
 - `search(term)`: `ILIKE` em nome ou e-mail, com o termo escapado por `sanitize_sql_like`; usado na lista de usuários do admin.
+- `suspended` e `admins`: filtro de estado da lista de usuários do [admin](../funcionalidades/admin.md).
