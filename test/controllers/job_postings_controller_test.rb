@@ -90,6 +90,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:url'][content=?]", url
     assert_select "meta[property='og:title'][content=?]", "Ajudante de pedreiro em Prainha/PA"
     assert_select "meta[property='og:description'][content=?]", "Diária · Obra na rua principal, de segunda a sexta."
+    assert_select "meta[property='og:image'][content^='http'][content*='trampatudo-compartilhamento']"
     assert_select "meta[name=robots]", 0
 
     data = structured_data

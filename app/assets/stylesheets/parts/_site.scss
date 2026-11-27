@@ -40,39 +40,25 @@ body {
     justify-content: space-between;
     gap: 0.75rem;
     min-height: 3.5rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
   }
 }
 
 .site-brand {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 0.5rem;
-  color: $body-color;
-  font-size: 1.125rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-
-  &:hover {
-    color: $body-color;
-    text-decoration: none;
-  }
-
-  em {
-    color: $primary;
-    font-style: normal;
-  }
 }
 
-.site-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: $border-radius-sm;
-  background: $primary;
-  color: $white;
-  font-size: 1rem;
+.site-logo {
+  display: block;
+  // O símbolo é alto: abaixo disso, o nome fica pequeno demais para ler.
+  height: 2.625rem;
+
+  @include media-breakpoint-up(md) {
+    height: 2.875rem;
+  }
 }
 
 .site-header-nav {
@@ -233,6 +219,12 @@ body {
 
 .site-footer {
   padding: 1rem 0;
+
+  .site-footer-logo {
+    height: 1.25rem;
+    opacity: 0.6;
+  }
+
   border-top: 1px solid $border-color;
   color: $body-secondary-color;
   font-size: $font-size-sm;

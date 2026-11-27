@@ -1,10 +1,7 @@
 %header.site-header
   .container
     = link_to root_path, class: "site-brand" do
-      %span.site-brand-mark= ui.icon("briefcase", style: :fill)
-      %span
-        Trampa
-        %em> Tudo
+      = image_tag "brand/trampatudo-horizontal.svg", alt: "TrampaTudo", class: "site-logo"
     %nav.site-header-nav{ "aria-label": "Principal" }
       -# No celular, estes dois ficam na navegação inferior.
       = nav_link "Vagas", job_postings_path, class: "site-header-link d-none d-md-inline-block"

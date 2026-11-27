@@ -44,6 +44,23 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 - **Lista de vagas**: `.list-group.job-list` com o partial `job_postings/_list_item` desenha cada vaga como um card clicável inteiro (`stretched-link`); do `lg` para cima são duas colunas. As listas do admin seguem como `list-group-flush` dentro de um card.
 - **Filtros de `/vagas`**: no celular os selects ficam num collapse aberto pelo botão "Filtros" (já aberto quando há filtro ativo); do `md` para cima ficam sempre visíveis.
 
+# Marca
+
+Os arquivos da marca ficam em `app/assets/images/brand/` (use com `image_tag "brand/<arquivo>"`). Todos são SVG com o texto em contorno (fonte Inter Display Bold), sem depender de fonte instalada.
+
+| Arquivo | Uso |
+|---|---|
+| `trampatudo-horizontal.svg` | Topo do site, fundo claro |
+| `trampatudo-horizontal-slogan.svg` | Com "vagas e carreiras": materiais, apresentações |
+| `trampatudo-vertical.svg` | Espaço quadrado ou estreito: login, cartaz, perfil em rede social |
+| `trampatudo-simbolo.svg` | Só o T com a faísca, onde o nome já aparece ao lado |
+| `trampatudo-icone.svg`, `trampatudo-icone-maskable.svg`, `trampatudo-favicon.svg` | Ícone de app (cantos arredondados), ícone PWA maskable (sangra até a borda) e favicon (símbolo maior, para ler em 16 px) |
+| `trampatudo-compartilhamento.svg` / `.png` | `og:image` 1200x630 das vagas (as redes não aceitam SVG ali) |
+
+As variações de cor vêm como sufixo: sem sufixo (fundo claro), `-negativo` (fundo escuro, texto branco), `-mono` (tudo azul) e `-mono-branco` (tudo branco). Cores da marca: azul `#1A2F66` e rosa `#F43F5E`, o mesmo `danger` do tema.
+
+Em `public/`: `icon.svg` (favicon), `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon.png` e `icon-maskable.png` (512 px, do manifest PWA, ainda desligado nas rotas). E-mail não mostra SVG: logo em mailer precisa de PNG.
+
 # Estilo do código
 
 ESLint (`eslint.config.mjs`, com o Prettier como regra) no JS, e Prettier (`.prettierrc`: aspas simples, sem ponto e vírgula, 100 colunas) no JS e no SCSS. Ver [qualidade](../desenvolvimento/qualidade.md).
