@@ -2,15 +2,13 @@
                  subtitle: pluralize(@pagy.count, "vaga aberta", plural: "vagas abertas")) do |header|
   - header.actions do
     = ui.button "Todas as categorias", url: root_path, icon: "arrow-left"
-    = ui.button "Filtrar", url: job_postings_path(category: @category.slug), icon: "funnel"
-    = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
+    = ui.button "Filtrar", url: job_postings_path(category: @category.slug), icon: "sliders"
 
 - if @job_postings.any?
-  = ui.card(body: false) do
-    .list-group.list-group-flush
-      - @job_postings.each do |job_posting|
-        = render "job_postings/list_item", job_posting:,
-                                           application_count: @application_counts.fetch(job_posting.id, 0)
+  .list-group.job-list
+    - @job_postings.each do |job_posting|
+      = render "job_postings/list_item", job_posting:,
+                                         application_count: @application_counts.fetch(job_posting.id, 0)
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Nenhuma vaga aberta nesta categoria.

@@ -1,30 +1,40 @@
-= ui.page_header(title: "Vagas", icon: "briefcase", tab_title: "TrampaTudo",
-                 subtitle: "Vagas de emprego, freelas e bicos em Prainha e comunidades.") do |header|
-  - header.actions do
-    = ui.button "Todas as vagas", url: job_postings_path, icon: "funnel"
-    = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, icon: "plus-lg"
-
-= form_with url: job_postings_path, method: :get, role: "search", class: "mb-3" do |form|
-  .input-group
-    = form.search_field :q, placeholder: "Buscar vagas", maxlength: JobPosting::Filter::QUERY_MAX_LENGTH,
-                            class: "form-control", aria: { label: "Buscar vagas" }
-    = ui.button "Buscar", type: :submit, icon: "search"
+- content_for :hero do
+  %section.site-hero
+    .container
+      %h1.site-hero-title Trabalho perto de você
+      %p.site-hero-subtitle Vagas de emprego, freelas e bicos em Prainha e comunidades.
+      = form_with url: job_postings_path, method: :get, role: "search", class: "hero-search" do |form|
+        = ui.icon("search")
+        = form.search_field :q, placeholder: "Cargo ou palavra-chave",
+                                maxlength: JobPosting::Filter::QUERY_MAX_LENGTH,
+                                class: "form-control", aria: { label: "Buscar vagas" }
+        = ui.button "Buscar", type: :submit, variant: :danger
 
 - if @categories.any?
+  %nav.chip-row{ "aria-label": "Categorias" }
+    = link_to job_postings_path, class: "chip" do
+      = ui.icon("funnel")
+      Todas as vagas
+    - @categories.each do |category|
+      = link_to category, class: "chip" do
+        = category.name
+        %small= [ @category_counts.fetch(category.id, 0), @job_postings_by_category.fetch(category.id).size ].max
+
   - @categories.each do |category|
     - job_postings = @job_postings_by_category.fetch(category.id)
     - total = [ @category_counts.fetch(category.id, 0), job_postings.size ].max
-    = ui.card(title: link_to(category.name, category, class: "text-decoration-none"), body: false,
-              class: "mb-3") do |card|
+    = ui.card(title: link_to(category.name, category), body: false, class: "card-plain mb-3") do |card|
       - card.actions do
         = ui.badge pluralize(total, "vaga", plural: "vagas")
-      .list-group.list-group-flush
+      .list-group.job-list
         - job_postings.each do |job_posting|
           = render "job_postings/list_item", job_posting:,
                                              application_count: @application_counts.fetch(job_posting.id, 0)
       - if total > HomeController::SECTION_LIMIT
         - card.footer do
-          = link_to "Ver todas as #{total} vagas", category, class: "small text-decoration-none"
+          = link_to category, class: "fw-semibold" do
+            Ver todas as #{total} vagas
+            = ui.icon("arrow-right")
 - else
   = ui.card do
     %p.mb-0.text-body-secondary Ainda não há vagas publicadas.

@@ -14,10 +14,11 @@
 - elsif !authenticated?
   -# O POST sem login cai no login e volta para esta vaga (JobApplicationsController#request_authentication).
   = ui.button "Entre para se candidatar", url: job_posting_job_application_path(job_posting), method: :post,
-                                          variant: :primary, icon: "box-arrow-in-right"
+                                          variant: :danger, size: :lg, icon: "box-arrow-in-right",
+                                          form_class: "d-grid d-sm-inline-block"
 - else
   = ui.button "Candidatar-se", url: job_posting_job_application_path(job_posting), method: :post,
-                               variant: :primary, icon: "send"
+                               variant: :danger, size: :lg, icon: "send", form_class: "d-grid d-sm-inline-block"
   %p.small.text-body-secondary.mt-2.mb-0
     = ui.icon("telephone", class: "me-1")
     Ao se candidatar, o autor da vaga poderá ligar ou mandar WhatsApp para o seu celular.

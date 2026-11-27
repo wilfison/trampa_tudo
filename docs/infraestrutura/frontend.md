@@ -33,8 +33,16 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 # Bibliotecas
 
 - Paginação com o gem `pagy` (43): 20 por página, nav do Bootstrap pelo componente `ui.pagination`, textos pelo I18n do Rails (`config/initializers/pagy.rb`). Página além da última levanta `Pagy::RangeError`, que o `ApplicationController` redireciona para a última página, com os mesmos parâmetros. As listas paginadas ordenam com `id` de desempate (`recent`), porque OFFSET sobre `created_at` repetido repete ou pula registros.
-- Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_miscs`, `_notification`).
+- Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_site`, `_jobs`, `_miscs`, `_notification`).
 - Turbo e Stimulus em `app/javascript/`. O único controller Stimulus usado é o `destroy-confirm`, do modal de exclusão; o `hello` do generator ainda está registrado em `controllers/index.js`, sem uso. Não há rails-ujs: confirmação usa `data-turbo-confirm`.
+
+# Tema e layout
+
+- **Paleta**: `parts/_theme.scss` troca as variáveis do Bootstrap (cores, cinzas, raio, espaçamento de botão e campo) e entra entre `bootstrap/scss/functions` e o resto do Bootstrap. Cor nova ou ajuste de tom vai lá, nunca em hex solto nas outras partes. O `danger` (rosa) é também a cor da ação principal: Candidatar-se e o Buscar da home.
+- **Mobile first**: o CSS base é o do celular, e o desktop entra por `media-breakpoint-up`. No celular a navegação fica na barra inferior fixa (`layouts/_bottom_nav`, some do `md` para cima) e o topo (`layouts/_header`) mostra só a marca e a conta; no desktop os links vão para o topo. O helper `nav_link` marca a página atual.
+- **Hero**: a home preenche `content_for :hero`, que o layout põe fora do `main.container`, de borda a borda.
+- **Lista de vagas**: `.list-group.job-list` com o partial `job_postings/_list_item` desenha cada vaga como um card clicável inteiro (`stretched-link`); do `lg` para cima são duas colunas. As listas do admin seguem como `list-group-flush` dentro de um card.
+- **Filtros de `/vagas`**: no celular os selects ficam num collapse aberto pelo botão "Filtros" (já aberto quando há filtro ativo); do `md` para cima ficam sempre visíveis.
 
 # Estilo do código
 

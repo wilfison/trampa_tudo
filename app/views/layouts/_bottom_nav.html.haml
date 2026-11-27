@@ -1,0 +1,11 @@
+-# Navegação do celular, fixa no rodapé da tela; no desktop some (parts/_site).
+%nav.site-bottom-nav{ "aria-label": "Atalhos" }
+  = nav_link "Início", root_path, icon: "house", class: "site-bottom-nav-link"
+  = nav_link "Vagas", job_postings_path, icon: "search", class: "site-bottom-nav-link"
+  = nav_link "Publicar", new_job_posting_path, icon: { name: "plus-circle", style: :fill },
+                                               class: "site-bottom-nav-link featured"
+  - if authenticated?
+    = nav_link "Candidaturas", my_job_applications_path, icon: "send", class: "site-bottom-nav-link"
+    = nav_link "Minhas vagas", my_job_postings_path, icon: "briefcase", class: "site-bottom-nav-link"
+  - else
+    = nav_link "Entrar", new_session_path, icon: "person", class: "site-bottom-nav-link"

@@ -10,7 +10,7 @@ module Ui
     def call
       return if @pagy.last <= 1
 
-      tag.div(@pagy.series_nav(:bootstrap, classes: "pagination justify-content-center").html_safe, class: "mt-3") # rubocop:disable Rails/OutputSafety
+      tag.div(@pagy.series_nav(:bootstrap, classes: "pagination justify-content-center flex-wrap").html_safe, class: "mt-3") # rubocop:disable Rails/OutputSafety
     end
   end
 end

@@ -1,17 +1,26 @@
-.list-group-item.py-3
-  = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
-  .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
+.list-group-item
+  = link_to job_posting.title, job_posting, class: "job-card-title stretched-link"
+  .job-card-meta
+    %span
+      = ui.icon("geo-alt")
+      = job_posting.locality.name
+    %span
+      = ui.icon("person")
+      = job_posting.user.name
+  .job-card-tags
     - unless job_posting.open?
       = job_posting_status_badge(job_posting)
-    %span
-      = ui.icon("geo-alt", class: "me-1")
-      = job_posting.locality.name
     = ui.badge enum_label(job_posting, :employment_type), variant: :primary
-    %span
-      = ui.icon("person", class: "me-1")
-      = job_posting.user.name
-    %span
-      = ui.icon("people", class: "me-1")
-      = pluralize(application_count, "candidatura", plural: "candidaturas")
+    - if job_posting.remoto?
+      = ui.badge enum_label(job_posting, :work_mode), variant: :info, icon: "wifi"
+  .job-card-meta
+    - if job_posting.salary.present?
+      %span.job-card-salary
+        = ui.icon("cash-coin")
+        = job_posting.salary
     %span{ title: l(job_posting.created_at, format: :long) }
+      = ui.icon("clock")
       há #{time_ago_in_words(job_posting.created_at)}
+    %span
+      = ui.icon("people")
+      = pluralize(application_count, "candidatura", plural: "candidaturas")

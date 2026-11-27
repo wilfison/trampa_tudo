@@ -1,0 +1,25 @@
+%header.site-header
+  .container
+    = link_to root_path, class: "site-brand" do
+      %span.site-brand-mark= ui.icon("briefcase", style: :fill)
+      %span
+        Trampa
+        %em> Tudo
+    %nav.site-header-nav{ "aria-label": "Principal" }
+      -# No celular, estes dois ficam na navegação inferior.
+      = nav_link "Vagas", job_postings_path, class: "site-header-link d-none d-md-inline-block"
+      = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, size: :sm, icon: "plus-lg",
+                                   class: "d-none d-md-inline-block"
+      - if authenticated?
+        = ui.dropdown(label: tag.span(Current.user.name, class: "text-truncate"), icon: "person-circle",
+                      menu_end: true, size: :sm, class: "site-user-menu") do |menu|
+          = menu.item "Meu perfil", edit_profile_path, icon: "person"
+          = menu.item "Minhas vagas", my_job_postings_path, icon: "briefcase"
+          = menu.item "Minhas candidaturas", my_job_applications_path, icon: "send"
+          - if Current.user.admin?
+            = menu.item "Admin", admin_root_path, icon: "shield-lock"
+          = menu.divider
+          = menu.item "Sair", session_path, icon: "box-arrow-right", method: :delete
+      - else
+        = ui.button "Entrar", url: new_session_path, size: :sm
+        = ui.button "Criar conta", url: new_registration_path, variant: :outline_primary, size: :sm

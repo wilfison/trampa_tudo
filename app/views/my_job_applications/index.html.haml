@@ -2,29 +2,30 @@
                  subtitle: "As vagas a que você se candidatou e se cada uma segue aberta.")
 
 - if @job_applications.any?
-  = ui.card(body: false) do
-    .list-group.list-group-flush
-      - @job_applications.each do |job_application|
-        - job_posting = job_application.job_posting
-        .list-group-item.py-3
+  .list-group.job-list
+    - @job_applications.each do |job_application|
+      - job_posting = job_application.job_posting
+      .list-group-item
+        - if job_posting.user.suspended?
+          -# A página da vaga de autor suspenso dá 404: sem link.
+          %span.job-card-title.text-body-secondary= job_posting.title
+        - else
+          = link_to job_posting.title, job_posting, class: "job-card-title stretched-link"
+        .job-card-tags
           - if job_posting.user.suspended?
-            -# A página da vaga de autor suspenso dá 404: sem link.
-            %span.fw-semibold.text-body-secondary= job_posting.title
+            = ui.badge "Indisponível", variant: :secondary, icon: "eye-slash"
           - else
-            = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
-          .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
-            - if job_posting.user.suspended?
-              = ui.badge "Indisponível", variant: :secondary, icon: "eye-slash"
-            - else
-              = job_posting_status_badge(job_posting)
-            %span
-              = ui.icon("geo-alt", class: "me-1")
-              = job_posting.locality.name
-            %span
-              = ui.icon("person", class: "me-1")
-              = job_posting.user.name
-            %span{ title: l(job_application.created_at, format: :long) }
-              candidatou-se há #{time_ago_in_words(job_application.created_at)}
+            = job_posting_status_badge(job_posting)
+        .job-card-meta
+          %span
+            = ui.icon("geo-alt")
+            = job_posting.locality.name
+          %span
+            = ui.icon("person")
+            = job_posting.user.name
+          %span{ title: l(job_application.created_at, format: :long) }
+            = ui.icon("clock")
+            candidatou-se há #{time_ago_in_words(job_application.created_at)}
 - else
   = ui.card do
     %p.mb-0.text-body-secondary

@@ -5,8 +5,12 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  @include media-breakpoint-up(md) {
+    margin-bottom: 1.5rem;
+  }
 }
 
 .page-title {
@@ -15,14 +19,27 @@
   align-items: center;
   gap: 0.625rem;
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+
+  @include media-breakpoint-up(md) {
+    font-size: 1.75rem;
+  }
 
   > .bi {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
     margin: 0;
+    border-radius: $border-radius;
+    background: $primary-bg-subtle;
     color: $primary;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .badge {
@@ -41,6 +58,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+
+  // No celular as ações ocupam a linha toda, divididas por igual.
+  @include media-breakpoint-down(sm) {
+    width: 100%;
+
+    > * {
+      flex: 1 1 auto;
+    }
+
+    > form > .btn,
+    > .btn {
+      width: 100%;
+    }
+  }
 }
 
 // Linha de filtro, busca e botões acima de uma listagem (ui.page_toolbar).
@@ -77,4 +108,55 @@
 // Seção de formulário em card (ui.section).
 .form-section {
   margin-bottom: 1.5rem;
+}
+
+.card {
+  box-shadow: $box-shadow-sm;
+}
+
+// Card sem moldura (seção de categoria da home): só o cabeçalho e o conteúdo,
+// para os cards de vaga de dentro não ficarem um dentro do outro.
+.card-plain {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+
+  > .card-header,
+  > .card-footer {
+    padding-right: 0;
+    padding-left: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  > .card-header .card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+
+    a {
+      color: $body-color;
+    }
+  }
+}
+
+// Abas que rolam de lado em vez de quebrar em duas linhas no celular. O
+// overflow corta o margin-bottom: -1px com que a aba ativa cobre a borda da
+// lista; a borda vira sombra interna, que a aba ativa cobre sem sair da caixa.
+.nav-scroll {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--bs-border-color);
+
+  .nav-link {
+    margin-bottom: 0;
+  }
+
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

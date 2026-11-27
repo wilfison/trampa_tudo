@@ -8,6 +8,7 @@
     %meta{ name: "apple-mobile-web-app-capable", content: "yes" }
     %meta{ name: "application-name", content: "TrampaTudo" }
     %meta{ name: "mobile-web-app-capable", content: "yes" }
+    %meta{ name: "theme-color", content: "#ffffff" }
     = csrf_meta_tags
     = csp_meta_tag
 
@@ -26,36 +27,20 @@
     = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
 
   %body
-    %nav.navbar.navbar-expand.bg-body-tertiary.border-bottom.mb-4
-      .container
-        = link_to root_path, class: "navbar-brand fw-bold" do
-          = ui.icon("briefcase", class: "text-primary me-1")
-          TrampaTudo
-        .d-flex.align-items-center.gap-2
-          - if authenticated?
-            = ui.dropdown(label: Current.user.name, icon: "person-circle", menu_end: true,
-                          class: "site-user-menu") do |menu|
-              = menu.item "Meu perfil", edit_profile_path, icon: "person"
-              = menu.item "Minhas vagas", my_job_postings_path, icon: "briefcase"
-              = menu.item "Minhas candidaturas", my_job_applications_path, icon: "send"
-              - if Current.user.admin?
-                = menu.item "Admin", admin_root_path, icon: "shield-lock"
-              = menu.divider
-              = menu.item "Sair", session_path, icon: "box-arrow-right", method: :delete
-          - else
-            = ui.button "Entrar", url: new_session_path, icon: "box-arrow-in-right"
-            = ui.button "Criar conta", url: new_registration_path, variant: :primary
+    = render "layouts/header"
     = ui.flash_messages(flash)
-    %main.container.pb-5
+    = yield :hero
+    %main.container.site-main
       - if show_profile_pending_alert?
         = ui.alert(variant: :warning, icon: true, class: "site-complete-profile") do
           = profile_pending_message(Current.user)
           = link_to "Completar perfil", next_profile_step_path(Current.user), class: "alert-link"
       = yield
-    %footer.border-top.py-3.small.text-body-secondary
+    %footer.site-footer
       .container.d-flex.flex-wrap.gap-3
         %span TrampaTudo
         = link_to "Termos de uso", terms_path, class: "link-secondary"
         = link_to "Política de privacidade", privacy_path, class: "link-secondary"
+    = render "layouts/bottom_nav"
     -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
     = yield :modals

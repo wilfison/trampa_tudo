@@ -22,27 +22,37 @@
           = admin_job_posting_closure_button(@job_posting)
 
     = ui.card(class: "mb-3") do |card|
-      .d-flex.flex-wrap.gap-2.mb-3
+      .d-flex.flex-wrap.align-items-center.gap-2.mb-3
         = job_posting_status_badge(@job_posting)
-        = link_to category_path(@job_posting.category), class: "text-decoration-none" do
-          = ui.badge @job_posting.category.name, variant: :success, icon: "tag"
-        = ui.badge @job_posting.locality.name, icon: "geo-alt"
-        = ui.badge enum_label(@job_posting, :employment_type), variant: :primary, icon: "briefcase"
-        = ui.badge enum_label(@job_posting, :work_mode), variant: :info, icon: "building"
+        = link_to category_path(@job_posting.category) do
+          = ui.badge @job_posting.category.name, variant: :primary, icon: "tag"
+        - if @job_posting.remoto?
+          = ui.badge enum_label(@job_posting, :work_mode), variant: :info, icon: "wifi"
 
-      = simple_format(@job_posting.description)
+      %dl.job-facts
+        %div
+          %dt Localidade
+          %dd= @job_posting.locality.name
+        %div
+          %dt= JobPosting.human_attribute_name(:employment_type)
+          %dd= enum_label(@job_posting, :employment_type)
+        %div
+          %dt= JobPosting.human_attribute_name(:work_mode)
+          %dd= enum_label(@job_posting, :work_mode)
+        - if @job_posting.salary
+          %div
+            %dt= JobPosting.human_attribute_name(:salary)
+            %dd.job-card-salary= @job_posting.salary
 
-      - if @job_posting.salary
-        %p.mb-0
-          %strong #{JobPosting.human_attribute_name(:salary)}:
-          = @job_posting.salary
+      .job-description= simple_format(@job_posting.description)
 
       - card.footer do
         .d-flex.align-items-center.gap-2
           = ui.avatar @job_posting.user.name, size: :sm, seed: @job_posting.user_id
-          %span= @job_posting.user.name
-          %small.text-body-secondary
-            · publicada em #{l(@job_posting.created_at, format: :long)}
+          .lh-sm
+            .fw-semibold= @job_posting.user.name
+            %small.text-body-secondary
+              publicada em #{l(@job_posting.created_at, format: :long)}
 
     - if @owner && @job_posting.closed_by_admin?
       = ui.alert "A moderação encerrou esta vaga: ela não aparece nas listas e não recebe candidaturas.",

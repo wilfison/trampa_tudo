@@ -1,5 +1,5 @@
 - pending_reports = Report.queued.distinct.count(:job_posting_id)
-%ul.nav.nav-tabs.mb-3
+%ul.nav.nav-tabs.nav-scroll.mb-3
   - tabs = { "Vagas" => :job_postings, "Denúncias" => :reports, "Usuários" => :users, "Categorias" => :categories }
   - tabs.each do |label, controller|
     - current = controller_name == controller.to_s

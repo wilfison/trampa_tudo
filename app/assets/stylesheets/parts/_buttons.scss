@@ -5,18 +5,35 @@
   margin-right: 0.25em;
 }
 
+// Botão rosa (Candidatar-se, Buscar): texto branco sobre o $danger da paleta
+// (#f43f5e) dá 3,7:1, abaixo do AA. O fundo usa um tom mais escuro (4,7:1).
+.btn-danger {
+  @include button-variant(
+    #e11d48,
+    #e11d48,
+    $color: $white,
+    $hover-background: #be123c,
+    $hover-border: #be123c,
+    $hover-color: $white,
+    $active-background: #9f1239,
+    $active-border: #9f1239,
+    $active-color: $white,
+    $disabled-color: $white
+  );
+}
+
 // Botão neutro com contorno (padrão do ui.button): ações secundárias, filtros
 // e "Voltar". A ação principal da tela usa :primary.
 .btn-default {
   @include button-variant(
     $white,
-    $gray-400,
+    $gray-300,
     $color: $gray-800,
     $hover-background: $gray-100,
-    $hover-border: $gray-500,
+    $hover-border: $gray-400,
     $hover-color: $gray-900,
     $active-background: $gray-200,
-    $active-border: $gray-500,
+    $active-border: $gray-400,
     $active-color: $gray-900
   );
 }

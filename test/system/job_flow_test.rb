@@ -13,13 +13,13 @@ class JobFlowTest < ApplicationSystemTestCase
     select "Construção", from: "Categoria"
     select "Bico", from: "Tipo"
     select "Presencial", from: "Modalidade"
-    click_on "Publicar"
+    click_button "Publicar"
     assert_text "Vaga publicada."
     assert_selector "h1", text: "Pintor de parede"
     sign_out
 
     sign_in_as joao
-    fill_in "Buscar vagas", with: "pintar casa"
+    fill_in "Cargo ou palavra-chave", with: "pintar casa"
     click_on "Buscar"
     assert_text "1 vaga encontrada"
     click_on "Pintor de parede"

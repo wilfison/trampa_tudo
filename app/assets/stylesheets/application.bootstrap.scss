@@ -4,10 +4,10 @@
 // tmp/css/application.css; o autoprefixer (postcss) grava o resultado em
 // app/assets/builds/application.css.
 
-// Funções e variáveis do Bootstrap antes do resto, para os parts usarem
-// $gray-*, $box-shadow e os mixins (button-variant).
+// As funções do Bootstrap antes do tema (que as usa) e o tema antes das
+// variáveis do Bootstrap, para vencer o !default delas.
 @import 'bootstrap/scss/functions';
-@import 'bootstrap/scss/variables';
+@import './parts/theme';
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
 
@@ -15,5 +15,7 @@
 @import './parts/animations';
 @import './parts/buttons';
 @import './parts/layout';
+@import './parts/site';
+@import './parts/jobs';
 @import './parts/miscs';
 @import './parts/notification';
