@@ -32,7 +32,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     fill_in "E-mail", with: user.email_address
     fill_in "Senha", with: "password"
     click_on "Entrar", class: "w-100"
-    assert_selector ".site-user-menu", text: user.name
+    assert_selector ".site-user-menu .avatar[aria-label='#{user.name}']"
   end
 
   def sign_out

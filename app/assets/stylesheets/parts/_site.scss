@@ -96,16 +96,27 @@ body {
   }
 }
 
-// Nome comprido não pode empurrar a marca para fora da barra no celular. O
-// corte fica no span do nome: no botão, ele levaria junto a seta do menu.
+// Botão do menu do usuário: só o avatar e a seta, sem moldura de botão.
 .site-user-menu > .btn {
   display: inline-flex;
   align-items: center;
-  max-width: 11rem;
+  padding: 0.125rem 0.25rem 0.125rem 0.125rem;
+  border: 0;
+  border-radius: $border-radius-pill;
 
-  > .text-truncate {
-    min-width: 0;
+  &:hover,
+  &.show {
+    background: $gray-100;
   }
+}
+
+// Nome e e-mail no topo do menu: texto longo quebra a linha em vez de
+// alargar o menu.
+.user-menu-identity {
+  width: max-content;
+  min-width: 12rem;
+  max-width: 18rem;
+  overflow-wrap: anywhere;
 }
 
 // Faixa de busca da home, de borda a borda.
