@@ -8,7 +8,20 @@
     %meta{ name: "apple-mobile-web-app-capable", content: "yes" }
     %meta{ name: "application-name", content: "TrampaTudo" }
     %meta{ name: "mobile-web-app-capable", content: "yes" }
-    %meta{ name: "theme-color", content: "#ffffff" }
+    -# A cor da barra do navegador acompanha o modo (data-dark é o --tt-surface do escuro).
+    %meta{ name: "theme-color", content: "#ffffff", data: { light: "#ffffff", dark: "#1c1c1c" } }
+    -# Antes do CSS, para não pintar a página no modo errado. Mesma regra de app/javascript/color_mode.js.
+    :javascript
+      (() => {
+        let mode = null
+        try { mode = localStorage.getItem("color-mode") } catch (error) {}
+        if (mode !== "light" && mode !== "dark") {
+          mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        }
+        document.documentElement.setAttribute("data-bs-theme", mode)
+        const themeColor = document.querySelector('meta[name="theme-color"]')
+        if (themeColor) themeColor.content = themeColor.dataset[mode]
+      })()
     = csrf_meta_tags
     = csp_meta_tag
 
@@ -38,7 +51,8 @@
       = yield
     %footer.site-footer
       .container.d-flex.flex-wrap.align-items-center.gap-3
-        = image_tag "brand/trampatudo-simbolo-mono.svg", alt: "", class: "site-footer-logo"
+        = image_tag "brand/trampatudo-simbolo-mono.svg", alt: "", class: "site-footer-logo logo-on-light"
+        = image_tag "brand/trampatudo-simbolo-mono-branco.svg", alt: "", class: "site-footer-logo logo-on-dark"
         %span TrampaTudo
         = link_to "Termos de uso", terms_path, class: "link-secondary"
         = link_to "Política de privacidade", privacy_path, class: "link-secondary"

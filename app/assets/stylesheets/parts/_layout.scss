@@ -37,8 +37,8 @@
     height: 2.25rem;
     margin: 0;
     border-radius: $border-radius;
-    background: $primary-bg-subtle;
-    color: $primary;
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-link-color);
     font-size: 1.125rem;
   }
 
@@ -134,7 +134,7 @@
     font-weight: 700;
 
     a {
-      color: $body-color;
+      color: var(--bs-body-color);
     }
   }
 }

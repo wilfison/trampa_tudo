@@ -1,0 +1,9 @@
+-# A opção ativa e o ícone do botão vêm do color_mode_controller: a escolha fica no navegador.
+= ui.dropdown(label: "Tema", icon: "circle-half", icon_only: true, variant: nil, menu_end: true,
+              class: "site-color-mode",
+              data: { controller: "color-mode", action: "storage@window->color-mode#sync" }) do |menu|
+  = menu.header "Tema"
+  - { "auto" => [ "Sistema", "circle-half" ], "light" => [ "Claro", "sun" ],
+      "dark" => [ "Escuro", "moon-stars" ] }.each do |mode, (label, icon)|
+    = menu.item label, icon:, data: { color_mode_target: "option", action: "color-mode#select",
+                                      color_mode_mode_param: mode }

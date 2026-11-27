@@ -4,6 +4,9 @@
 
 import { application } from './application'
 
+import ColorModeController from './color_mode_controller'
+application.register('color-mode', ColorModeController)
+
 import DestroyConfirmController from './destroy_confirm_controller'
 application.register('destroy-confirm', DestroyConfirmController)
 

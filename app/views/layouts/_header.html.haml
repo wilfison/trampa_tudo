@@ -1,12 +1,14 @@
 %header.site-header
   .container
     = link_to root_path, class: "site-brand" do
-      = image_tag "brand/trampatudo-horizontal.svg", alt: "TrampaTudo", class: "site-logo"
+      = image_tag "brand/trampatudo-horizontal.svg", alt: "TrampaTudo", class: "site-logo logo-on-light"
+      = image_tag "brand/trampatudo-horizontal-negativo.svg", alt: "TrampaTudo", class: "site-logo logo-on-dark"
     %nav.site-header-nav{ "aria-label": "Principal" }
       -# No celular, estes dois ficam na navegação inferior.
       = nav_link "Vagas", job_postings_path, class: "site-header-link d-none d-md-inline-block"
       = ui.button "Publicar vaga", url: new_job_posting_path, variant: :primary, size: :sm, icon: "plus-lg",
                                    class: "d-none d-md-inline-block"
+      = render "layouts/color_mode_menu"
       - if authenticated?
         -# Só o avatar na barra (o nome não cabe no celular); nome e e-mail abrem no topo do menu.
         = ui.dropdown(label: ui.avatar(Current.user.name, size: :sm, seed: Current.user.id), variant: nil,

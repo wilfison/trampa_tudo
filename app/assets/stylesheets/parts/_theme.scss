@@ -34,6 +34,21 @@ $body-secondary-color: #64748b;
 $body-tertiary-bg: #f1f5f9;
 $border-color: #e2e8f0;
 
+// Modo escuro (data-bs-theme="dark"): cinzas neutros, sem o azul da escala
+// clara, como um tema de sistema (mesma escala do labvida). Página mais escura,
+// e card, campo e menu um tom acima (--tt-surface, em parts/_color_modes).
+$body-bg-dark: #121212;
+$body-color-dark: #e5e5e5;
+$body-emphasis-color-dark: #fafafa;
+$body-secondary-color-dark: #a3a3a3;
+$body-secondary-bg-dark: #2a2a2a;
+$body-tertiary-bg-dark: #222222;
+$border-color-dark: #333333;
+$headings-color-dark: #fafafa;
+$surface-dark: #1c1c1c;
+$input-border-color-dark: #444444;
+$input-border-strong-color-dark: #5c5c5c;
+
 $color-contrast-dark: $dark;
 
 $font-family-sans-serif:
@@ -55,30 +70,35 @@ $border-radius-lg: 0.875rem;
 $box-shadow-sm: 0 1px 2px rgba($dark, 0.05);
 $box-shadow: 0 6px 20px rgba($dark, 0.08);
 
+// Superfície (card, campo, menu) e borda de campo mudam com o modo: as
+// variáveis --tt-* ficam em parts/_color_modes.
+
 // Alvo de toque perto de 44px no celular.
 $btn-padding-y: 0.5625rem;
 $btn-padding-x: 1rem;
 $btn-font-weight: 600;
 $input-padding-y: 0.5625rem;
-$input-bg: #fff;
-$input-border-color: $gray-300;
-$input-placeholder-color: $gray-500;
-$form-select-border-color: $gray-300;
+$input-bg: var(--tt-surface);
+$input-border-color: var(--tt-input-border);
+$input-placeholder-color: var(--bs-secondary-color);
+$form-select-border-color: var(--tt-input-border);
 $form-label-font-weight: 600;
 $form-label-font-size: 0.9375rem;
 
-$card-bg: #fff;
-$card-cap-bg: #fff;
-$card-border-color: $border-color;
+$card-bg: var(--tt-surface);
+$card-cap-bg: var(--tt-surface);
+$card-border-color: var(--bs-border-color);
 $card-border-radius: $border-radius-lg;
 $card-spacer-x: 1rem;
-$list-group-bg: #fff;
-$list-group-border-color: $border-color;
+$list-group-bg: var(--tt-surface);
+$list-group-border-color: var(--bs-border-color);
 
 $badge-font-weight: 600;
 $badge-padding-y: 0.4em;
 $badge-padding-x: 0.75em;
 
-$dropdown-border-color: $border-color;
+$dropdown-bg: var(--tt-surface);
+$dropdown-border-color: var(--bs-border-color);
+$modal-content-bg: var(--tt-surface);
 $dropdown-box-shadow: $box-shadow;
 $enable-shadows: false;

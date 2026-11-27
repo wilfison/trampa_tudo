@@ -1,0 +1,30 @@
+// Cores que mudam entre o modo claro e o escuro e que o Bootstrap não tem:
+// superfície (card, campo, menu, barras) e borda de campo, mais forte que a
+// borda de card. O modo vem do data-bs-theme no <html> (color_mode_controller).
+:root,
+[data-bs-theme='light'] {
+  --tt-surface: #{$white};
+  --tt-input-border: #{$gray-300};
+  --tt-input-border-strong: #{$gray-400};
+}
+
+[data-bs-theme='dark'] {
+  --tt-surface: #{$surface-dark};
+  --tt-input-border: #{$input-border-color-dark};
+  --tt-input-border-strong: #{$input-border-strong-color-dark};
+}
+
+// Logo com versão para cada fundo: o modo é trocado no cliente, sem recarregar.
+.logo-on-dark {
+  display: none !important;
+}
+
+[data-bs-theme='dark'] {
+  .logo-on-light {
+    display: none !important;
+  }
+
+  .logo-on-dark {
+    display: block !important;
+  }
+}
