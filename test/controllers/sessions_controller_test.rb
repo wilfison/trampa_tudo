@@ -65,4 +65,40 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
   end
+
+  test "sessão sem uso há mais de 30 dias deixa de valer" do
+    sign_in_as users(:maria)
+    Current.session.update_columns(updated_at: (Session::LIFETIME + 1.minute).ago)
+
+    get edit_profile_path
+
+    assert_redirected_to new_session_path
+  end
+
+  test "usar a sessão renova o prazo, no máximo uma vez por dia" do
+    sign_in_as users(:maria)
+    session = Current.session
+    session.update_columns(updated_at: 2.days.ago)
+
+    get edit_profile_path
+
+    assert_response :success
+    assert_operator session.reload.updated_at, :>, 1.minute.ago
+    cookie = Array(response.headers["Set-Cookie"]).join("\n")[/^session_id=.*$/]
+    expires = Time.zone.parse(cookie[/expires=([^;]+)/i, 1])
+    assert_in_delta Session::LIFETIME.from_now, expires, 1.minute
+
+    renewed_at = session.updated_at
+    get edit_profile_path
+
+    assert_equal renewed_at, session.reload.updated_at
+  end
+
+  test "o cookie do login vence com a sessão" do
+    post session_path, params: { email_address: @user.email_address, password: "password" }
+
+    cookie = Array(response.headers["Set-Cookie"]).join("\n")[/^session_id=.*$/]
+    expires = Time.zone.parse(cookie[/expires=([^;]+)/i, 1])
+    assert_in_delta Session::LIFETIME.from_now, expires, 1.minute
+  end
 end

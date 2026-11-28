@@ -26,7 +26,21 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.joins(:user).merge(User.active).find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      return unless cookies.signed[:session_id]
+
+      Session.resumable.find_by(id: cookies.signed[:session_id])&.tap { |session| refresh_session(session) }
+    end
+
+    def refresh_session(session)
+      return unless session.refresh_due?
+
+      session.touch
+      write_session_cookie(session)
+    end
+
+    # O cookie vence junto com a sessão no banco.
+    def write_session_cookie(session)
+      cookies.signed[:session_id] = { value: session.id, httponly: true, same_site: :lax, expires: Session::LIFETIME }
     end
 
     def request_authentication
@@ -42,7 +56,7 @@ module Authentication
       clear_profile_completion_return
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
-        cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        write_session_cookie(session)
       end
     end
 

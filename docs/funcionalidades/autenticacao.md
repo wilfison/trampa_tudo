@@ -21,8 +21,9 @@ A base é o `bin/rails g authentication` do Rails 8: models `User` e `Session`, 
 
 # Sessão
 
-- Entrar cria um registro em `sessions` (com `user_agent` e `ip_address`) e grava `session_id` num cookie assinado, permanente, `httponly` e `same_site: :lax`.
-- A sessão só é retomada se o [usuário](../dominio/usuario.md) estiver ativo (`User.active`): suspender a conta derruba o acesso mesmo com cookie válido.
+- Entrar cria um registro em `sessions` (com `user_agent` e `ip_address`) e grava `session_id` num cookie assinado, `httponly` e `same_site: :lax`, que vence em 30 dias (`Session::LIFETIME`).
+- **Validade:** a sessão vale 30 dias sem uso, contados do `updated_at`. Cada uso renova o prazo e o cookie, no máximo uma vez por dia (`Session::REFRESH_INTERVAL`), para não gravar no banco a cada pedido. Em production, a tarefa recorrente `clear_expired_sessions` (`config/recurring.yml`) apaga as vencidas todo dia.
+- A sessão só é retomada pelo scope `Session.resumable`: dentro do prazo e de [usuário](../dominio/usuario.md) ativo (`User.active`). Suspender a conta derruba o acesso mesmo com cookie válido. O Action Cable usa o mesmo scope.
 - Quem não está logado e acessa uma página protegida é mandado para `/sessao/entrar`, e a URL fica guardada para voltar depois do login.
 - Login de conta suspensa é recusado com "Esta conta está suspensa.".
 

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-27
+* **Update**: endurecimento de segurança — [autenticação](/funcionalidades/autenticacao.md) (sessão vence em 30 dias sem uso, `Session.resumable`, limpeza diária), [frontend](/infraestrutura/frontend.md#content-security-policy) (Content Security Policy com nonce por sessão), [deploy](/infraestrutura/deploy.md) (HTTPS forçado em production) e [limites de uso](/funcionalidades/limites-de-uso.md) (contador próprio do reenvio do código).
 * **Update**: [admin](/funcionalidades/admin.md) ganhou layout próprio com sidebar, home com resumos (`Admin::Dashboard`) e a tela `/admin/vagas/:id` com autor, candidatos, denúncias e datas; os botões de moderação saíram da página pública da [vaga](/dominio/vaga.md). Também [rotas](/funcionalidades/rotas.md), [componentes de UI](/componentes-ui.md) (`ui.stat`) e [frontend](/infraestrutura/frontend.md).
 
 ## 2026-11-25

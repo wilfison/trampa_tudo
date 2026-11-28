@@ -36,6 +36,17 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 - Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_site`, `_admin`, `_jobs`, `_miscs`, `_notification`).
 - Turbo e Stimulus em `app/javascript/`. O único controller Stimulus usado é o `destroy-confirm`, do modal de exclusão; o `hello` do generator ainda está registrado em `controllers/index.js`, sem uso. Não há rails-ujs: confirmação usa `data-turbo-confirm`.
 
+# Content Security Policy
+
+A política fica em `config/initializers/content_security_policy.rb` e vale em todos os ambientes: só o que o próprio app serve (`'self'`), mais `data:` em imagem (ícones SVG do CSS do Bootstrap).
+
+- **Script ou estilo inline precisa de nonce**: `javascript_tag nonce: true`, como o script de modo de cor em `layouts/_head`. Sem nonce o navegador bloqueia. Atributo `style` e `onclick` no HTML não têm como levar nonce: use classe e controller Stimulus.
+- **Nonce por sessão**, guardado em `session[:csp_nonce]`: no Turbo Drive vale a política da primeira página, e um nonce novo a cada pedido bloquearia os scripts das seguintes. O `request.session.id` do gerador do Rails vem vazio para quem ainda não tem cookie.
+- **JSON-LD** (`type="application/ld+json"`) não é executado e não precisa de nonce.
+- **Sem `form-action`**: o [contato](../dominio/candidatura.md#contato) é um POST que redireciona para `tel:` ou `wa.me`, e o Chrome aplica `form-action` ao destino do redirect.
+- **Recurso de outro domínio** (fonte, script, imagem) exige incluir a origem na política.
+- Teste: `test/integration/content_security_policy_test.rb`.
+
 # Tema e layout
 
 - **Paleta**: `parts/_theme.scss` troca as variáveis do Bootstrap (cores, cinzas, raio, espaçamento de botão e campo) e entra entre `bootstrap/scss/functions` e o resto do Bootstrap. Cor nova ou ajuste de tom vai lá, nunca em hex solto nas outras partes. O `danger` (rosa) é também a cor da ação principal: Candidatar-se e o Buscar da home.

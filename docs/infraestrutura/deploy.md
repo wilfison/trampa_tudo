@@ -26,3 +26,4 @@ Não há produção no ar: o projeto é uma prova de conceito e o deploy fica pa
 - `TT_APP_HOST` e `TT_MAILER_FROM` (ou as credentials equivalentes) no boot, e as variáveis do banco (ver [configuração](configuracao.md)).
 - Os quatro bancos de production (ver [banco de dados](banco-de-dados.md)).
 - Um SMTP: o bloco `smtp_settings` de `production.rb` ainda está comentado (ver [e-mail](e-mail.md)).
+- HTTPS na frente do app: `production.rb` liga `assume_ssl` e `force_ssl` (HSTS e cookie `Secure`). Com `assume_ssl`, o app trata todo pedido como HTTPS e não redireciona: o redirect de HTTP para HTTPS é do proxy. O bloco `proxy` com `ssl: true` do `config/deploy.yml` ainda está comentado; sem um proxy que termine o TLS, o app responde por HTTP puro, mas o navegador descarta os cookies `Secure` e ninguém consegue entrar.
