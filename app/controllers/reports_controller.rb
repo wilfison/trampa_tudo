@@ -23,6 +23,9 @@ class ReportsController < ApplicationController
   rescue ActiveRecord::RecordNotUnique
     # Clique duplo: os dois pedidos passam na validação e o índice único barra o segundo.
     redirect_to @job_posting, notice: "Denúncia enviada. A moderação vai analisar.", status: :see_other
+  rescue ActiveRecord::InvalidForeignKey
+    # O dono apagou a vaga entre o carregamento e o INSERT.
+    redirect_to root_path, alert: "Esta vaga não existe mais.", status: :see_other
   end
 
   private

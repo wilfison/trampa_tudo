@@ -1,5 +1,7 @@
 = render "seo", job_posting: @job_posting
 
+- deletable = @owner && @job_posting.deletable_by_owner?
+
 .row.justify-content-center
   .col-md-10.col-lg-8
     = ui.page_header(title: @job_posting.title, icon: "briefcase") do |header|
@@ -18,7 +20,8 @@
                                            confirm: "Encerrar a vaga? Ela sai da lista e não recebe mais candidaturas."
             - unless @job_posting.closed_by_admin?
               = ui.button "Editar", url: edit_job_posting_path(@job_posting), icon: "pencil"
-            = ui.destroy_button job_posting_path(@job_posting)
+            - if deletable
+              = ui.destroy_button job_posting_path(@job_posting)
 
     = ui.card(class: "mb-3") do |card|
       .d-flex.flex-wrap.align-items-center.gap-2.mb-3
@@ -54,8 +57,13 @@
               publicada em #{l(@job_posting.created_at, format: :long)}
 
     - if @owner && @job_posting.closed_by_admin?
-      = ui.alert "A moderação encerrou esta vaga: ela não aparece nas listas e não recebe candidaturas.",
+      = ui.alert "A moderação encerrou esta vaga: ela saiu das listas e não pode ser editada nem excluída.",
                  variant: :danger, icon: true
+    - elsif @owner && !deletable
+      -# Explica o botão ausente, inclusive quando a única candidatura é de conta suspensa e a lista sai vazia.
+      %p.small.text-body-secondary.job-posting-undeletable
+        = ui.icon("info-circle", class: "me-1")
+        Vaga que já recebeu candidatura não pode ser excluída.
 
     - if @job_posting.user.suspended?
       -# Só o admin chega aqui: para os outros, a vaga de conta suspensa dá 404.

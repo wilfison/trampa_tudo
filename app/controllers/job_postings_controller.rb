@@ -64,15 +64,13 @@ class JobPostingsController < ApplicationController
   end
 
   def destroy
-    if @job_posting.closed_by_admin?
-      # As denúncias somem com a vaga: fica o registro de que ela foi moderada e apagada pelo dono.
-      # Sem IP: o do usuário comum só fica nos eventos de conta, com prazo menor.
-      AuditEvent.record("job_posting.destroy_moderated", subject: @job_posting, ip_address: nil,
-                                                         reports: @job_posting.reports.count) { @job_posting.destroy! }
+    # O botão some quando não pode, mas uma aba antiga ainda manda o DELETE.
+    # Com a linha travada, uma candidatura não entra entre a checagem e a exclusão.
+    if @job_posting.with_lock { @job_posting.deletable_by_owner? && @job_posting.destroy! }
+      redirect_to root_path, notice: "Vaga excluída.", status: :see_other
     else
-      @job_posting.destroy!
+      redirect_to @job_posting, status: :see_other, alert: undeletable_message
     end
-    redirect_to root_path, notice: "Vaga excluída.", status: :see_other
   end
 
   def close
@@ -105,12 +103,22 @@ class JobPostingsController < ApplicationController
         job_posting.user == Current.user || Current.user&.admin?
     end
 
-    # O dono não reabre nem reescreve a vaga que a moderação encerrou; ainda pode apagá-la.
+    # O dono não reabre nem reescreve a vaga que a moderação encerrou.
     def refuse_moderated_job_posting
       return unless @job_posting.closed_by_admin?
 
       redirect_to @job_posting, status: :see_other,
                                 alert: "A vaga foi encerrada pela moderação e não pode ser reaberta nem editada."
+    end
+
+    def undeletable_message
+      if @job_posting.closed_by_admin?
+        "A vaga foi encerrada pela moderação e não pode ser excluída."
+      elsif @job_posting.open?
+        "A vaga já recebeu candidaturas e não pode ser excluída. Para tirá-la da lista, encerre a vaga."
+      else
+        "A vaga já recebeu candidaturas e não pode ser excluída."
+      end
     end
 
     # Volta ao formulário com o que foi digitado, para não perder o texto.

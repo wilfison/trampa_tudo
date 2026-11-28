@@ -10,7 +10,6 @@ class AuditEvent < ApplicationRecord
     "job_posting.close_by_admin" => "Encerrou a vaga pela moderação",
     "job_posting.reopen_by_admin" => "Reabriu a vaga",
     "job_posting.remove" => "Removeu a vaga",
-    "job_posting.destroy_moderated" => "Apagou a própria vaga, encerrada pela moderação",
     "reports.resolve" => "Resolveu as denúncias da vaga",
     "reports.dismiss" => "Descartou as denúncias da vaga",
     "category.create" => "Criou a categoria",

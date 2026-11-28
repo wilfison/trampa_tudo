@@ -91,28 +91,6 @@ class AuditTrailTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "o dono apagar a vaga encerrada pela moderação fica registrado" do
-    job_posting = job_postings(:pedreiro)
-    job_posting.close!(by_admin: true)
-    sign_in_as users(:maria)
-
-    delete job_posting_path(job_posting)
-
-    event = AuditEvent.order(:id).last
-    assert_equal [ "job_posting.destroy_moderated", users(:maria), "Ajudante de pedreiro" ],
-                 [ event.action, event.actor, event.subject_label ]
-    assert_equal({ "reports" => 2 }, event.metadata)
-    assert_nil event.ip_address
-  end
-
-  test "o dono apagar uma vaga comum não grava" do
-    sign_in_as users(:maria)
-
-    assert_no_difference -> { AuditEvent.count } do
-      delete job_posting_path(job_postings(:pedreiro))
-    end
-  end
-
   test "login grava; senha errada e conta suspensa não" do
     assert_no_difference -> { AuditEvent.count } do
       post session_path, params: { email_address: "maria@example.com", password: "errada" }

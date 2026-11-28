@@ -55,7 +55,6 @@ Ação nova de admin ou de segurança da conta: acrescente a chave em `ACTIONS`,
 | `job_posting.remove` | `Admin::JobPostingsController#destroy` | `author_id`, `reports` |
 | `reports.resolve`, `reports.dismiss` | `Admin::ReportReviewsController` | alvo é a vaga; `count` |
 | `category.create`, `category.update`, `category.destroy` | `Admin::CategoriesController` | no `update`, o antes e o depois de nome, slug e posição |
-| `job_posting.destroy_moderated` | `JobPostingsController#destroy` | o dono apagou a vaga encerrada pela moderação; `reports`; sem IP |
 | `session.create` | `start_new_session_for` (`Authentication`) | login e o primeiro acesso do cadastro |
 | `password.reset` | `PasswordsController#update` | |
 | `account.email_change` | `ProfilesController` | `from`, `to` |

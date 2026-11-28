@@ -307,15 +307,60 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test "o dono apaga" do
+  test "o dono apaga a vaga sem candidatos" do
     sign_in_as @owner
+    @job_posting.job_applications.delete_all
 
+    get job_posting_path(@job_posting)
+    assert_select "[data-form-action=?]", job_posting_path(@job_posting)
     assert_difference -> { JobPosting.count }, -1 do
       delete job_posting_path(@job_posting)
     end
 
     assert_redirected_to root_path
     assert_response :see_other
+  end
+
+  test "o dono não apaga a vaga que já tem candidatos" do
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+    assert_select "[data-form-action=?]", job_posting_path(@job_posting), count: 0
+    assert_select ".job-posting-undeletable", /já recebeu candidatura/
+    assert_no_changes -> { [ JobPosting.count, JobApplication.count ] } do
+      delete job_posting_path(@job_posting)
+    end
+
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_response :see_other
+    assert_equal "A vaga já recebeu candidaturas e não pode ser excluída. Para tirá-la da lista, encerre a vaga.", flash[:alert]
+
+    @job_posting.close!
+    delete job_posting_path(@job_posting)
+    assert_equal "A vaga já recebeu candidaturas e não pode ser excluída.", flash[:alert]
+  end
+
+  test "candidatura de conta suspensa também trava a exclusão" do
+    sign_in_as @owner
+    @job_posting.job_applications.where.not(user: users(:joao)).delete_all
+    users(:joao).suspend!
+
+    assert_no_difference -> { JobPosting.count } do
+      delete job_posting_path(@job_posting)
+    end
+  end
+
+  test "o dono não apaga a vaga encerrada pela moderação, e as denúncias ficam" do
+    sign_in_as @owner
+    @job_posting.job_applications.delete_all
+    @job_posting.close!(by_admin: true)
+
+    assert_no_changes -> { [ JobPosting.count, Report.count ] } do
+      delete job_posting_path(@job_posting)
+    end
+
+    assert_redirected_to job_posting_path(@job_posting)
+    assert_equal "A vaga foi encerrada pela moderação e não pode ser excluída.", flash[:alert]
   end
 
   test "quem não é dono não edita, atualiza nem apaga" do

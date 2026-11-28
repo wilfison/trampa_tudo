@@ -101,6 +101,13 @@ class JobPosting < ApplicationRecord
     closed? || deadline_on < Date.current + DEFAULT_DURATION
   end
 
+  # O dono não apaga a vaga que a moderação encerrou (as denúncias revisadas sumiriam junto)
+  # nem a que já tem candidato (a candidatura sumiria da lista de quem se candidatou).
+  # Conta também as candidaturas de contas suspensas, que podem ser reativadas.
+  def deletable_by_owner?
+    !closed_by_admin? && job_applications.none?
+  end
+
   # Mantém a data de quem encerrou primeiro e nunca tira a trava da moderação.
   def close!(by_admin: false)
     update!(closed_at: closed_at || Time.current, closed_by_admin: closed_by_admin? || by_admin)
