@@ -89,6 +89,19 @@ class User < ApplicationRecord
     identities.find { it.provider == Identity::GOOGLE }
   end
 
+  # Devolve false se a conta do Google já foi vinculada (a esta ou a outra conta)
+  # no meio do caminho. O Google confirmou o e-mail: se for o desta conta, vale
+  # como confirmado.
+  def link_google_account(google_account)
+    AuditEvent.record("identity.link", subject: self, actor: self) do
+      Identity.create!(user: self, provider: Identity::GOOGLE, uid: google_account.uid).tap do
+        mark_email_verified! if google_account.email == email_address && !email_verified?
+      end
+    end
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    false
+  end
+
   # Sem senha, o Google é a única forma de entrar.
   def can_unlink_identity?
     google_identity.present? && password_set?

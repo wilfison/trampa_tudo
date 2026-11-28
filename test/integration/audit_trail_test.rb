@@ -168,6 +168,17 @@ class AuditTrailTest < ActionDispatch::IntegrationTest
     assert_event "session.create", actor: user, subject: user
   end
 
+  test "vincular o Google pelo login" do
+    user = users(:joao)
+    mock_google(uid: "800", email: user.email_address)
+    sign_in_with_google
+
+    post session_path, params: { email_address: user.email_address, password: "password" }
+
+    event = AuditEvent.find_by!(action: "identity.link")
+    assert_equal [ user, user, "127.0.0.1" ], [ event.actor, event.subject, event.ip_address ]
+  end
+
   private
     def assert_event(action, actor:, subject: nil, label: nil)
       event = AuditEvent.order(:id).last
