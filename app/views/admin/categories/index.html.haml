@@ -1,8 +1,8 @@
 - total = pluralize(@categories.size, "categoria", plural: "categorias")
-= ui.page_header(title: "Admin", icon: "shield-lock", subtitle: "#{total}, na ordem da home.") do |header|
+= ui.page_header(title: "Categorias", icon: "tags", tab_title: "Categorias · Admin",
+                 subtitle: "#{total}, na ordem da home.") do |header|
   - header.actions do
     = ui.button "Nova categoria", url: new_admin_category_path, variant: :primary, icon: "plus-lg"
-= render "admin/shared/nav"
 
 - if @categories.any?
   = ui.card(body: false) do

@@ -1,0 +1,22 @@
+= ui.card(title: "Denúncias", class: "admin-job-posting-reports") do |card|
+  - card.actions do
+    - if pending.any?
+      = admin_report_review_buttons(job_posting, until_id: pending.map(&:id).max)
+  - groups = { "Pendentes" => pending, "De contas suspensas, fora da fila" => suspended, "Revisadas" => reviewed }
+  - if groups.values.all?(&:empty?)
+    %p.mb-0.text-body-secondary Nenhuma denúncia.
+  - groups.each do |label, reports|
+    - next if reports.empty?
+    %h3.h6.mt-2 #{label} (#{reports.size})
+    %ul.list-unstyled.mb-3.small
+      - reports.each do |report|
+        %li.border-start.border-3.ps-2.mb-2.admin-report
+          %strong= enum_label(report, :reason)
+          - unless report.pending?
+            = ui.badge enum_label(report, :status), variant: (report.resolved? ? :success : :secondary)
+          %span.text-body-secondary
+            · #{report.user.name}, em #{l(report.created_at, format: :short)}
+            - if report.reviewed_at
+              · revisada em #{l(report.reviewed_at, format: :short)}
+          - if report.details
+            .text-break= report.details

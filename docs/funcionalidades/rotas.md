@@ -5,7 +5,7 @@ description: Mapa das URLs em português do app, com o controller e quem pode ac
 resource: ../../config/routes.rb
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-25T21:00:00Z
+  at: 2026-11-27T21:00:00Z
 ---
 
 # Visão geral
@@ -34,7 +34,8 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `POST`/`DELETE /vagas/:id/candidatura` | `job_applications#create/destroy` | logado; criar exige perfil completo |
 | `POST /candidaturas/:id/contato?channel=phone\|whatsapp` | `job_application_contacts#create` | dono da vaga (404 para os outros); redireciona para `tel:` ou `wa.me` |
 | `GET`/`POST /vagas/:id/denuncia` | `reports#new/create` | logado com e-mail confirmado; não o dono ([denúncia](../dominio/denuncia.md)) |
-| `/admin`, `/admin/vagas` | `admin/job_postings#index/destroy` | admin (404 para os outros) |
+| `/admin` | `admin/dashboard#show` | admin (404 para os outros) |
+| `/admin/vagas`, `/admin/vagas/:id` | `admin/job_postings#index/show/destroy` | admin |
 | `POST`/`DELETE /admin/vagas/:id/encerramento` | `admin/job_posting_closures#create/destroy` | admin |
 | `/admin/denuncias`, `POST /admin/vagas/:id/denuncias/revisao` | `admin/reports#index`, `admin/report_reviews#create` | admin |
 | `/admin/categorias`, `/admin/categorias/nova`, `/admin/categorias/:slug/editar` | `admin/categories` (sem `show`) | admin |

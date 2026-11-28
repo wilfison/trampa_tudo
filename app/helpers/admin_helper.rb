@@ -1,4 +1,35 @@
 module AdminHelper
+  # Vagas com denúncia na fila, para o badge da sidebar.
+  def admin_pending_reports_count
+    @admin_pending_reports_count ||= Report.queued.distinct.count(:job_posting_id)
+  end
+
+  # controllers: os que marcam o item como ativo.
+  def admin_sidebar_link(label, path, icon:, controllers:, badge: nil)
+    current = controllers.include?(controller_name)
+    link_to path, class: token_list("admin-sidebar-link", active: current), aria: { current: ("page" if current) } do
+      safe_join([ ui.icon(icon), tag.span(label, class: "flex-grow-1"), badge ].compact)
+    end
+  end
+
+  # until_id: a denúncia mais nova que o admin viu (Report.review!).
+  def admin_report_review_buttons(job_posting, until_id:)
+    safe_join([
+      ui.button("Resolver", url: admin_job_posting_report_review_path(job_posting, outcome: "resolved", until_id:),
+                            method: :post, variant: :success, size: :sm, icon: "check-lg",
+                            confirm: "Marcar as denúncias desta vaga como resolvidas?"),
+      ui.button("Descartar", url: admin_job_posting_report_review_path(job_posting, outcome: "dismissed", until_id:),
+                             method: :post, size: :sm, icon: "x-lg",
+                             confirm: "Descartar as denúncias desta vaga (sem procedência)?")
+    ])
+  end
+
+  def admin_user_state_badge(user)
+    if user.suspended? then ui.badge("Suspensa", variant: :danger)
+    elsif user.admin? then ui.badge("Admin", variant: :primary)
+    else ui.badge("Ativa", variant: :success)
+    end
+  end
   def admin_job_posting_closure_button(job_posting, **options)
     url = admin_job_posting_closure_path(job_posting)
     if job_posting.closed_by_admin?

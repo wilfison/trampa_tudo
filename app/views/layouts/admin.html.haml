@@ -1,0 +1,26 @@
+!!!
+%html{ lang: I18n.locale }
+  %head
+    = render "layouts/head"
+  %body.admin-body
+    %header.site-header.admin-header
+      .container-fluid
+        .d-flex.align-items-center.gap-2
+          -# No celular, a sidebar vira gaveta (offcanvas-md): este botão a abre.
+          = ui.button icon: "list", variant: nil, class: "admin-sidebar-toggle d-md-none",
+                      aria: { label: "Abrir o menu do admin", controls: "admin-sidebar" },
+                      data: { bs_toggle: "offcanvas", bs_target: "#admin-sidebar" }
+          = link_to admin_root_path, class: "site-brand admin-brand" do
+            = image_tag "brand/trampatudo-horizontal.svg", alt: "TrampaTudo", class: "site-logo logo-on-light"
+            = image_tag "brand/trampatudo-horizontal-negativo.svg", alt: "TrampaTudo", class: "site-logo logo-on-dark"
+            = ui.badge "Admin", variant: :primary, icon: "shield-lock"
+        %nav.site-header-nav{ "aria-label": "Conta" }
+          = render "layouts/color_mode_menu"
+          = render "layouts/user_menu"
+    = ui.flash_messages(flash)
+    .admin-shell
+      = render "admin/shared/sidebar"
+      %main.admin-main
+        = yield
+    -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
+    = yield :modals

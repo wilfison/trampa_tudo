@@ -1,0 +1,29 @@
+= ui.card(title: "Candidatos", body: false, class: "admin-job-applications") do |card|
+  - card.actions do
+    = ui.badge job_applications.size.to_s
+  - if job_applications.any?
+    .list-group.list-group-flush
+      - job_applications.each do |job_application|
+        - applicant = job_application.user
+        .list-group-item.py-3.d-flex.gap-3.admin-job-application
+          = ui.avatar applicant.name, seed: applicant.id
+          .flex-grow-1.min-w-0
+            .d-flex.flex-wrap.align-items-center.gap-2
+              %span.fw-semibold= applicant.name
+              - if applicant.suspended?
+                = ui.badge "Conta suspensa", variant: :danger
+            .small.text-body-secondary.text-break
+              = applicant.email_address
+              · #{applicant.phone ? format_phone(applicant.phone) : "sem celular"}
+              · #{applicant.locality.name}
+            .small.text-body-secondary
+              candidatou-se em #{l(job_application.created_at, format: :short)}
+              ·
+              - if job_application.last_contact_attempt_at
+                = pluralize(job_application.contact_attempts_count, "tentativa de contato",
+                            plural: "tentativas de contato")
+                (a última há #{time_ago_in_words(job_application.last_contact_attempt_at)})
+              - else
+                o autor ainda não tentou contato
+  - else
+    %p.mb-0.p-3.text-body-secondary Ainda não há candidatos.

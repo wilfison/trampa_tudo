@@ -3,7 +3,7 @@
   .d-flex.flex-wrap.align-items-start.justify-content-between.gap-2
     %div
       .d-flex.flex-wrap.align-items-center.gap-2
-        = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+        = link_to job_posting.title, admin_job_posting_path(job_posting), class: "fw-semibold text-decoration-none"
         = ui.badge pluralize(job_posting.pending_reports_count, "denúncia", plural: "denúncias"), variant: :danger,
                                                                                                   icon: "flag"
         = job_posting_status_badge(job_posting)
@@ -18,12 +18,7 @@
           = ui.icon("geo-alt", class: "me-1")
           = job_posting.locality.name
     .d-flex.flex-wrap.gap-2
-      = ui.button "Resolver", url: admin_job_posting_report_review_path(job_posting, outcome: "resolved", until_id:),
-                              method: :post, variant: :success, size: :sm, icon: "check-lg",
-                              confirm: "Marcar as denúncias desta vaga como resolvidas?"
-      = ui.button "Descartar", url: admin_job_posting_report_review_path(job_posting, outcome: "dismissed", until_id:),
-                               method: :post, size: :sm, icon: "x-lg",
-                               confirm: "Descartar as denúncias desta vaga (sem procedência)?"
+      = admin_report_review_buttons(job_posting, until_id:)
 
   %ul.list-unstyled.mt-3.mb-3.small
     - reports.each do |report|

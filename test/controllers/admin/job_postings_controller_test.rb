@@ -98,4 +98,15 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 30, titles.uniq.size
   end
+
+  test "show separa a denúncia de conta suspensa, sem ação, como a fila" do
+    job_posting = job_postings(:cozinheira)
+    users(:maria).suspend!
+
+    get admin_job_posting_path(job_posting)
+
+    assert_select ".admin-job-posting-reports", /De contas suspensas, fora da fila \(1\)/
+    assert_select ".admin-job-posting-reports", text: /Pendentes/, count: 0
+    assert_select ".admin-job-posting-reports form[action*=?]", "revisao", count: 0
+  end
 end

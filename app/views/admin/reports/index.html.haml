@@ -4,8 +4,7 @@
   else
     "#{pluralize(@pagy.count, 'denúncia revisada', plural: 'denúncias revisadas')}, as mais recentes primeiro."
   end
-= ui.page_header(title: "Admin", icon: "shield-lock", subtitle:)
-= render "admin/shared/nav"
+= ui.page_header(title: "Denúncias", icon: "flag", tab_title: "Denúncias · Admin", subtitle:)
 
 %ul.nav.nav-pills.mb-3
   - { "Pendentes" => "pendentes", "Revisadas" => "revisadas" }.each do |label, tab|
@@ -26,7 +25,8 @@
       - @reports.each do |report|
         .list-group-item.py-3.admin-reviewed-report
           .d-flex.flex-wrap.align-items-center.gap-2
-            = link_to report.job_posting.title, report.job_posting, class: "fw-semibold text-decoration-none"
+            = link_to report.job_posting.title, admin_job_posting_path(report.job_posting),
+                      class: "fw-semibold text-decoration-none"
             = ui.badge enum_label(report, :status), variant: (report.resolved? ? :success : :secondary)
           .small.text-body-secondary
             = enum_label(report, :reason)

@@ -10,20 +10,7 @@
                                    class: "d-none d-md-inline-block"
       = render "layouts/color_mode_menu"
       - if authenticated?
-        -# Só o avatar na barra (o nome não cabe no celular); nome e e-mail abrem no topo do menu.
-        = ui.dropdown(label: ui.avatar(Current.user.name, size: :sm, seed: Current.user.id), variant: nil,
-                      menu_end: true, class: "site-user-menu") do |menu|
-          %li.dropdown-item-text.user-menu-identity
-            .fw-semibold= Current.user.name
-            %small.text-body-secondary= Current.user.email_address
-          = menu.divider
-          = menu.item "Meu perfil", edit_profile_path, icon: "person"
-          = menu.item "Minhas vagas", my_job_postings_path, icon: "briefcase"
-          = menu.item "Minhas candidaturas", my_job_applications_path, icon: "send"
-          - if Current.user.admin?
-            = menu.item "Admin", admin_root_path, icon: "shield-lock"
-          = menu.divider
-          = menu.item "Sair", session_path, icon: "box-arrow-right", method: :delete
+        = render "layouts/user_menu"
       - else
         = ui.button "Entrar", url: new_session_path, size: :sm
         = ui.button "Criar conta", url: new_registration_path, variant: :outline_primary, size: :sm

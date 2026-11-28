@@ -44,6 +44,7 @@ O sistema veio do labvida, adaptado para Bootstrap Icons, Turbo e Minitest.
 | `ui.page_toolbar { \|toolbar\| }` | Barra entre o cabeçalho e o conteúdo. O slot `toolbar.start` fica à esquerda (filtro, busca) e o `toolbar.actions` à direita. Slot vazio não gera o lado dele; sem nenhum slot, a barra não sai |
 | `ui.alert(mensagem, variant: :info, icon:, dismissible:)` | Alerta. `icon: true` usa o ícone da variante; um bloco substitui a mensagem |
 | `ui.flash_messages(flash, inline: false)` | Mensagens do flash, já no layout. `notice` sai em verde e `alert` em vermelho; as outras chaves não aparecem. Flutuam no canto; com `inline: true` (ex.: login), ficam no fluxo da página |
+| `ui.stat(label:, value:, icon:, url:, hint:)` | Número de resumo em bloco (home do admin): rótulo com ícone, valor com separador de milhar e uma linha de apoio opcional. Com `url:`, o bloco todo vira link |
 | `ui.pagination(pagy)` | Navegação entre páginas (nav do Bootstrap do `pagy`), depois da lista. Com uma página só não desenha nada; os links mantêm os outros parâmetros da query. Os textos vêm do I18n do Rails (`pagy:` no `pt-BR.yml` sobrescreve o do gem) |
 | `ui.dropdown(label:, icon:, variant:, size:, menu_end:, auto_close:, icon_only:, fixed:) { \|menu\| }` | Menu de ações, com os filhos `= menu.item(label, url)`, `= menu.header` e `= menu.divider`. Item sem url vira `<button>`. `icon_only: true` tira a seta e põe o label no `title`. `fixed: true` deixa o menu escapar de contêiner com overflow |
 

@@ -27,8 +27,8 @@ Rails.application.routes.draw do
   get "minhas-candidaturas", to: "my_job_applications#index", as: :my_job_applications
 
   namespace :admin do
-    root "job_postings#index"
-    resources :job_postings, only: %i[ index destroy ], path: "vagas" do
+    root "dashboard#show"
+    resources :job_postings, only: %i[ index show destroy ], path: "vagas" do
       resource :closure, only: %i[ create destroy ], path: "encerramento", controller: "job_posting_closures"
       resource :report_review, only: :create, path: "denuncias/revisao"
     end

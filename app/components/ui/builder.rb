@@ -42,6 +42,9 @@ module Ui
     # ui.dropdown(label: "Mais") { |menu| menu.item("Editar", path) }
     def dropdown(**, &) = Dropdown.new(@view, **).render(&)
 
+    # ui.stat(label: "Vagas abertas", value: 12, icon: "briefcase", url: path, hint: "3 nesta semana")
+    def stat(...) = Stat.new(@view, ...).render
+
     # ui.destroy_button(job_path(@job)), ui.destroy_button(path, size: :sm)
     def destroy_button(...) = DestroyButton.new(@view, ...).render
 

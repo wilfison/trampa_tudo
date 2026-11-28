@@ -5,8 +5,7 @@
     total = pluralize(@pagy.count, "vaga", plural: "vagas")
     "#{total}, das mais recentes às mais antigas, inclusive as de contas suspensas."
   end
-= ui.page_header(title: "Admin", icon: "shield-lock", subtitle:)
-= render "admin/shared/nav"
+= ui.page_header(title: "Vagas", icon: "briefcase", tab_title: "Vagas · Admin", subtitle:)
 
 = ui.card(class: "mb-3") do
   - if (author = @filter.selected_user)
@@ -27,7 +26,7 @@
       - @job_postings.each do |job_posting|
         .list-group-item.py-3.d-flex.flex-wrap.align-items-center.justify-content-between.gap-2
           .admin-job-posting
-            = link_to job_posting.title, job_posting, class: "fw-semibold text-decoration-none"
+            = link_to job_posting.title, admin_job_posting_path(job_posting), class: "fw-semibold text-decoration-none"
             = job_posting_status_badge(job_posting)
             .d-flex.flex-wrap.align-items-center.column-gap-3.row-gap-1.small.text-body-secondary.mt-1
               %span

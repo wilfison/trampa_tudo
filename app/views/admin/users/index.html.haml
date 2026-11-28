@@ -1,6 +1,5 @@
-= ui.page_header(title: "Admin", icon: "shield-lock",
+= ui.page_header(title: "Usuários", icon: "people", tab_title: "Usuários · Admin",
                  subtitle: "#{pluralize(@pagy.count, 'conta', plural: 'contas')}, das mais recentes às mais antigas.")
-= render "admin/shared/nav"
 
 = form_with url: admin_users_path, method: :get, class: "mb-3", role: "search" do |form|
   .d-flex.flex-wrap.gap-2

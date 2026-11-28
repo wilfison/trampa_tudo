@@ -7,10 +7,19 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
 
     get admin_job_postings_path
     assert_response :not_found
+
+    get admin_job_posting_path(job_postings(:cozinheira))
+    assert_response :not_found
   end
 
   test "quem não é admin recebe 404" do
     sign_in_as users(:maria)
+
+    get admin_root_path
+    assert_response :not_found
+
+    get admin_job_posting_path(job_postings(:pedreiro))
+    assert_response :not_found
 
     get admin_users_path
     assert_response :not_found
@@ -54,12 +63,23 @@ class Admin::AccessTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{admin_root_path}']"
   end
 
-  test "a raiz do admin mostra as vagas" do
+  test "a raiz do admin é a home, no layout do admin" do
     sign_in_as users(:carla)
 
     get admin_root_path
 
     assert_response :success
-    assert_select ".nav-link.active", "Vagas"
+    assert_select ".admin-sidebar-link.active", "Início"
+    assert_select ".site-bottom-nav", count: 0
+  end
+
+  test "a sidebar marca a área da tela" do
+    sign_in_as users(:carla)
+
+    get admin_job_posting_path(job_postings(:pedreiro))
+    assert_select ".admin-sidebar-link.active", "Vagas"
+
+    get admin_categories_path
+    assert_select ".admin-sidebar-link.active", "Categorias"
   end
 end

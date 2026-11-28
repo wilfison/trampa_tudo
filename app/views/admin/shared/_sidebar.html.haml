@@ -1,0 +1,17 @@
+-# offcanvas-md: fixa ao lado a partir do md; abaixo, gaveta aberta pelo botão do topo.
+%aside.offcanvas-md.offcanvas-start.admin-sidebar#admin-sidebar{ tabindex: "-1", "aria-labelledby": "admin-nav" }
+  .offcanvas-header
+    %h2.offcanvas-title.h5#admin-nav Admin
+    = tag.button type: "button", class: "btn-close", aria: { label: "Fechar" },
+                 data: { bs_dismiss: "offcanvas", bs_target: "#admin-sidebar" }
+  .offcanvas-body
+    %nav.admin-sidebar-nav{ "aria-label": "Admin" }
+      = admin_sidebar_link "Início", admin_root_path, icon: "speedometer2", controllers: %w[ dashboard ]
+      = admin_sidebar_link "Vagas", admin_job_postings_path, icon: "briefcase", controllers: %w[ job_postings ]
+      - pending = admin_pending_reports_count
+      = admin_sidebar_link "Denúncias", admin_reports_path, icon: "flag", controllers: %w[ reports ],
+                           badge: (ui.badge(pending.to_s, variant: :danger) if pending.positive?)
+      = admin_sidebar_link "Usuários", admin_users_path, icon: "people", controllers: %w[ users ]
+      = admin_sidebar_link "Categorias", admin_categories_path, icon: "tags", controllers: %w[ categories ]
+      %hr.my-2
+      = admin_sidebar_link "Voltar ao site", root_path, icon: "box-arrow-left", controllers: []

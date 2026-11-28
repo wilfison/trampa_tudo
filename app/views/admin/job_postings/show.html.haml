@@ -1,0 +1,77 @@
+- author = @job_posting.user
+= ui.page_header(title: @job_posting.title, icon: "briefcase", tab_title: "#{@job_posting.title} · Admin") do |header|
+  - header.actions do
+    = ui.button "Página pública", url: job_posting_path(@job_posting), icon: "box-arrow-up-right"
+    = admin_job_posting_closure_button(@job_posting)
+    = ui.destroy_button admin_job_posting_path(@job_posting, from: "show"), label: "Remover"
+
+- if author.suspended?
+  = ui.alert "A conta do autor está suspensa: a vaga está escondida e não recebe candidaturas.",
+             variant: :warning, icon: true
+
+.row.g-3
+  .col-lg-7.d-flex.flex-column.gap-3
+    = ui.card(title: "Vaga", class: "admin-job-posting-details") do
+      .d-flex.flex-wrap.align-items-center.gap-2.mb-3
+        = job_posting_status_badge(@job_posting)
+        = link_to admin_job_postings_path(category: @job_posting.category.slug) do
+          = ui.badge @job_posting.category.name, variant: :primary, icon: "tag"
+      %dl.admin-facts.mb-3
+        %dt Localidade
+        %dd= @job_posting.locality.name
+        %dt= JobPosting.human_attribute_name(:employment_type)
+        %dd= enum_label(@job_posting, :employment_type)
+        %dt= JobPosting.human_attribute_name(:work_mode)
+        %dd= enum_label(@job_posting, :work_mode)
+        %dt= JobPosting.human_attribute_name(:salary)
+        %dd= @job_posting.salary || "Não informado"
+      .job-description= simple_format(@job_posting.description)
+
+    = render "job_applications", job_applications: @job_applications
+    = render "reports", job_posting: @job_posting, pending: @pending_reports, reviewed: @reviewed_reports,
+                                   suspended: @suspended_reports
+
+  .col-lg-5.d-flex.flex-column.gap-3
+    = ui.card(title: "Datas", class: "admin-job-posting-dates") do
+      %dl.admin-facts
+        %dt Criada
+        %dd= l(@job_posting.created_at, format: :long)
+        %dt Atualizada
+        %dd= l(@job_posting.updated_at, format: :long)
+        %dt Prazo
+        %dd= l(@job_posting.deadline_on, format: :long)
+        %dt Encerrada
+        %dd
+          - if @job_posting.closed?
+            = l(@job_posting.closed_at, format: :long)
+            = @job_posting.closed_by_admin? ? "pela moderação" : "pelo autor"
+          - else
+            Não
+        %dt Candidaturas
+        %dd= @job_posting.job_applications_count
+
+    = ui.card(title: "Autor", class: "admin-job-posting-author") do
+      .d-flex.align-items-center.gap-2.mb-3
+        = ui.avatar author.name, seed: author.id
+        .min-w-0
+          .fw-semibold= author.name
+          = admin_user_state_badge(author)
+      %dl.admin-facts.mb-3
+        %dt E-mail
+        %dd
+          = author.email_address
+          - if author.email_verified?
+            = ui.badge "Confirmado", variant: :success, icon: "check-lg"
+          - else
+            = ui.badge "Não confirmado", variant: :warning
+        %dt Celular
+        %dd= author.phone ? format_phone(author.phone) : "Não informado"
+        %dt Localidade
+        %dd= author.locality.name
+        %dt Cadastro
+        %dd= l(author.created_at.to_date, format: :long)
+        %dt Vagas
+        %dd
+          = link_to pluralize(@author_job_postings_count, "vaga", plural: "vagas"),
+                    admin_job_postings_path(user_id: author.id)
+      = admin_user_suspension_button(author, size: :sm)

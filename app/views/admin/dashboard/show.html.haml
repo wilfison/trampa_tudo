@@ -1,0 +1,80 @@
+:ruby
+  job_postings = @dashboard.job_posting_counts
+  users = @dashboard.user_counts
+  recent = @dashboard.recent_counts
+  in_week = ->(key) { "#{recent.dig(key, 7)} nos últimos 7 dias · #{recent.dig(key, 30)} em 30" }
+= ui.page_header(title: "Início", icon: "speedometer2", tab_title: "Admin",
+                 subtitle: "Resumo do TrampaTudo hoje, #{l(Date.current, format: :long)}.")
+
+- if @dashboard.pending_reports_count.positive? || users[:unverified].positive?
+  %section.mb-4.admin-pendings{ "aria-labelledby": "admin-pendings-title" }
+    %h2.h6.text-body-secondary.text-uppercase#admin-pendings-title Pendências
+    .d-flex.flex-column.gap-2
+      - if @dashboard.pending_reports_count.positive?
+        = ui.alert(variant: :danger, icon: true, class: "mb-0") do
+          = link_to pluralize(@dashboard.pending_reports_count, "vaga denunciada aguarda",
+                              plural: "vagas denunciadas aguardam"), admin_reports_path, class: "alert-link"
+          revisão.
+      - if users[:unverified].positive?
+        = ui.alert(variant: :warning, icon: true, class: "mb-0") do
+          = pluralize(users[:unverified], "conta ativa ainda não confirmou",
+                      plural: "contas ativas ainda não confirmaram")
+          o e-mail: não publicam nem se candidatam.
+
+%section.mb-4{ "aria-labelledby": "admin-totals-title" }
+  %h2.h6.text-body-secondary.text-uppercase#admin-totals-title Vagas
+  .row.row-cols-2.row-cols-lg-4.g-2.g-md-3.admin-stats
+    .col= ui.stat(label: "Abertas", value: job_postings[:open], icon: "briefcase",
+                  url: admin_job_postings_path(status: "open"), hint: in_week.(:job_postings))
+    -# Encerradas e vencidas sem link: o filtro de situação (finished) junta as duas.
+    .col= ui.stat(label: "Encerradas", value: job_postings[:closed], icon: "lock",
+                  hint: "#{job_postings[:closed_by_admin]} pela moderação")
+    .col= ui.stat(label: "Vencidas", value: job_postings[:expired], icon: "hourglass-bottom")
+    .col= ui.stat(label: "Categorias", value: @dashboard.categories_count, icon: "tags", url: admin_categories_path)
+
+%section.mb-4{ "aria-labelledby": "admin-people-title" }
+  %h2.h6.text-body-secondary.text-uppercase#admin-people-title Pessoas
+  .row.row-cols-2.row-cols-lg-4.g-2.g-md-3.admin-stats
+    .col= ui.stat(label: "Contas ativas", value: users[:active], icon: "people",
+                  url: admin_users_path(state: "active"), hint: in_week.(:users))
+    .col= ui.stat(label: "Contas suspensas", value: users[:suspended], icon: "slash-circle",
+                  url: admin_users_path(state: "suspended"))
+    .col= ui.stat(label: "Candidaturas", value: @dashboard.job_applications_count, icon: "send",
+                  hint: in_week.(:job_applications))
+    .col= ui.stat(label: "Denúncias pendentes", value: @dashboard.pending_reports_count, icon: "flag",
+                  url: admin_reports_path, hint: "vagas na fila")
+
+.row.g-3
+  .col-lg-6
+    = ui.card(title: "Últimas vagas", body: false, class: "h-100 admin-recent-job-postings") do |card|
+      - card.actions do
+        = link_to "Ver todas", admin_job_postings_path, class: "small"
+      - if @dashboard.recent_job_postings.any?
+        .list-group.list-group-flush
+          - @dashboard.recent_job_postings.each do |job_posting|
+            .list-group-item.py-2
+              .d-flex.flex-wrap.align-items-center.gap-2
+                = link_to job_posting.title, admin_job_posting_path(job_posting),
+                          class: "fw-semibold text-decoration-none"
+                = job_posting_status_badge(job_posting)
+              .small.text-body-secondary
+                #{job_posting.user.name} · há #{time_ago_in_words(job_posting.created_at)}
+      - else
+        %p.mb-0.p-3.text-body-secondary Nenhuma vaga publicada.
+  .col-lg-6
+    = ui.card(title: "Últimas contas", body: false, class: "h-100 admin-recent-users") do |card|
+      - card.actions do
+        = link_to "Ver todas", admin_users_path, class: "small"
+      .list-group.list-group-flush
+        - @dashboard.recent_users.each do |user|
+          .list-group-item.py-2.d-flex.align-items-center.gap-2
+            = ui.avatar user.name, size: :sm, seed: user.id
+            .flex-grow-1.min-w-0
+              .d-flex.flex-wrap.align-items-center.gap-2
+                %span.fw-semibold= user.name
+                - if user.admin? || user.suspended?
+                  = admin_user_state_badge(user)
+                - elsif !user.email_verified?
+                  = ui.badge "E-mail não confirmado", variant: :warning
+              .small.text-body-secondary.text-break
+                #{user.email_address} · #{user.locality.name} · há #{time_ago_in_words(user.created_at)}

@@ -3,23 +3,22 @@
 .row.justify-content-center
   .col-md-10.col-lg-8
     = ui.page_header(title: @job_posting.title, icon: "briefcase") do |header|
-      - if @owner
+      -# A moderação (encerrar, reabrir, remover) fica na tela da vaga no admin.
+      - if @owner || @admin
         - header.actions do
-          - if @job_posting.renewable?
-            - renewed_until = l(Date.current + JobPosting::DEFAULT_DURATION, format: :long)
-            = ui.button "Renovar prazo", url: renew_job_posting_path(@job_posting), method: :patch,
-                                         icon: "arrow-clockwise", confirm: "Renovar o prazo até #{renewed_until}?"
-          - if @job_posting.open?
-            = ui.button "Encerrar vaga", url: close_job_posting_path(@job_posting), method: :patch, icon: "lock",
-                                         confirm: "Encerrar a vaga? Ela sai da lista e não recebe mais candidaturas."
-          - if @job_posting.closed_by_admin?
-            = admin_job_posting_closure_button(@job_posting) if @admin
-          - else
-            = ui.button "Editar", url: edit_job_posting_path(@job_posting), icon: "pencil"
-          = ui.destroy_button job_posting_path(@job_posting)
-      - elsif @admin
-        - header.actions do
-          = admin_job_posting_closure_button(@job_posting)
+          - if @admin
+            = ui.button "Ver no admin", url: admin_job_posting_path(@job_posting), icon: "shield-lock"
+          - if @owner
+            - if @job_posting.renewable?
+              - renewed_until = l(Date.current + JobPosting::DEFAULT_DURATION, format: :long)
+              = ui.button "Renovar prazo", url: renew_job_posting_path(@job_posting), method: :patch,
+                                           icon: "arrow-clockwise", confirm: "Renovar o prazo até #{renewed_until}?"
+            - if @job_posting.open?
+              = ui.button "Encerrar vaga", url: close_job_posting_path(@job_posting), method: :patch, icon: "lock",
+                                           confirm: "Encerrar a vaga? Ela sai da lista e não recebe mais candidaturas."
+            - unless @job_posting.closed_by_admin?
+              = ui.button "Editar", url: edit_job_posting_path(@job_posting), icon: "pencil"
+            = ui.destroy_button job_posting_path(@job_posting)
 
     = ui.card(class: "mb-3") do |card|
       .d-flex.flex-wrap.align-items-center.gap-2.mb-3

@@ -1,44 +1,7 @@
 !!!
 %html{ lang: I18n.locale }
   %head
-    %title= content_for(:title) || "TrampaTudo"
-    %meta{ name: "viewport", content: "width=device-width,initial-scale=1" }
-    %meta{ name: "description",
-           content: content_for(:meta_description) || "Vagas de emprego, freelas e bicos em Prainha e comunidades." }
-    %meta{ name: "apple-mobile-web-app-capable", content: "yes" }
-    %meta{ name: "application-name", content: "TrampaTudo" }
-    %meta{ name: "mobile-web-app-capable", content: "yes" }
-    -# A cor da barra do navegador acompanha o modo (data-dark é o --tt-surface do escuro).
-    %meta{ name: "theme-color", content: "#ffffff", data: { light: "#ffffff", dark: "#1c1c1c" } }
-    -# Antes do CSS, para não pintar a página no modo errado. Mesma regra de app/javascript/color_mode.js.
-    :javascript
-      (() => {
-        let mode = null
-        try { mode = localStorage.getItem("color-mode") } catch (error) {}
-        if (mode !== "light" && mode !== "dark") {
-          mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-        }
-        document.documentElement.setAttribute("data-bs-theme", mode)
-        const themeColor = document.querySelector('meta[name="theme-color"]')
-        if (themeColor) themeColor.content = themeColor.dataset[mode]
-      })()
-    = csrf_meta_tags
-    = csp_meta_tag
-
-    = yield :head
-
-    -#
-      Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!)
-      = tag.link rel: "manifest", href: pwa_manifest_path(format: :json)
-
-    %link{ rel: "icon", href: "/favicon.ico", sizes: "48x48" }
-    %link{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }
-    %link{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" }
-
-    -# Includes all stylesheet files in app/assets/stylesheets
-    = stylesheet_link_tag :app, "data-turbo-track": "reload"
-    = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
-
+    = render "layouts/head"
   %body
     = render "layouts/header"
     = ui.flash_messages(flash)

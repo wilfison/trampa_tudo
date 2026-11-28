@@ -1,20 +1,53 @@
 ---
 type: Feature
 title: Painel de admin
-description: Namespace /admin, invisível (404) para quem não é admin, para listar, buscar e filtrar vagas e contas, encerrar, reabrir e remover vagas, gerenciar categorias e tratar a fila de denúncias e suspender ou reativar contas.
+description: Namespace /admin, invisível (404) para quem não é admin, com layout próprio (sidebar), home de resumos e tela da vaga com dados internos, para listar, buscar e filtrar vagas e contas, encerrar, reabrir e remover vagas, gerenciar categorias e tratar a fila de denúncias e suspender ou reativar contas.
 resource: ../../app/controllers/admin/base_controller.rb
 tags: [abuso]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T20:00:00Z
+  at: 2026-11-27T21:00:00Z
 sources:
   - resource: ../../app/controllers/admin/
+  - resource: ../../app/models/admin/dashboard.rb
+  - resource: ../../app/views/layouts/admin.html.haml
   - resource: ../../lib/tasks/admin.rake
 ---
 
 # Visão geral
 
-Todo controller do painel herda de `Admin::BaseController`, que levanta `RoutingError` (404) para quem não está logado ou não é admin: o painel não se revela. O link "Admin" aparece no menu do usuário só para admins.
+Todo controller do painel herda de `Admin::BaseController`, que levanta `RoutingError` (404) para quem não está logado ou não é admin: o painel não se revela. O link "Admin" aparece no menu do usuário só para admins e abre a home do painel.
+
+# Layout
+
+O `Admin::BaseController` usa `layout "admin"` (`app/views/layouts/admin.html.haml`), separado do público: barra do topo com a marca e o badge "Admin", o menu de tema e o menu do usuário (os mesmos partials `layouts/_color_mode_menu` e `layouts/_user_menu` do site), e a sidebar `admin/shared/_sidebar`. O `<head>` é o partial `layouts/_head`, comum aos dois layouts. Não há navegação inferior, rodapé público nem alerta de perfil pendente.
+
+- A sidebar é um `offcanvas-md` do Bootstrap: fixa à esquerda do `md` para cima e, no celular, gaveta aberta pelo botão do topo.
+- Itens: Início, Vagas, Denúncias, Usuários, Categorias e "Voltar ao site". O item ativo sai do `controller_name` (`admin_sidebar_link`, em `AdminHelper`): a tela da vaga marca "Vagas".
+- "Denúncias" mostra o badge com o número de vagas na fila (`admin_pending_reports_count`).
+- Cada tela tem o próprio `ui.page_header` (título "Vagas", "Usuários"...), e a aba do navegador termina em "· Admin".
+- Estilos em `parts/_admin.scss`.
+
+# Home
+
+`/admin` (`Admin::DashboardController#show`) mostra os números de `Admin::Dashboard` (`app/models/admin/dashboard.rb`), um objeto só de leitura que tira cada grupo numa consulta (`COUNT(*) FILTER (WHERE ...)`):
+
+- **Pendências** (só aparece quando há): vagas na fila de denúncias, com link para ela, e contas ativas sem e-mail confirmado.
+- **Vagas**: abertas, encerradas (com quantas pela moderação), vencidas e categorias. **Pessoas**: contas ativas e suspensas, candidaturas e denúncias pendentes. Cada número é um `ui.stat`, com link para a lista filtrada quando ela existe (encerradas e vencidas não têm: o filtro `finished` junta as duas), e as vagas, contas e candidaturas mostram quantas entraram nos últimos 7 e 30 dias.
+- **Últimas vagas** e **últimas contas** (5 de cada), com link para a tela da vaga no admin e o badge de conta admin, suspensa ou sem e-mail confirmado.
+
+# Tela da vaga
+
+`/admin/vagas/:id` (`Admin::JobPostingsController#show`) é a página da vaga para a moderação, com o que o público não vê. Abre qualquer vaga, inclusive de conta suspensa (com alerta) ou encerrada pela moderação. Os títulos de vaga no admin (lista, fila de denúncias, home) levam para ela.
+
+- Ações: "Página pública", "Encerrar"/"Reabrir" e "Remover". Remover daqui manda `from=show` e volta para `/admin/vagas`, porque voltar à página apagada daria 404.
+- **Vaga**: situação, categoria (link para a lista filtrada), localidade, tipo, modalidade, salário e descrição.
+- **Datas**: criada, atualizada, prazo, quando foi encerrada e por quem (autor ou moderação), número de candidaturas.
+- **Autor**: e-mail (confirmado ou não), celular, localidade, cadastro, estado da conta, link "N vagas" para `/admin/vagas?user_id=` e o botão de suspender ou reativar.
+- **Candidatos**: todos, inclusive de contas suspensas (com badge), com e-mail, celular, localidade, data e as tentativas de contato do autor (`contact_attempts_count`, `last_contact_attempt_at`).
+- **Denúncias**: pendentes, com "Resolver" e "Descartar" (`admin_report_review_buttons`, o mesmo da fila); as pendentes de contas suspensas, num grupo à parte e sem ação (fora da fila, como em `Report.queued`); e revisadas, com o resultado e a data.
+
+A página pública da vaga não tem mais botão de moderação: para o admin, mostra só "Ver no admin".
 
 # Papel de admin
 
@@ -29,7 +62,9 @@ bin/rails "admin:rebaixar[email]"   # admin: false
 
 | Rota | O que faz |
 |---|---|
-| `/admin` e `/admin/vagas` | lista as vagas, mais recentes primeiro e 20 por página ([paginação](../componentes-ui.md)), inclusive as de contas suspensas, com a situação (badge) e o botão de remover; remover volta para a mesma página. Tem a busca e os filtros da lista pública (ver abaixo) |
+| `/admin` | [home](#home) com os resumos |
+| `/admin/vagas/:id` | [tela da vaga](#tela-da-vaga) no admin |
+| `/admin/vagas` | lista as vagas, mais recentes primeiro e 20 por página ([paginação](../componentes-ui.md)), inclusive as de contas suspensas, com a situação (badge) e o botão de remover; remover volta para a mesma página. Tem a busca e os filtros da lista pública (ver abaixo) |
 | `DELETE /admin/vagas/:id` | apaga a [vaga](../dominio/vaga.md) e as candidaturas dela |
 | `POST`/`DELETE /admin/vagas/:id/encerramento` | encerra ou reabre a vaga ([abaixo](#encerrar-vaga)) |
 | `/admin/denuncias?tab=` | fila de [denúncias](#denúncias): pendentes (padrão) ou `revisadas` |
@@ -58,11 +93,11 @@ Suspender e reativar voltam para a página de onde o admin veio (`redirect_back_
 - `DELETE` chama `reopen!`, só quando `closed_by_admin?`; senão, alert. O prazo não muda.
 - A vaga sai de `JobPosting.visible`: some das listas públicas (inclusive `/vagas?status=all`) e dá 404 para quem não é dono nem admin.
 - O dono não reabre nem edita: "Renovar prazo" e "Editar" somem, e `renew`, `edit` e `update` recusam (ver [vaga](../dominio/vaga.md#prazo-e-estado)).
-- O botão "Encerrar"/"Reabrir" (`admin_job_posting_closure_button`, em `AdminHelper`) aparece na lista `/admin/vagas` e na página da vaga, para o admin (o admin dono vê o "Reabrir" na própria vaga moderada). Os dois voltam para a página de onde o admin veio.
+- O botão "Encerrar"/"Reabrir" (`admin_job_posting_closure_button`, em `AdminHelper`) aparece na lista `/admin/vagas`, na fila de denúncias e na [tela da vaga](#tela-da-vaga) do admin; volta para a página de onde o admin veio. A página pública não tem o botão, nem para o admin dono da vaga.
 
 # Denúncias
 
-A fila de [denúncias](../dominio/denuncia.md) fica em `Admin::ReportsController`. A aba "Denúncias" da navegação mostra um badge com o número de vagas com denúncia pendente. A fila e o badge usam `Report.queued`, que deixa de fora as denúncias de contas suspensas.
+A fila de [denúncias](../dominio/denuncia.md) fica em `Admin::ReportsController`. O item "Denúncias" da sidebar mostra um badge com o número de vagas com denúncia pendente. A fila e o badge usam `Report.queued`, que deixa de fora as denúncias de contas suspensas.
 
 - **Pendentes:**
   - uma linha por vaga, as mais denunciadas primeiro e, no empate, a denunciada há mais tempo. A consulta agrupa (`group(:id)` com `COUNT` e `MIN(created_at)`), então o total do `pagy` vem à parte (`count:`);

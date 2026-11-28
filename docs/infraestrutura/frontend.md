@@ -33,7 +33,7 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 # Bibliotecas
 
 - Paginação com o gem `pagy` (43): 20 por página, nav do Bootstrap pelo componente `ui.pagination`, textos pelo I18n do Rails (`config/initializers/pagy.rb`). Página além da última levanta `Pagy::RangeError`, que o `ApplicationController` redireciona para a última página, com os mesmos parâmetros. As listas paginadas ordenam com `id` de desempate (`recent`), porque OFFSET sobre `created_at` repetido repete ou pula registros.
-- Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_site`, `_jobs`, `_miscs`, `_notification`).
+- Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_site`, `_admin`, `_jobs`, `_miscs`, `_notification`).
 - Turbo e Stimulus em `app/javascript/`. O único controller Stimulus usado é o `destroy-confirm`, do modal de exclusão; o `hello` do generator ainda está registrado em `controllers/index.js`, sem uso. Não há rails-ujs: confirmação usa `data-turbo-confirm`.
 
 # Tema e layout
@@ -44,6 +44,7 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 - **Cores por variável**: cor que muda com o modo vai por `var(--bs-*)` ou pelas `--tt-*` de `parts/_color_modes.scss` (`--tt-surface` para card, campo, menu e barras; `--tt-input-border` para borda de campo), nunca por variável Sass fixa (`$white`, `$gray-*`). Logo com versão por fundo usa as classes `logo-on-light` e `logo-on-dark`.
 - **Hero**: a home preenche `content_for :hero`, que o layout põe fora do `main.container`, de borda a borda.
 - **Lista de vagas**: `.list-group.job-list` com o partial `job_postings/_list_item` desenha cada vaga como um card clicável inteiro (`stretched-link`); do `lg` para cima são duas colunas. As listas do admin seguem como `list-group-flush` dentro de um card.
+- **Admin**: layout próprio (`layouts/admin`) com sidebar `offcanvas-md` em vez da barra inferior; ver [admin](../funcionalidades/admin.md#layout).
 - **Filtros de `/vagas`**: no celular os selects ficam num collapse aberto pelo botão "Filtros" (já aberto quando há filtro ativo); do `md` para cima ficam sempre visíveis.
 
 # Marca

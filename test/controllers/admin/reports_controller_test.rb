@@ -35,13 +35,13 @@ class Admin::ReportsControllerTest < ActionDispatch::IntegrationTest
     get admin_reports_path
 
     assert_select ".admin-report-queue-item", 1
-    assert_select "a.nav-link[href=?]", admin_reports_path, text: /Denúncias\s*1/
+    assert_select "a.admin-sidebar-link[href=?]", admin_reports_path, text: /Denúncias\s*1/
   end
 
-  test "a aba mostra o número de vagas pendentes" do
+  test "a sidebar mostra o número de vagas pendentes" do
     get admin_job_postings_path
 
-    assert_select "a.nav-link[href=?]", admin_reports_path, text: /Denúncias\s*2/
+    assert_select "a.admin-sidebar-link[href=?]", admin_reports_path, text: /Denúncias\s*2/
   end
 
   test "revisadas lista cada denúncia com o resultado" do
@@ -57,6 +57,6 @@ class Admin::ReportsControllerTest < ActionDispatch::IntegrationTest
     get admin_reports_path
 
     assert_select "body", /Nenhuma denúncia pendente/
-    assert_select "a.nav-link[href=?] .badge", admin_reports_path, count: 0
+    assert_select "a.admin-sidebar-link[href=?] .badge", admin_reports_path, count: 0
   end
 end

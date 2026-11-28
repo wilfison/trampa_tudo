@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-11-27
+* **Update**: [admin](/funcionalidades/admin.md) ganhou layout próprio com sidebar, home com resumos (`Admin::Dashboard`) e a tela `/admin/vagas/:id` com autor, candidatos, denúncias e datas; os botões de moderação saíram da página pública da [vaga](/dominio/vaga.md). Também [rotas](/funcionalidades/rotas.md), [componentes de UI](/componentes-ui.md) (`ui.stat`) e [frontend](/infraestrutura/frontend.md).
+
 ## 2026-11-25
 * **Creation**: [denúncia](/dominio/denuncia.md) — `Report`, denunciar vaga e fila de moderação.
 * **Update**: [admin](/funcionalidades/admin.md#denúncias) (fila `/admin/denuncias`), [rotas](/funcionalidades/rotas.md), [limites de uso](/funcionalidades/limites-de-uso.md) (10/h), [LGPD](/funcionalidades/lgpd.md), índice do domínio; [plano](/plano.md) marca `Report`.

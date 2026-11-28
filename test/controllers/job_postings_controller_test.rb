@@ -476,7 +476,17 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Ajudante de pedreiro", @job_posting.reload.title
   end
 
-  test "o admin dono reabre pela própria página a vaga que moderou" do
+  test "o admin vê o link para o admin, e a moderação fica lá" do
+    sign_in_as users(:carla)
+    @job_posting.close!(by_admin: true)
+
+    get job_posting_path(@job_posting)
+
+    assert_select "a[href=?]", admin_job_posting_path(@job_posting), text: /Ver no admin/
+    assert_select "form[action=?]", admin_job_posting_closure_path(@job_posting), count: 0
+  end
+
+  test "o admin dono da vaga moderada não a edita nem reabre pela página pública" do
     job_posting = users(:carla).job_postings.create!(
       title: "Faxina", description: "Casa.", category: categories(:outros), locality: localities(:sede),
       employment_type: "bico", work_mode: "presencial"
@@ -486,27 +496,17 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
 
     get job_posting_path(job_posting)
 
-    assert_select "form[action='#{admin_job_posting_closure_path(job_posting)}'] input[name=_method][value=delete]"
+    assert_select "a[href=?]", admin_job_posting_path(job_posting), text: /Ver no admin/
+    assert_select "a[href=?]", edit_job_posting_path(job_posting), count: 0
+    assert_select "form[action=?]", admin_job_posting_closure_path(job_posting), count: 0
   end
 
-  test "o admin encerra ou reabre pela página da vaga de outro" do
-    sign_in_as users(:carla)
-    closure_path = admin_job_posting_closure_path(@job_posting)
-
-    get job_posting_path(@job_posting)
-    assert_select "form[action='#{closure_path}'] button", text: /Encerrar/
-
-    @job_posting.close!(by_admin: true)
-    get job_posting_path(@job_posting)
-    assert_select "form[action='#{closure_path}'] input[name=_method][value=delete]"
-  end
-
-  test "quem não é admin não vê o encerramento da moderação" do
+  test "quem não é admin não vê o link para o admin" do
     sign_in_as users(:joao)
 
     get job_posting_path(@job_posting)
 
-    assert_select "form[action='#{admin_job_posting_closure_path(@job_posting)}']", count: 0
+    assert_select "a[href=?]", admin_job_posting_path(@job_posting), count: 0
   end
 
   test "visitante e quem não é dono veem o link de denunciar" do
