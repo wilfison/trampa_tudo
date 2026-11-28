@@ -179,6 +179,19 @@ class AuditTrailTest < ActionDispatch::IntegrationTest
     assert_equal [ user, user, "127.0.0.1" ], [ event.actor, event.subject, event.ip_address ]
   end
 
+  test "vincular e desvincular o Google pelo perfil" do
+    user = users(:joao)
+    sign_in_as user
+    mock_google(uid: "801")
+    sign_in_with_google
+
+    post google_identity_path, params: { current_password: "password" }
+    assert_event "identity.link", actor: user, subject: user
+
+    delete google_identity_path
+    assert_event "identity.unlink", actor: user, subject: user
+  end
+
   private
     def assert_event(action, actor:, subject: nil, label: nil)
       event = AuditEvent.order(:id).last

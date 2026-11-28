@@ -101,8 +101,11 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     mock_google_identity(identities(:maria_google))
 
     with_rate_limit_counting do
-      10.times { sign_in_with_google }
-      assert_equal "Olá, Maria Souza!", flash[:notice]
+      10.times do
+        sign_in_with_google
+        assert_equal "Olá, Maria Souza!", flash[:notice]
+        delete session_path
+      end
 
       sign_in_with_google
       assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]

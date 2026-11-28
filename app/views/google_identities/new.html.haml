@@ -1,0 +1,19 @@
+.row.justify-content-center
+  .col-md-7.col-lg-5
+    = ui.page_header(title: "Vincular conta do Google", icon: "google")
+
+    = ui.card do
+      = form_with url: google_identity_path do |form|
+        %p
+          Confirme sua senha para vincular a conta do Google
+          = succeed "." do
+            %strong= @google_account.email
+          Depois, você também poderá entrar com ela.
+        .mb-3
+          = form.label :current_password, User.human_attribute_name(:current_password), class: "form-label"
+          = form.password_field :current_password, required: true, autofocus: true, autocomplete: "current-password",
+                                                   maxlength: 72, class: "form-control"
+        = ui.button "Vincular", variant: :primary, type: :submit, class: "w-100",
+                                data: { turbo_submits_with: "Vinculando..." }
+
+    %p.text-center.small.mt-3= link_to "Cancelar", edit_profile_path

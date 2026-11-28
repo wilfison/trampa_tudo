@@ -1,0 +1,13 @@
+-# Fora do form do perfil: os botões são forms próprios, e form aninhado é HTML inválido.
+- identity = user.google_identity
+= ui.section(title: "Conta do Google", class: "mt-4",
+             badge: (ui.badge("Vinculada", variant: :success, icon: "check-lg") if identity)) do
+  - if identity.nil?
+    %p Vincule sua conta do Google para entrar sem digitar a senha.
+    = ui.button "Vincular conta do Google", url: google_login_path, method: :post, turbo: false, icon: "google"
+  - elsif user.can_unlink_identity?
+    %p.mb-3 Você pode entrar com a sua conta do Google ou com e-mail e senha.
+    = ui.button "Desvincular", url: google_identity_path, method: :delete, variant: :outline_danger, icon: "x-lg",
+                               confirm: "Desvincular a conta do Google? Você passa a entrar só com a senha."
+  - else
+    %p.mb-0 Você entra com a sua conta do Google. Defina uma senha para poder desvincular.
