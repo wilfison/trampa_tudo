@@ -47,7 +47,7 @@ Logado, a volta é o vínculo pedido no perfil e **nunca troca a conta logada**:
 
 # Dados pendentes
 
-O que voltou do Google e ainda não virou conta nem vínculo (`uid`, e-mail, nome e horário) fica só na sessão do Rails, em `session[:pending_google_account]` (cookie cifrado), nunca num campo de formulário. Vale 15 minutos (`GoogleAccount::PENDING_EXPIRES_IN`) e sai em todo login (`start_new_session_for`) e ao sair: num computador compartilhado, não sobra para a próxima pessoa.
+O que voltou do Google e ainda não virou conta nem vínculo (`uid`, e-mail, nome e horário) fica só na sessão do Rails, em `session[:pending_google_account]` (cookie cifrado), nunca num campo de formulário. Vale 15 minutos (`GoogleAccount::PENDING_EXPIRES_IN`) e sai em todo login (`start_new_session_for`), ao sair e em qualquer GET fora do fluxo (`discard_pending_google_account_outside_flow`, no concern `Authentication`; o fluxo é login, senha esquecida, conclusão do cadastro, vínculo pelo perfil e textos legais): num computador compartilhado, não sobra para a próxima pessoa. O prefetch do Turbo (cabeçalho `X-Sec-Purpose: prefetch`, ao passar o mouse num link) não conta como sair.
 
 # Criar a conta
 
@@ -72,4 +72,5 @@ A conta criada pelo Google não tem senha (`password_set?` falso). Ela não troc
 - Os botões do Google são forms próprios (`ui.button` com `method: :post` e `turbo: false`, partial `shared/_google_button`), fora dos `form_with` de login, cadastro e perfil: o Turbo não segue o redirect para outro domínio, e form aninhado é HTML inválido.
 - A CSP não define `form-action` (ver [frontend](../infraestrutura/frontend.md#content-security-policy)), então o POST que redireciona ao Google não é bloqueado.
 - O callback, a conclusão do cadastro e a confirmação de senha do vínculo têm [limites de uso](limites-de-uso.md).
+- **Desligar o login com Google** (credenciais removidas) deixa as contas criadas por ele sem botão para entrar: o caminho delas passa a ser o "Esqueci minha senha" do login.
 - Para pôr no ar, ver [deploy](../infraestrutura/deploy.md#login-com-google).

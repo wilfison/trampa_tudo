@@ -25,7 +25,7 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Esqueci a senha (`PasswordsController#create`) | 10 em 3 min | IP | volta ao formulário; logado ("Definir senha"), volta ao perfil |
 | Volta do Google (`OmniauthCallbacksController#create`) | 10 em 3 min | IP | volta ao login; logado, ao perfil ([login com Google](login-com-google.md)) |
 | Concluir cadastro pelo Google (`GoogleRegistrationsController#create`) | 10 em 3 min | IP | volta ao login |
-| Confirmar a senha para vincular o Google (`GoogleIdentitiesController#create`) | 10 em 3 min | usuário | volta ao perfil; limita o chute da senha atual |
+| Confirmar a senha para vincular o Google (`GoogleIdentitiesController#create`) | 10 em 15 min | usuário | volta ao perfil; mesma janela do login por conta, porque um chute certo também vincula o Google de quem chutou |
 | Conferir código de e-mail | 10 em 3 min | usuário | volta à tela de confirmação |
 | Reenviar código de e-mail (`name: "resend"`) | 3 em 15 min, contador separado do de conferir | usuário | volta à tela de confirmação |
 | Salvar perfil; excluir a conta (`name: "destroy"`) | 10 em 3 min cada, contadores separados | usuário | volta ao perfil; limita o chute da senha atual por quem roubou a sessão |

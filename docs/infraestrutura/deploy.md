@@ -36,4 +36,5 @@ O [login com Google](../funcionalidades/login-com-google.md) fica desligado até
 - Um projeto no Google Cloud só para production (o Google pede projetos separados para teste e produção), com a tela de consentimento publicada ("In production") e um client OAuth "Aplicativo da Web" com a URI de redirecionamento `https://DOMINIO/auth/google_oauth2/callback`.
 - `TT_GOOGLE_CLIENT_ID` e `TT_GOOGLE_CLIENT_SECRET` (ou `credentials.google`), ver [configuração](configuracao.md). O host do retorno vem de `TT_APP_HOST`.
 - Para o nome e o logo aparecerem na tela de consentimento, a verificação de marca do Google, que confere o domínio da página inicial, de `/termos`, de `/privacidade` e da URI de retorno. Os escopos `email` e `profile` não são sensíveis: não há a revisão pesada de escopos.
+- Depois que houver contas criadas pelo Google, não desligue o login com Google (remover ou trocar errado as credenciais): essas contas não têm senha e só voltam a entrar pelo "Esqueci minha senha".
 - Para testar em development com o Google de verdade: outro projeto, em modo "Testing", com a própria conta como usuário de teste e a URI `http://localhost:3000/auth/google_oauth2/callback`.
