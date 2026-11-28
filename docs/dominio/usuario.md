@@ -6,10 +6,11 @@ resource: ../../app/models/user.rb
 tags: [conta, perfil, seguranca]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T12:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../app/models/user.rb
   - resource: ../../app/models/user/email_verification.rb
+  - resource: ../../app/models/identity.rb
   - resource: ../../app/helpers/phones_helper.rb
   - resource: ../../db/schema.rb
 ---
@@ -18,7 +19,7 @@ sources:
 
 Há um só tipo de conta: qualquer usuário publica [vagas](vaga.md) e se [candidata](candidatura.md) às dos outros. Para fazer as duas coisas o perfil precisa estar completo, ou seja, `profile_complete?`: e-mail confirmado **e** celular preenchido (ver [perfil completo](../funcionalidades/perfil-completo.md)).
 
-A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Session`), com cadastro próprio (ver [autenticação](../funcionalidades/autenticacao.md)).
+A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Session`), com cadastro próprio (ver [autenticação](../funcionalidades/autenticacao.md)) e [login com Google](../funcionalidades/login-com-google.md).
 
 # Schema
 
@@ -26,7 +27,7 @@ A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Sess
 |---|---|---|
 | `name` | string | obrigatório, até 100, `squish` |
 | `email_address` | string | obrigatório, único (índice), formato de e-mail, normalizado com `strip.downcase` |
-| `password_digest` | string | senha com no mínimo 8 caracteres (`PASSWORD_MIN_LENGTH`) |
+| `password_digest` | string | senha com no mínimo 8 caracteres (`PASSWORD_MIN_LENGTH`) e até 72 bytes; nulo na conta criada pelo Google (ver [conta sem senha](../funcionalidades/autenticacao.md#conta-sem-senha)) |
 | `phone` | string | opcional; celular brasileiro em E.164 |
 | `locality_id` | bigint | [localidade](localizacao.md), obrigatória |
 | `bio` | text | opcional, até 280 (`BIO_MAX_LENGTH`); vazio vira `nil` |
@@ -35,9 +36,19 @@ A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Sess
 | `suspended_at` | datetime | preenchido quando a conta está suspensa |
 | `terms_accepted_at` | datetime | quando aceitou os termos no cadastro; nulo nas contas criadas por fora do cadastro (ver [LGPD](../funcionalidades/lgpd.md)) |
 
-Associações: `has_many :sessions`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`. É essa cascata que a [exclusão da conta](../funcionalidades/lgpd.md#exclusão-da-conta) usa.
+Associações: `has_many :sessions`, `:identities`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`. É essa cascata que a [exclusão da conta](../funcionalidades/lgpd.md#exclusão-da-conta) usa.
 
-O atributo virtual `terms_of_service` (boolean) só é validado no contexto `:registration`.
+O atributo virtual `terms_of_service` (boolean) só é validado nos contextos `:registration` e `:google_registration`.
+
+# Identidades externas
+
+`Identity` (tabela `identities`: `user_id`, `provider`, `uid`) liga a conta a um provedor de login; por enquanto só o Google (`Identity::GOOGLE`, `"google_oauth2"`). Índices únicos em `(provider, uid)` e em `(user_id, provider)`: um `uid` vale para uma conta só, e cada conta tem no máximo um Google. Não guarda token.
+
+- `google_identity`: o vínculo com o Google ou `nil`.
+- `link_google_account(google_account)`: cria o vínculo e grava `identity.link`; devolve `false` se o `uid` ou a conta já foram vinculados no meio do caminho. Com o mesmo e-mail, marca o e-mail como confirmado (`mark_email_verified!`).
+- `can_unlink_identity?`: só com o Google vinculado e senha, porque sem senha o Google é a única forma de entrar.
+
+Os fluxos estão em [login com Google](../funcionalidades/login-com-google.md).
 
 # Celular
 

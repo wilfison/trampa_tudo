@@ -155,6 +155,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "conta que já tem outro Google não vincula e recebe o motivo certo" do
+    mock_google(uid: "706", email: "joao@example.com")
+    sign_in_with_google
+    Identity.create!(user: users(:joao), provider: Identity::GOOGLE, uid: "707")
+
+    post session_path, params: { email_address: "joao@example.com", password: "password" }
+
+    assert_match "sua conta já está ligada a outra conta do Google", flash[:notice]
+    assert_equal "707", users(:joao).reload.google_identity.uid
+  end
+
   test "conta suspensa não vincula" do
     mock_google(uid: "703", email: "paulo@example.com")
     sign_in_with_google

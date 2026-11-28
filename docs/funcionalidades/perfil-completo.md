@@ -6,7 +6,7 @@ resource: ../../app/controllers/concerns/requires_complete_profile.rb
 tags: [perfil, abuso]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T12:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../app/controllers/concerns/requires_complete_profile.rb
   - resource: ../../app/views/layouts/application.html.haml
@@ -28,6 +28,8 @@ require_complete_profile only: :create            # JobApplicationsController
    - e-mail confirmado sem celular → `/perfil`.
 2. A URL de retorno fica em `session[:return_to_after_completing_profile]`. Em GET é a própria URL; em POST/DELETE, sem rota GET para voltar, é a home, e o controller pode trocar por `return_url_after_completing_profile` (a [candidatura](../dominio/candidatura.md) usa a página da vaga).
 3. Cada passo concluído chama `redirect_to_next_profile_step`: vai ao passo seguinte ou, com o perfil completo, volta à URL guardada.
+
+A conta criada pelo [Google](login-com-google.md) já nasce com o e-mail confirmado, então o gate só cobra o celular e leva direto ao perfil.
 
 A chave de retorno é apagada ao entrar, ao sair e quando o perfil já estava completo antes de salvar (sobra de um fluxo abandonado, não um fluxo em andamento).
 

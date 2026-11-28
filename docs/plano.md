@@ -156,13 +156,15 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 **Objetivo:** criar ou vincular conta via OAuth.
 
-- [ ] `omniauth-google-oauth2` + `omniauth-rails_csrf_protection`
-- [ ] `Identity`: `user_id`, `provider`, `uid` (índice único em `provider, uid`)
-- [ ] "Entrar com Google": cria conta com `email_verified_at` preenchido
-- [ ] Se já existe conta com o mesmo e-mail, pedir login por senha antes de vincular
-- [ ] Vincular e desvincular no perfil (não desvincular se a conta não tiver senha)
-- [ ] `password_digest` passa a ser opcional
-- [ ] Conta criada pelo Google ainda passa pelo gate de celular da etapa 2
+- [x] `omniauth-google-oauth2` + `omniauth-rails_csrf_protection`
+- [x] `Identity`: `user_id`, `provider`, `uid` (índice único em `provider, uid`)
+- [x] "Entrar com Google": cria conta com `email_verified_at` preenchido
+- [x] Se já existe conta com o mesmo e-mail, pedir login por senha antes de vincular
+- [x] Vincular e desvincular no perfil (não desvincular se a conta não tiver senha)
+- [x] `password_digest` passa a ser opcional
+- [x] Conta criada pelo Google ainda passa pelo gate de celular da etapa 2
+
+Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e aceite dos termos), vincular pelo perfil também pede a senha, e a conta sem senha define uma pelo link de redefinição antes de trocar o e-mail ou excluir a conta ([login com Google](funcionalidades/login-com-google.md)). O login real no Google fica para conferir com as credenciais de verdade.
 
 ---
 

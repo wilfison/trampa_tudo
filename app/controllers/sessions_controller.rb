@@ -37,6 +37,8 @@ class SessionsController < ApplicationController
     def sign_in_notice(user, google_account)
       if google_account&.email != user.email_address
         "Olá, #{user.name}!"
+      elsif user.google_identity
+        "Olá, #{user.name}! A conta do Google não foi vinculada: sua conta já está ligada a outra conta do Google."
       elsif user.link_google_account(google_account)
         "Olá, #{user.name}! Sua conta do Google foi vinculada."
       else

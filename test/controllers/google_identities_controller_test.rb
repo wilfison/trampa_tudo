@@ -111,6 +111,18 @@ class GoogleIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:pending_google_account]
   end
 
+  test "conta criada com o e-mail do Google antes da confirmação não recebe o vínculo" do
+    sign_in_as @user
+    mock_google(uid: "910", email: "novo-dono@example.com")
+    sign_in_with_google
+    users(:ana).update_columns(email_address: "novo-dono@example.com")
+
+    post google_identity_path, params: { current_password: "password" }
+
+    assert_equal "Esta conta do Google usa o e-mail de outra conta do Trampa Tudo.", flash[:alert]
+    assert_nil @user.reload.google_identity
+  end
+
   test "com o Google vinculado em outra aba, avisa que a conta já tem Google" do
     sign_in_as @user
     mock_google(uid: "907")

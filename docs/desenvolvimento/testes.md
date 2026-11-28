@@ -6,7 +6,7 @@ resource: ../../test/
 tags: [testes]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T12:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../bin/suite
   - resource: ../../test/test_helper.rb
@@ -34,11 +34,12 @@ bin/rails test:system                    # testes de sistema (ou bin/suite test/
 | `test/helpers/`, `test/mailers/` | helpers de telefone e `ui`, mailer de verificação (com previews) |
 | `test/system/job_flow_test.rb` | fluxo principal: publicar → candidatar → ver candidato |
 
-Fixtures em `test/fixtures/` (`maria`, `joao`, `ana`, `lucas`, `carla`, `paulo`, com um admin entre eles). A senha de todos é `password`.
+Fixtures em `test/fixtures/` (`maria`, `joao`, `ana`, `lucas`, `carla`, `paulo`, com um admin entre eles). A senha de todos é `password`, menos `rita`, a conta criada pelo Google, sem senha e com a identidade `rita_google`; `maria` também tem o Google vinculado (`maria_google`).
 
 # Helpers
 
 - `sign_in_as(user)` / `sign_out` (`test/test_helpers/session_test_helper.rb`): nos testes de integração criam a sessão e gravam o cookie assinado; nos de sistema, logam pelo formulário.
+- `mock_google(uid:, email:, name:, email_verified:)`, `mock_google_identity(identity)`, `mock_google_failure` e `sign_in_with_google` (`test/test_helpers/google_login_test_helper.rb`): em test o OmniAuth roda em modo de teste e nunca fala com o Google; o `POST /auth/google_oauth2` volta direto ao callback com a conta do mock, limpo no teardown. Valem também nos testes de sistema. Ver [login com Google](../funcionalidades/login-com-google.md).
 - `with_rate_limit_counting { ... }` (`test/test_helpers/rate_limit_test_helper.rb`): em test o cache é `:null_store` e o `rate_limit` nunca dispara; dentro do bloco a contagem vai para um `MemoryStore`. Ver [limites de uso](../funcionalidades/limites-de-uso.md).
 
 # Testes de sistema

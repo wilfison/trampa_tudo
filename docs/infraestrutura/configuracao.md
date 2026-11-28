@@ -6,7 +6,7 @@ resource: ../../config/app_config.rb
 tags: [config, seguranca]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T20:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../config/app_config.rb
   - resource: ../../.env.example
@@ -39,6 +39,8 @@ O `.env` (fora do git, modelo em `.env.example`) é lido pela gem `dotenv`, que 
 | `TT_APP_HOST` | `app.host` | production | host dos links nos e-mails (com `https`); obrigatório no boot |
 | `TT_MAILER_FROM` | `mailer.from` | production | remetente dos e-mails; obrigatório no boot |
 | `TT_ERRORS_EMAIL_TO` | `errors.email_to` | production | opcional; destinatário do aviso de erro novo ou reaberto ([erros](../funcionalidades/admin.md#erros)). Sem ele, não há aviso |
+| `TT_GOOGLE_CLIENT_ID`, `TT_GOOGLE_CLIENT_SECRET` | `google.client_id`, `google.client_secret` | todos | opcionais; client OAuth do Google. Sem as duas, o [login com Google](../funcionalidades/login-com-google.md) fica desligado |
+| `TT_GOOGLE_MOCK` | | development | opcional; e-mail da conta do Google simulada, sem falar com o Google ([dev-browser](../desenvolvimento/dev-browser.md#login-com-google)) |
 | `SOLID_QUEUE_IN_PUMA` | | production, `bin/dev-browser` | roda o Solid Queue dentro do Puma |
 
 Development e test usam host e remetente fixos nos arquivos de ambiente (`localhost:3000` / `example.com` e `Trampa Tudo <nao-responda@trampatudo.localhost>`).
