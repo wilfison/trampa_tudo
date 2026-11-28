@@ -23,7 +23,7 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Cadastro (`RegistrationsController#create`) | 10 em 3 min | IP | volta ao cadastro |
 | Esqueci a senha (`PasswordsController#create`) | 10 em 3 min | IP | volta ao formulário |
 | Conferir código de e-mail | 10 em 3 min | usuário | volta à tela de confirmação |
-| Reenviar código de e-mail | 3 em 15 min | usuário | volta à tela de confirmação |
+| Reenviar código de e-mail (`name: "resend"`) | 3 em 15 min, contador separado do de conferir | usuário | volta à tela de confirmação |
 | Salvar perfil; excluir a conta (`name: "destroy"`) | 10 em 3 min cada, contadores separados | usuário | volta ao perfil; limita o chute da senha atual por quem roubou a sessão |
 | Publicar [vaga](../dominio/vaga.md) | 5 em 1 h | usuário | renderiza o formulário com o texto digitado, status 429 |
 | Candidatar-se ([candidatura](../dominio/candidatura.md)) | 20 em 1 h | usuário | volta à vaga com alerta, 303 |
@@ -31,6 +31,8 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Denunciar vaga ([denúncia](../dominio/denuncia.md)) | 10 em 1 h | usuário | volta à vaga com alerta, 303 |
 
 Nos limites por usuário o `before_action` da autenticação roda antes, então o `Current.user` já existe.
+
+Dois `rate_limit` no mesmo controller com a mesma chave dividem o contador, mesmo com `only:` diferentes: a chave do cache é só o controller e o valor do `by:`. Para separar, um deles leva `name:`.
 
 # Testes
 

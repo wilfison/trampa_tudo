@@ -3,8 +3,9 @@ class EmailVerificationsController < ApplicationController
 
   before_action :redirect_verified_user
   # O before_action da autenticação roda antes, então o Current.user já existe.
+  # Contadores separados: errar o código não pode travar o pedido de um novo.
   rate_limit to: 10, within: 3.minutes, only: :create, by: -> { Current.user.id }, with: RATE_LIMITED
-  rate_limit to: 3, within: 15.minutes, only: :resend, by: -> { Current.user.id }, with: RATE_LIMITED
+  rate_limit to: 3, within: 15.minutes, only: :resend, by: -> { Current.user.id }, name: "resend", with: RATE_LIMITED
 
   def show
   end

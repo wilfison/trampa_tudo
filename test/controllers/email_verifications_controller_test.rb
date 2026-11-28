@@ -71,6 +71,40 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to email_verification_path
   end
 
+  test "errar o código não gasta o limite do reenvio" do
+    sign_in_as @user
+    @user.generate_email_verification_code!
+
+    with_rate_limit_counting do
+      4.times { post email_verification_path, params: { code: "000000" } }
+      post resend_email_verification_path
+    end
+
+    assert_equal "Enviamos um código novo para #{@user.email_address}.", flash[:notice]
+  end
+
+  test "limita o reenvio a 3 em 15 minutos" do
+    sign_in_as @user
+
+    with_rate_limit_counting do
+      4.times { post resend_email_verification_path }
+    end
+
+    assert_redirected_to email_verification_path
+    assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+  end
+
+  test "limita a conferência do código a 10 em 3 minutos" do
+    sign_in_as @user
+
+    with_rate_limit_counting do
+      11.times { post email_verification_path, params: { code: "000000" } }
+    end
+
+    assert_redirected_to email_verification_path
+    assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+  end
+
   test "o alerta aparece para quem não confirmou" do
     sign_in_as @user
 
