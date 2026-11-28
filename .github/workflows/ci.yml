@@ -74,7 +74,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips node-gyp
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev node-gyp
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -121,7 +121,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips node-gyp
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev node-gyp
 
       - name: Checkout code
         uses: actions/checkout@v7
