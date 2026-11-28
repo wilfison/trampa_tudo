@@ -1,7 +1,7 @@
 .row.justify-content-center
   .col-lg-8
     = ui.page_header(title: "Política de privacidade", icon: "shield-check",
-                     subtitle: "Última atualização: 27 de novembro de 2026.")
+                     subtitle: "Última atualização: 28 de novembro de 2026.")
 
     = render "legal/draft_notice"
 
@@ -15,6 +15,10 @@
         %li
           %strong Dados da conta:
           nome, e-mail, senha (guardada só de forma cifrada, nunca em texto), celular, localidade e bio.
+        %li
+          %strong Login com Google:
+          se você entra com a sua conta do Google, recebemos dela o nome, o e-mail e o identificador da conta.
+          Não recebemos a sua senha do Google nem acessamos outros dados dela.
         %li
           %strong O que você publica:
           as suas vagas, as candidaturas que você envia e as denúncias que você faz (motivo e detalhe).
@@ -63,9 +67,9 @@
         ou depois de 30 dias sem uso daquela sessão.
       %p
         Para investigar acesso indevido, registramos a data e o endereço IP de cada login, redefinição de
-        senha e troca de e-mail, por até 6 meses. As ações da moderação (encerrar ou remover uma vaga,
-        suspender uma conta) ficam registradas por até 1 ano. Ao excluir a conta, apagamos os registros de
-        acesso e tiramos o seu nome e o seu IP dos demais.
+        senha, troca de e-mail e vínculo com a conta do Google, por até 6 meses. As ações da moderação
+        (encerrar ou remover uma vaga, suspender uma conta) ficam registradas por até 1 ano. Ao excluir a
+        conta, apagamos os registros de acesso e tiramos o seu nome e o seu IP dos demais.
 
       %h3.h6.fw-semibold.mt-3 6. Os seus direitos
       %p Pela LGPD, você pode:

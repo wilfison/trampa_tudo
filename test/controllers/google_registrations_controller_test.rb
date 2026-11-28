@@ -85,7 +85,7 @@ class GoogleRegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to new_session_path(email_address: "nova@gmail.com")
-    assert_equal "Já existe uma conta com este e-mail ou com esta conta do Google. Entre na sua conta.", flash[:alert]
+    assert_equal "Já existe uma conta com este e-mail. Entre com a sua senha para vincular o Google.", flash[:alert]
   end
 
   test "conta do Google vinculada a outra conta no meio do caminho não cria nada" do
@@ -96,7 +96,9 @@ class GoogleRegistrationsControllerTest < ActionDispatch::IntegrationTest
       complete_registration
     end
 
-    assert_redirected_to new_session_path(email_address: "nova@gmail.com")
+    assert_redirected_to new_session_path
+    assert_equal "Esta conta do Google já tem conta no Trampa Tudo. Entre com o Google.", flash[:alert]
+    assert_nil session[:pending_google_account]
   end
 
   test "sair apaga os dados do Google pendentes" do

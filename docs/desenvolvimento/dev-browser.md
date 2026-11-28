@@ -6,7 +6,7 @@ resource: ../../bin/dev-browser
 tags: [dev, testes, e-mail]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T20:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../bin/dev-browser
   - resource: ../../config/environments/development.rb
@@ -44,6 +44,20 @@ Variáveis: `DEV_BROWSER_PORT` (padrão 3000) e `MAILHOG_URL` (padrão http://lo
 - Se já houver servidor na porta, ele recebe `bin/rails restart` (o Puma recarrega pelo `tmp/restart.txt`) para carregar o código atual, e o `down` não o derruba.
 - O servidor subido pelo script roda o Solid Queue dentro do Puma (`SOLID_QUEUE_IN_PUMA`), para os e-mails com `deliver_later` chegarem ao MailHog.
 - Com o `bin/dev` no ar, os jobs rodam no processo `jobs` do foreman, que o restart não recarrega: mudou config ou mailer, reinicie o `bin/dev` antes de conferir e-mail ([e-mail](../infraestrutura/e-mail.md)).
+
+# Login com Google
+
+Nada de Google de verdade na verificação: suba um servidor próprio com `TT_GOOGLE_MOCK`, que liga o modo de teste do OmniAuth só em development. O botão "Entrar com Google" volta direto ao callback com uma conta de mentira daquele e-mail (`uid` derivado dele, `GoogleLogin.mock_auth`).
+
+```sh
+DEV_BROWSER_PORT=3100 TT_GOOGLE_MOCK=nova@example.com bin/dev-browser up
+playwright-cli cookie-clear        # sai da conta de dev para entrar pelo Google
+```
+
+- A variável só entra quando é o script que sobe o servidor: com um servidor já na porta, o `up` só dá restart nele. Use outra porta ou derrube o servidor antes. Para trocar o e-mail, `down` e `up` de novo.
+- E-mail sem conta leva a "Concluir cadastro"; e-mail de uma conta existente pede a senha dela para vincular. Para entrar direto, crie a `Identity` com o `uid` de `GoogleLogin.mock_auth(email).uid` por `bin/rails runner`.
+
+Ver [login com Google](../funcionalidades/login-com-google.md).
 
 # E-mail
 

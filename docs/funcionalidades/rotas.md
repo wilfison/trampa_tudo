@@ -5,7 +5,7 @@ description: Mapa das URLs em português do app, com o controller e quem pode ac
 resource: ../../config/routes.rb
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-27T21:00:00Z
+  at: 2026-11-28T18:00:00Z
 ---
 
 # Visão geral
@@ -20,6 +20,9 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/categorias/:slug` | `categories#show` | livre |
 | `/sessao/entrar`, `POST /sessao`, `DELETE /sessao` | `sessions` | livre (sair exige login) |
 | `/cadastro` | `registrations#new/create` | só deslogado |
+| `POST /auth/google_oauth2`, `/auth/google_oauth2/callback`, `/auth/failure` | middleware do OmniAuth, `omniauth_callbacks#passthru/create/failure` | livre; com o login com Google desligado o POST responde 404 ([login com Google](login-com-google.md)) |
+| `/cadastro/google` | `google_registrations#new/create` | só deslogado, com os dados do Google na sessão |
+| `/perfil/google/vincular`, `POST`/`DELETE /perfil/google` | `google_identities#new/create/destroy` | logado; vincular pede a senha atual |
 | `/senhas/esqueci`, `/senhas/:token/redefinir` | `passwords` | livre |
 | `/confirmar-email`, `POST /confirmar-email/reenviar` | `email_verifications#show/create/resend` | logado |
 | `/perfil`, `DELETE /perfil` | `profiles#edit/update/destroy` | logado; excluir a conta pede a senha atual |
@@ -44,6 +47,6 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/admin/erros` | engine `SolidErrors::Engine` ([erros](admin.md#erros)) | admin |
 | `/up` | `rails/health#show` | health check |
 
-Detalhes por área: [autenticação](autenticacao.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [LGPD](lgpd.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
+Detalhes por área: [autenticação](autenticacao.md), [login com Google](login-com-google.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [LGPD](lgpd.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
 
 As ações disparadas por `button_to` ou pelo modal de exclusão respondem com `redirect_to ..., status: :see_other`: vaga (inclusive encerrar e renovar), candidatura, perfil (inclusive a exclusão da conta), admin e sair. O Turbo envia esses pedidos por fetch e, sem o 303, repetiria o DELETE no destino (ver [componentes de UI](../componentes-ui.md#turbo)). Os formulários de login, cadastro, senha e confirmação de e-mail redirecionam com o status padrão (302).

@@ -1,6 +1,8 @@
 # Update Log
 
 ## 2026-11-28
+* **Creation**: [login com Google](/funcionalidades/login-com-google.md) — OmniAuth com o Google (desligado sem credenciais, modo de teste em test e com `TT_GOOGLE_MOCK`), "Concluir cadastro", vínculo pelo login com senha ou pelo perfil, desvínculo só com senha.
+* **Update**: [autenticação](/funcionalidades/autenticacao.md#conta-sem-senha) (conta sem senha, "Definir senha", contexto `:registration`), [usuário](/dominio/usuario.md#identidades-externas) (`Identity`, `password_digest` opcional), [configuração](/infraestrutura/configuracao.md) (`TT_GOOGLE_*`), [rotas](/funcionalidades/rotas.md), [auditoria](/funcionalidades/auditoria.md) (`identity.link`/`unlink`), [LGPD](/funcionalidades/lgpd.md), [limites de uso](/funcionalidades/limites-de-uso.md), [perfil completo](/funcionalidades/perfil-completo.md), [dev-browser](/desenvolvimento/dev-browser.md#login-com-google), [testes](/desenvolvimento/testes.md) e [deploy](/infraestrutura/deploy.md#login-com-google) (o que o Google pede para pôr no ar); [plano](/plano.md) fecha a etapa 6.
 * **Creation**: [guia da marca](/guia-da-marca.md) — versões do logo e onde usar cada uma, cores, variações por fundo, tamanhos mínimos, respiro, `alt` e o que evitar; a tabela de arquivos saiu de [frontend](/infraestrutura/frontend.md#marca).
 * **Creation**: [imagens da marca](/desenvolvimento/marca.md) — `bin/marca` gera logos, ícones, favicon e og:image a partir das bases em `design/marca/`; a horizontal (com e sem slogan) passa a usar o símbolo como "T". Também [frontend](/infraestrutura/frontend.md#marca).
 

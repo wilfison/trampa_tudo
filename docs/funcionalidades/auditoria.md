@@ -5,8 +5,8 @@ description: Tabela audit_events que registra quem fez o quê e quando nas açõ
 resource: ../../app/models/audit_event.rb
 tags: [admin, seguranca, lgpd]
 generated:
-  by: claude-code/claude-fable-5-2
-  at: 2026-11-27T23:30:00Z
+  by: claude-code/claude-opus-5-5
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../app/models/audit_event.rb
   - resource: ../../app/controllers/admin/audit_events_controller.rb
@@ -58,6 +58,7 @@ Ação nova de admin ou de segurança da conta: acrescente a chave em `ACTIONS`,
 | `session.create` | `start_new_session_for` (`Authentication`) | login e o primeiro acesso do cadastro |
 | `password.reset` | `PasswordsController#update` | |
 | `account.email_change` | `ProfilesController` | `from`, `to` |
+| `identity.link`, `identity.unlink` | `User#link_google_account` (login com senha ou perfil), `GoogleIdentitiesController#destroy` | vínculo com o [Google](login-com-google.md) |
 | `account.destroy` | `ProfilesController#destroy` | sem autor, sem nome e sem IP: só o id da conta; se havia vaga encerrada pela moderação, `moderated_job_postings` e `reports` |
 
 Ficam de fora a tentativa de login que falha e as ações comuns (publicar vaga, candidatar-se), que as próprias tabelas já registram.

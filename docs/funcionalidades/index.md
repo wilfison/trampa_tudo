@@ -4,6 +4,7 @@ Fluxos do app que atravessam mais de um model ou controller.
 
 * [Rotas](rotas.md) - Mapa das URLs em português do app, com o controller e quem pode acessar cada uma.
 * [Autenticação, cadastro e senha](autenticacao.md) - Login por e-mail e senha com sessão em cookie assinado, cadastro próprio, redefinição de senha e troca de e-mail com a senha atual.
+* [Login com Google](login-com-google.md) - Entrar, criar conta e vincular a conta do Google pelo OmniAuth; a conta é reconhecida pelo uid, nunca pelo e-mail, e vincular a uma conta existente sempre pede a senha dela.
 * [Verificação de e-mail por código](verificacao-de-email.md) - Código de 6 dígitos enviado por e-mail, guardado como HMAC, válido por 15 minutos e com 5 tentativas.
 * [Gate de perfil completo (RequiresCompleteProfile)](perfil-completo.md) - Exige e-mail confirmado e celular para publicar vaga e se candidatar, leva ao passo que falta e volta à página original.
 * [Limites de uso (rate_limit)](limites-de-uso.md) - Limites do rate_limit do Rails por ação, por IP ou por usuário, guardados no cache; em test só contam dentro de with_rate_limit_counting.

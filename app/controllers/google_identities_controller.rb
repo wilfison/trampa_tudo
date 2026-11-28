@@ -13,6 +13,10 @@ class GoogleIdentitiesController < ApplicationController
     if Current.user.google_identity
       clear_pending_google_account
       redirect_to edit_profile_path, alert: "Sua conta já está vinculada a outra conta do Google."
+    elsif @google_account.user_with_same_email.then { it && it != Current.user }
+      # Repete a checagem do callback: alguém pode ter criado a conta com o e-mail nesse meio-tempo.
+      clear_pending_google_account
+      redirect_to edit_profile_path, alert: "Esta conta do Google usa o e-mail de outra conta do Trampa Tudo."
     elsif !Current.user.authenticate(params[:current_password].to_s)
       flash.now[:alert] = "Senha atual está incorreta."
       render :new, status: :unprocessable_content

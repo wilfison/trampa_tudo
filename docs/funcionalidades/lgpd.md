@@ -6,7 +6,7 @@ resource: ../../app/controllers/legal_controller.rb
 tags: [conta, lgpd]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T22:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../app/controllers/legal_controller.rb
   - resource: ../../app/views/legal/
@@ -24,21 +24,23 @@ Três peças: os textos legais (`/termos` e `/privacidade`), o aceite deles no c
 
 - `LegalController#terms` e `#privacy`, com `allow_unauthenticated_access`; o texto fica direto na view HAML (`app/views/legal/`), sem banco.
 - O rodapé do layout leva às duas páginas em todas as telas.
+- A política diz o que vem do Google no login (nome, e-mail e o identificador da conta, nunca a senha do Google) e que o vínculo entra nos registros de acesso de 6 meses.
 - Mudou o texto: atualize a data de "Última atualização" no `page_header` da página.
 
 # Aceite no cadastro
 
 - O checkbox `terms_of_service` do cadastro é obrigatório (`required` no HTML e validação no model). Os links do rótulo abrem em outra aba, para não perder o formulário.
-- A validação `acceptance` roda só no contexto `:registration` (`@user.save(context: :registration)` no `RegistrationsController`), com `allow_nil: false`: um pedido sem a chave também é barrado.
+- A validação `acceptance` roda só nos contextos `:registration` (`@user.save(context: :registration)` no `RegistrationsController`) e `:google_registration` (a tela "Concluir cadastro" do [login com Google](login-com-google.md)), com `allow_nil: false`: um pedido sem a chave também é barrado.
 - O `before_create` grava `users.terms_accepted_at` quando o aceite veio.
 - Contas criadas fora do cadastro (fixtures, seed, `dev:usuario`) e as que existiam antes dos termos ficam com `terms_accepted_at` nulo. Ninguém é obrigado a aceitar de novo no login.
 
 # Exclusão da conta
 
 - Seção "Excluir conta" no fim de `/perfil`, num form próprio (`DELETE /perfil`, `ProfilesController#destroy`), fora do form do perfil, porque form aninhado é HTML inválido.
-- Pede a senha atual, como a troca de e-mail, e tem `data-turbo-confirm` no botão. Senha errada volta ao perfil com alerta e não apaga nada.
+- Pede a senha atual, como a troca de e-mail, e tem `data-turbo-confirm` no botão. Senha errada volta ao perfil com alerta e não apaga nada. A conta sem senha (criada pelo Google) vê só o aviso para definir uma senha antes ([conta sem senha](autenticacao.md#conta-sem-senha)).
 - Tem [limite de uso](limites-de-uso.md) próprio (`name: "destroy"`): 10 tentativas em 3 minutos por usuário, sem dividir o contador com a edição do perfil.
 - Chama `@user.destroy!` e só depois apaga o cookie: se a exclusão falhar, a pessoa continua logada. Os `dependent: :destroy` do `User` apagam:
+  - os vínculos com o Google (`identities`);
   - as sessões (cada uma guarda IP e navegador; fora da exclusão da conta, somem ao sair ou depois de 30 dias sem uso, como diz a política de privacidade);
   - as [vagas](../dominio/vaga.md), e com elas as candidaturas que receberam (`dependent: :delete_all` em `JobPosting`);
   - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar;

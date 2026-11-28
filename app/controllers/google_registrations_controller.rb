@@ -50,9 +50,15 @@ class GoogleRegistrationsController < ApplicationController
       @user.errors.of_kind?(:email_address, :taken) || @user.errors.include?(:identities)
     end
 
-    # Os dados do Google ficam na sessão: entrar com a senha da conta do e-mail vincula o Google.
+    # Conta do Google já vinculada (outra aba): é só entrar com o Google. E-mail já usado: os dados
+    # ficam na sessão, e entrar com a senha da conta desse e-mail vincula o Google.
     def redirect_to_existing_account
-      redirect_to new_session_path(email_address: @google_account.email),
-                  alert: "Já existe uma conta com este e-mail ou com esta conta do Google. Entre na sua conta."
+      if @google_account.identity
+        clear_pending_google_account
+        redirect_to new_session_path, alert: "Esta conta do Google já tem conta no Trampa Tudo. Entre com o Google."
+      else
+        redirect_to new_session_path(email_address: @google_account.email),
+                    alert: "Já existe uma conta com este e-mail. Entre com a sua senha para vincular o Google."
+      end
     end
 end
