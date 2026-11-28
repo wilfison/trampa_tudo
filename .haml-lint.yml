@@ -4,3 +4,8 @@
 linters:
   LineLength:
     max: 120
+
+# Sem isso, no CI o haml-lint varre as gems instaladas em vendor/bundle.
+exclude:
+  - "vendor/**/*"
+  - "node_modules/**/*"
