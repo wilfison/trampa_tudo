@@ -8,7 +8,8 @@ module Authentication
 
   included do
     before_action :require_authentication
-    before_action :discard_pending_google_account_outside_flow
+    # Antes do require_authentication: o redirect dele para o login pararia a requisição antes do descarte.
+    prepend_before_action :discard_pending_google_account_outside_flow
     helper_method :authenticated?
   end
 

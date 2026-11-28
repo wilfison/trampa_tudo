@@ -47,7 +47,7 @@ Logado, a volta é o vínculo pedido no perfil e **nunca troca a conta logada**:
 
 # Dados pendentes
 
-O que voltou do Google e ainda não virou conta nem vínculo (`uid`, e-mail, nome e horário) fica só na sessão do Rails, em `session[:pending_google_account]` (cookie cifrado), nunca num campo de formulário. Vale 15 minutos (`GoogleAccount::PENDING_EXPIRES_IN`) e sai em todo login (`start_new_session_for`), ao sair e em qualquer GET fora do fluxo (`discard_pending_google_account_outside_flow`, no concern `Authentication`; o fluxo é login, senha esquecida, conclusão do cadastro, vínculo pelo perfil e textos legais): num computador compartilhado, não sobra para a próxima pessoa. O prefetch do Turbo (cabeçalho `X-Sec-Purpose: prefetch`, ao passar o mouse num link) não conta como sair.
+O que voltou do Google e ainda não virou conta nem vínculo (`uid`, e-mail, nome e horário) fica só na sessão do Rails, em `session[:pending_google_account]` (cookie cifrado), nunca num campo de formulário. Vale 15 minutos (`GoogleAccount::PENDING_EXPIRES_IN`) e sai em todo login (`start_new_session_for`), ao sair e em qualquer GET fora do fluxo (`discard_pending_google_account_outside_flow`, no concern `Authentication`, antes do `require_authentication`, para valer também nas páginas que exigem login; o fluxo é login, senha esquecida, conclusão do cadastro, vínculo pelo perfil e textos legais): num computador compartilhado, não sobra para a próxima pessoa. O prefetch do Turbo (cabeçalho `X-Sec-Purpose: prefetch`, ao passar o mouse num link) não conta como sair.
 
 # Criar a conta
 
@@ -55,7 +55,7 @@ O que voltou do Google e ainda não virou conta nem vínculo (`uid`, e-mail, nom
 
 # Vincular e desvincular
 
-- **Pelo login com senha** (`SessionsController#create`): se os dados pendentes têm o mesmo e-mail da conta que entrou, `User#link_google_account` cria a `Identity` antes da sessão; entrar em outra conta não vincula.
+- **Pelo login com senha** (`SessionsController#create`): se os dados pendentes têm o mesmo e-mail da conta que entrou, `User#link_google_account` cria a `Identity` antes da sessão; entrar em outra conta não vincula. Quem não lembra a senha redefine e vincula depois pelo perfil: os dados pendentes vencem em 15 minutos e não acompanham o link do e-mail, que pode abrir em outro navegador.
 - **Pelo perfil** (`GoogleIdentitiesController`): vincular pede a senha atual, porque uma sessão roubada ligaria o Google de quem a roubou e manteria o acesso. Aceita conta do Google com e-mail diferente do da conta (o e-mail da conta não muda).
 - Vincular com o mesmo e-mail marca o e-mail da conta como confirmado, se ainda não estava.
 - **Desvincular** (`DELETE /perfil/google`) não pede senha, mas só vale para conta com senha (`can_unlink_identity?`), conferido na tela e no servidor: sem senha, o Google é a única forma de entrar.
