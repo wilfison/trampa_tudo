@@ -1,0 +1,39 @@
+.row.justify-content-center
+  .col-md-8.col-lg-6
+    = ui.page_header(title: "Concluir cadastro", icon: "person-check",
+                     subtitle: "Falta pouco: confira seus dados para criar a conta com o Google.")
+
+    = form_with model: @user, url: google_registration_path do |form|
+      = render "shared/form_errors", record: @user
+
+      = ui.section(title: "Seus dados") do
+        .mb-3
+          .form-label E-mail
+          .form-control-plaintext.py-0= @google_account.email
+          .form-text Confirmado pelo Google. Você entra com esta conta do Google, sem senha.
+        .mb-3
+          = form.label :name, class: "form-label"
+          = form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 100,
+                            class: "form-control"
+        .mb-3
+          = form.label :locality_id, class: "form-label"
+          = locality_select(form)
+        .mb-0
+          = form.label :phone, class: "form-label"
+          = form.telephone_field :phone, value: phone_field_value(@user), autocomplete: "tel-national",
+                                 placeholder: "(93) 99999-9999",
+                                 class: "form-control", aria: { describedby: "phone-help" }
+          .form-text#phone-help Opcional por enquanto. Celular com DDD.
+
+      .form-check.mb-3
+        -# Os links abrem em outra aba para não perder o que já foi digitado.
+        = form.check_box :terms_of_service, required: true, class: "form-check-input"
+        = form.label :terms_of_service, class: "form-check-label" do
+          Li e aceito os
+          = link_to "termos de uso", terms_path, target: "_blank", rel: "noopener"
+          e a
+          = succeed "." do
+            = link_to "política de privacidade", privacy_path, target: "_blank", rel: "noopener"
+
+      = ui.button "Criar conta", variant: :primary, type: :submit, class: "w-100",
+                                 data: { turbo_submits_with: "Criando..." }

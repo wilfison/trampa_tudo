@@ -95,6 +95,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id].blank?
   end
 
+  test "entrar com a senha apaga os dados do Google pendentes de outra pessoa" do
+    mock_google(email: "outra@gmail.com")
+    sign_in_with_google
+    assert session[:pending_google_account].present?
+
+    post session_path, params: { email_address: "joao@example.com", password: "password" }
+
+    assert_nil session[:pending_google_account]
+    assert_not users(:joao).google_identity
+  end
+
   test "conta suspensa não entra" do
     post session_path, params: { email_address: "paulo@example.com", password: "password" }
 

@@ -52,8 +52,25 @@ module Authentication
       session.delete(:return_to_after_authenticating) || root_url
     end
 
+    # Conta do Google que voltou do login e ainda não virou conta nem vínculo. Fica só
+    # na sessão do Rails (cookie cifrado), nunca num campo do formulário.
+    def store_pending_google_account(google_account)
+      session[:pending_google_account] = google_account.to_session
+    end
+
+    def pending_google_account
+      GoogleAccount.from_session(session[:pending_google_account])
+    end
+
+    def clear_pending_google_account
+      session.delete(:pending_google_account)
+    end
+
+    # Os dados do Google pendentes saem em todo login: no computador compartilhado,
+    # não podem ficar para a próxima pessoa que entrar.
     def start_new_session_for(user)
       clear_profile_completion_return
+      clear_pending_google_account
       AuditEvent.record("session.create", subject: user, actor: user) do
         user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip)
       end.tap do |session|
@@ -64,6 +81,7 @@ module Authentication
 
     def terminate_session
       clear_profile_completion_return
+      clear_pending_google_account
       Current.session.destroy
       cookies.delete(:session_id)
     end

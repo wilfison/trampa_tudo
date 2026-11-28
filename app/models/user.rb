@@ -49,16 +49,17 @@ class User < ApplicationRecord
   validates :password, confirmation: true, allow_nil: true
   # Na criação: seed ou rake task que esqueça a senha não cria conta sem forma
   # de entrar. Só a conta criada já com o vínculo do Google nasce sem senha.
-  validate :password_present, on: :create
+  # :registration também: o cadastro salva com esse contexto, que pula as validações on: :create.
+  validate :password_present, on: %i[ create registration ]
   # O bcrypt ignora o que passa de 72 bytes: a senha longa seria cortada sem aviso.
   validate :password_within_bcrypt_limit
   # password = nil apaga o digest: a conta perderia a senha sem ninguém pedir.
   validate :password_not_removed
 
-  # Só o cadastro (save(context: :registration)) cobra o aceite: contas criadas
-  # antes dos termos, por seed ou por rake task ficam com terms_accepted_at nulo.
+  # Só o cadastro (por senha ou pelo Google) cobra o aceite: contas criadas antes
+  # dos termos, por seed ou por rake task ficam com terms_accepted_at nulo.
   attribute :terms_of_service, :boolean
-  validates :terms_of_service, acceptance: { allow_nil: false }, on: :registration
+  validates :terms_of_service, acceptance: { allow_nil: false }, on: %i[ registration google_registration ]
   before_create -> { self.terms_accepted_at = Time.current }, if: :terms_of_service
 
   def suspended?

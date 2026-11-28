@@ -78,6 +78,18 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "sem senha não cria a conta" do
+    assert_no_difference -> { User.count } do
+      post registration_path, params: { user: {
+        name: "Ana Paula", email_address: "ana@example.com", password: "", password_confirmation: "",
+        locality_id: localities(:sede).id, terms_of_service: "1"
+      } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "input.is-invalid[name='user[password]']"
+  end
+
   test "com dados inválidos mostra os erros" do
     assert_no_difference -> { User.count } do
       post registration_path, params: { user: {
