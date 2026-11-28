@@ -133,3 +133,20 @@ pt-BR:
         hibrido: Híbrido
   invisible_captcha:
     sentence_for_humans: "Se você é uma pessoa, deixe este campo em branco"
+  # Tempo abreviado da tela do solid_errors (/admin/erros), que só traz estas chaves em inglês.
+  datetime:
+    distance_in_words:
+      short:
+        about_x_hours: { one: "~%{count}h", other: "~%{count}h" }
+        about_x_months: { one: "~%{count}me", other: "~%{count}me" }
+        about_x_years: { one: "~%{count}a", other: "~%{count}a" }
+        almost_x_years: { one: "~%{count}a", other: "~%{count}a" }
+        half_a_minute: "30s"
+        less_than_x_seconds: { one: "<%{count}s", other: "<%{count}s" }
+        less_than_x_minutes: { one: "<1min", other: "<%{count}min" }
+        over_x_years: { one: ">%{count}a", other: ">%{count}a" }
+        x_seconds: { one: "%{count}s", other: "%{count}s" }
+        x_minutes: { one: "%{count}min", other: "%{count}min" }
+        x_days: { one: "%{count}d", other: "%{count}d" }
+        x_months: { one: "%{count}me", other: "%{count}me" }
+        x_years: { one: "%{count}a", other: "%{count}a" }

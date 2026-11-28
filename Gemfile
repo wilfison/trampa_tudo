@@ -52,6 +52,10 @@ gem "image_processing", "~> 1.2"
 # [https://github.com/markets/invisible_captcha]
 gem "invisible_captcha", "~> 2.3"
 
+# Guarda no banco as exceções de requisição e de job, com tela de consulta em /admin/erros
+# [https://github.com/fractaledmind/solid_errors]
+gem "solid_errors", "~> 0.9"
+
 group :development, :test do
   # Load environment variables from .env files [https://github.com/bkeepers/dotenv]
   gem "dotenv", "~> 3.2"

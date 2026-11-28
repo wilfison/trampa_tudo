@@ -23,8 +23,9 @@ Todo controller do painel herda de `Admin::BaseController`, que levanta `Routing
 O `Admin::BaseController` usa `layout "admin"` (`app/views/layouts/admin.html.haml`), separado do público: barra do topo com a marca e o badge "Admin", o menu de tema e o menu do usuário (os mesmos partials `layouts/_color_mode_menu` e `layouts/_user_menu` do site), e a sidebar `admin/shared/_sidebar`. O `<head>` é o partial `layouts/_head`, comum aos dois layouts. Não há navegação inferior, rodapé público nem alerta de perfil pendente.
 
 - A sidebar é um `offcanvas-md` do Bootstrap: fixa à esquerda do `md` para cima e, no celular, gaveta aberta pelo botão do topo.
-- Itens: Início, Vagas, Denúncias, Usuários, Categorias e "Voltar ao site". O item ativo sai do `controller_name` (`admin_sidebar_link`, em `AdminHelper`): a tela da vaga marca "Vagas".
+- Itens: Início, Vagas, Denúncias, Usuários, Categorias, Erros e "Voltar ao site". O item ativo sai do `controller_name` (`admin_sidebar_link`, em `AdminHelper`): a tela da vaga marca "Vagas".
 - "Denúncias" mostra o badge com o número de vagas na fila (`admin_pending_reports_count`).
+- "Erros" mostra o badge com os erros ainda abertos (`admin_unresolved_errors_count`) e leva à [tela de erros](#erros), que tem layout próprio.
 - Cada tela tem o próprio `ui.page_header` (título "Vagas", "Usuários"...), e a aba do navegador termina em "· Admin".
 - Estilos em `parts/_admin.scss`.
 
@@ -114,6 +115,20 @@ A fila de [denúncias](../dominio/denuncia.md) fica em `Admin::ReportsController
 - A lista segue `Category.ordered` (a ordem da home) e mostra posição, URL e quantas vagas cada uma tem (todas, inclusive encerradas), com link para `/admin/vagas?category=slug`.
 - O form tem nome, slug (em branco, sai do nome; mudar quebra os links antigos de `/categorias/:slug` e `/vagas?category=`) e posição.
 - Remover só aparece para categoria sem vaga. A trava real é o `restrict_with_error`: com vaga, o `destroy` volta com alert.
+
+# Erros
+
+`/admin/erros` é a tela da gem `solid_errors`, que grava no banco as exceções não tratadas de requisição e de job (pelo error reporter do Rails) e junta as repetidas num erro só, com uma ocorrência por vez que acontece.
+
+- **Acesso:** a engine é montada em `config/routes.rb` e o controller dela herda do `Admin::BaseController` (`config.solid_errors.base_controller_class`, em `config/application.rb`): quem não é admin recebe 404. Sem essa linha a gem deixa a tela aberta.
+- **Tela:** lista de abertos e resolvidos, detalhe com o backtrace, "Resolve" e apagar o resolvido. É em inglês, com visual da própria gem; o `<style>` e o `<script>` inline dela levam o nonce da [CSP](../infraestrutura/frontend.md#content-security-policy). O tempo abreviado ("1min") vem de `datetime.distance_in_words.short` no `pt-BR.yml`.
+- **O que é gravado:** classe, mensagem, backtrace e o contexto (`Controller#action`, ou classe, id e fila do job). Parâmetros do pedido e argumentos de job ficam de fora (`record_params` e `record_arguments` desligados), e a gem não grava IP nem navegador. A mensagem da exceção pode conter dado do registro envolvido.
+- **Não é gravado:** 404 e pedidos malformados (`RecordNotFound`, `RoutingError`, `BadRequest`, token CSRF inválido e outros da lista fixa da gem).
+- **Limpeza:** ocorrências de erro resolvido saem depois de 30 dias (`destroy_after`); erro aberto fica até alguém resolver. A gem só faz essa faxina a cada 100 ocorrências gravadas, então em production o `ClearResolvedErrorsJob` (`config/recurring.yml`) repete a mesma regra todo dia.
+- **Limite conhecido:** as tabelas ficam no banco principal, na mesma conexão do pedido. Erro reportado dentro de uma transação que depois é desfeita some junto com ela; a gem sugere um banco separado por isso.
+- **Aviso por e-mail:** só em production e só com `TT_ERRORS_EMAIL_TO` definido ([configuração](../infraestrutura/configuracao.md)); avisa em erro novo ou reaberto, não a cada ocorrência.
+- **Tabelas:** `solid_errors` e `solid_errors_occurrences`, no banco principal (a gem sugere um banco separado; a migration copia o schema dela).
+- Teste: `test/integration/solid_errors_test.rb`.
 
 # Efeitos da suspensão
 

@@ -22,6 +22,22 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_id]
   end
 
+  test "create sem parâmetros volta ao login em vez de dar erro" do
+    post session_path
+
+    assert_redirected_to new_session_path
+    assert_equal "E-mail ou senha incorretos.", flash[:alert]
+  end
+
+  test "create com e-mail em formato de hash ou com byte nulo volta ao login" do
+    post session_path, params: { email_address: { a: "b" }, password: "x" }
+    assert_redirected_to new_session_path
+
+    post session_path, params: { email_address: "ma\0ria@example.com", password: "x\0" }
+    assert_response :redirect
+    assert_equal "E-mail ou senha incorretos.", flash[:alert]
+  end
+
   test "layout mostra o menu do usuário logado" do
     sign_in_as(@user)
 

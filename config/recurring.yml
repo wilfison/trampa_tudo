@@ -13,6 +13,9 @@ production:
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
+  clear_resolved_errors:
+    class: ClearResolvedErrorsJob
+    schedule: every day at 4:30am
   clear_expired_sessions:
     command: "Session.expired.delete_all"
     schedule: every day at 4am

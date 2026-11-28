@@ -4,6 +4,10 @@ module AdminHelper
     @admin_pending_reports_count ||= Report.queued.distinct.count(:job_posting_id)
   end
 
+  def admin_unresolved_errors_count
+    @admin_unresolved_errors_count ||= SolidErrors::Error.unresolved.count
+  end
+
   # controllers: os que marcam o item como ativo.
   def admin_sidebar_link(label, path, icon:, controllers:, badge: nil)
     current = controllers.include?(controller_name)

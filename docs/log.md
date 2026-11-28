@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-27
+* **Update**: [admin](/funcionalidades/admin.md#erros) ganhou a tela de erros (`solid_errors` em `/admin/erros`); [rotas](/funcionalidades/rotas.md) e [configuração](/infraestrutura/configuracao.md) (`TT_ERRORS_EMAIL_TO`).
 * **Update**: [autenticação](/funcionalidades/autenticacao.md) ganhou o campo-isca do cadastro (`invisible_captcha`).
 * **Update**: [limites de uso](/funcionalidades/limites-de-uso.md) (limite de login por conta, além do por IP) e [LGPD](/funcionalidades/lgpd.md) (prazo dos dados de acesso da sessão, agora na política de privacidade).
 * **Update**: endurecimento de segurança — [autenticação](/funcionalidades/autenticacao.md) (sessão vence em 30 dias sem uso, `Session.resumable`, limpeza diária), [frontend](/infraestrutura/frontend.md#content-security-policy) (Content Security Policy com nonce por sessão), [deploy](/infraestrutura/deploy.md) (HTTPS forçado em production) e [limites de uso](/funcionalidades/limites-de-uso.md) (contador próprio do reenvio do código).

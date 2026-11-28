@@ -26,6 +26,9 @@ Rails.application.routes.draw do
   get "minhas-vagas", to: "my_job_postings#index", as: :my_job_postings
   get "minhas-candidaturas", to: "my_job_applications#index", as: :my_job_applications
 
+  # Protegida pelo Admin::BaseController (config.solid_errors.base_controller_class).
+  mount SolidErrors::Engine, at: "/admin/erros"
+
   namespace :admin do
     root "dashboard#show"
     resources :job_postings, only: %i[ index show destroy ], path: "vagas" do

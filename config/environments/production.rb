@@ -64,6 +64,13 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: AppConfig.fetch("TT_APP_HOST", :app, :host), protocol: "https" }
   config.action_mailer.default_options = { from: AppConfig.fetch("TT_MAILER_FROM", :mailer, :from) }
 
+  # Aviso de erro novo ou reaberto (solid_errors), só se houver destinatário configurado.
+  errors_email_to = AppConfig.fetch_with_default("TT_ERRORS_EMAIL_TO", :errors, :email_to, default: nil)
+  config.solid_errors.send_emails = errors_email_to.present?
+  config.solid_errors.email_to = errors_email_to
+  config.solid_errors.email_from = AppConfig.fetch("TT_MAILER_FROM", :mailer, :from)
+  config.solid_errors.email_every_occurrence = false
+
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {
   #   user_name: Rails.application.credentials.dig(:smtp, :user_name),

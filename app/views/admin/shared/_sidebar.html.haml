@@ -13,5 +13,8 @@
                            badge: (ui.badge(pending.to_s, variant: :danger) if pending.positive?)
       = admin_sidebar_link "Usuários", admin_users_path, icon: "people", controllers: %w[ users ]
       = admin_sidebar_link "Categorias", admin_categories_path, icon: "tags", controllers: %w[ categories ]
+      - unresolved = admin_unresolved_errors_count
+      = admin_sidebar_link "Erros", solid_errors.root_path, icon: "bug", controllers: [],
+                           badge: (ui.badge(unresolved.to_s, variant: :danger) if unresolved.positive?)
       %hr.my-2
       = admin_sidebar_link "Voltar ao site", root_path, icon: "box-arrow-left", controllers: []

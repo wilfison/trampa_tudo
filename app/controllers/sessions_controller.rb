@@ -12,7 +12,7 @@ class SessionsController < ApplicationController
   end
 
   def create
-    user = User.authenticate_by(params.permit(:email_address, :password))
+    user = User.authenticate_by(email_address: credential(:email_address), password: credential(:password))
 
     if user&.suspended?
       redirect_to new_session_path, alert: "Esta conta está suspensa."
@@ -20,7 +20,7 @@ class SessionsController < ApplicationController
       start_new_session_for user
       redirect_to after_authentication_url, notice: "Olá, #{user.name}!"
     else
-      redirect_to new_session_path(email_address: params[:email_address]), alert: "E-mail ou senha incorretos."
+      redirect_to new_session_path(email_address: credential(:email_address).presence), alert: "E-mail ou senha incorretos."
     end
   end
 
@@ -28,4 +28,12 @@ class SessionsController < ApplicationController
     terminate_session
     redirect_to root_path, status: :see_other, notice: "Você saiu da sua conta."
   end
+
+  private
+    # Sempre String: sem o parâmetro o authenticate_by levanta ArgumentError, com hash o redirect
+    # levanta UnfilteredParameters e com byte nulo o Postgres recusa a consulta. Tudo daria 500.
+    def credential(name)
+      value = params[name]
+      value.is_a?(String) ? value.delete("\0") : ""
+    end
 end
