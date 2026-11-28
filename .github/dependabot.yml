@@ -1,12 +1,74 @@
 version: 2
 updates:
-- package-ecosystem: bundler
-  directory: "/"
-  schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
-- package-ecosystem: github-actions
-  directory: "/"
-  schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # Rails sobe por patch em PR isolado para ler o changelog sem o ruído das
+      # demais gems.
+      rails:
+        patterns:
+          - "rails"
+      # Patch e minor juntos num PR só: cada merge separado deixava os seguintes em
+      # conflito de lockfile e exigia rebase do dependabot. Major fica fora do grupo
+      # porque é o único bump que merece leitura individual.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Rails sobe só por patch; major e minor são manuais.
+      - dependency-name: "rails"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # Majors que precisam subir em par (peer dependency). Minor e patch desses
+      # pacotes caem no grupo geral abaixo.
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "prettier"
+        update-types:
+          - "major"
+      bootstrap:
+        patterns:
+          - "bootstrap"
+          - "@popperjs/core"
+        update-types:
+          - "major"
+      postcss:
+        patterns:
+          - "postcss"
+          - "postcss-cli"
+          - "autoprefixer"
+        update-types:
+          - "major"
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
