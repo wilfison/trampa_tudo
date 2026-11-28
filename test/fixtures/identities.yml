@@ -1,0 +1,9 @@
+rita_google:
+  user: rita
+  provider: google_oauth2
+  uid: "100000000000000000001"
+
+maria_google:
+  user: maria
+  provider: google_oauth2
+  uid: "100000000000000000002"

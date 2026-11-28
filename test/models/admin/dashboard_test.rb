@@ -10,7 +10,7 @@ class Admin::DashboardTest < ActiveSupport::TestCase
   end
 
   test "conta as contas ativas, suspensas e as ativas sem e-mail confirmado" do
-    assert_equal({ active: 5, suspended: 1, unverified: 1 }, @dashboard.user_counts)
+    assert_equal({ active: 6, suspended: 1, unverified: 1 }, @dashboard.user_counts)
   end
 
   test "conta o que entrou nos últimos 7 e 30 dias" do

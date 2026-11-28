@@ -17,6 +17,7 @@ class User < ApplicationRecord
   end
 
   has_many :sessions, dependent: :destroy
+  has_many :identities, dependent: :destroy
   has_many :job_postings, dependent: :destroy
   has_many :job_applications, dependent: :destroy
   has_many :reports, dependent: :delete_all
@@ -46,8 +47,9 @@ class User < ApplicationRecord
   validates :bio, length: { maximum: BIO_MAX_LENGTH }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
   validates :password, confirmation: true, allow_nil: true
-  # Na criação: seed ou rake task que esqueça a senha não cria conta sem forma de entrar.
-  validates :password, presence: true, on: :create
+  # Na criação: seed ou rake task que esqueça a senha não cria conta sem forma
+  # de entrar. Só a conta criada já com o vínculo do Google nasce sem senha.
+  validate :password_present, on: :create
   # O bcrypt ignora o que passa de 72 bytes: a senha longa seria cortada sem aviso.
   validate :password_within_bcrypt_limit
   # password = nil apaga o digest: a conta perderia a senha sem ninguém pedir.
@@ -82,6 +84,15 @@ class User < ApplicationRecord
     password_digest.present?
   end
 
+  def google_identity
+    identities.find { it.provider == Identity::GOOGLE }
+  end
+
+  # Sem senha, o Google é a única forma de entrar.
+  def can_unlink_identity?
+    google_identity.present? && password_set?
+  end
+
   # Sem digest, o has_secure_password responde na hora, e o tempo do login
   # revelaria quais e-mails são de conta sem senha. O bcrypt de mentira iguala.
   def authenticate_password(unencrypted_password)
@@ -108,6 +119,10 @@ class User < ApplicationRecord
       return if password.nil? || password.bytesize <= ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
 
       errors.add(:password, :password_too_long)
+    end
+
+    def password_present
+      errors.add(:password, :blank) unless password_set? || identities.any?
     end
 
     def password_not_removed

@@ -84,6 +84,32 @@ class UserTest < ActiveSupport::TestCase
     assert_includes user.errors[:password], "não pode ficar em branco"
   end
 
+  test "conta nova com o vínculo do Google pode nascer sem senha" do
+    user = build_user(password: nil, email_address: "nova@gmail.com")
+    user.identities.build(provider: Identity::GOOGLE, uid: "200")
+
+    assert user.save
+    assert_not user.password_set?
+    assert_equal "200", user.google_identity.uid
+    assert_not user.can_unlink_identity?
+  end
+
+  test "só conta com senha e com o Google vinculado pode desvincular" do
+    assert users(:maria).can_unlink_identity?
+    assert_nil users(:joao).google_identity
+    assert_not users(:joao).can_unlink_identity?
+  end
+
+  test "conta nova com o digest pronto não precisa da senha em claro" do
+    assert build_user(password: nil, password_digest: BCrypt::Password.create("segredo123")).valid?
+  end
+
+  test "excluir a conta apaga os vínculos" do
+    assert_difference -> { Identity.count }, -1 do
+      users(:rita).destroy!
+    end
+  end
+
   test "conta salva sem senha continua válida e não autentica" do
     user = users(:maria)
     user.update_columns(password_digest: nil)
