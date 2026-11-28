@@ -61,7 +61,8 @@ class OmniauthCallbacksController < ApplicationController
         store_pending_google_account google
         redirect_to new_session_path(email_address: google.email),
                     alert: "Já existe uma conta com este e-mail. Entre com a sua senha para vincular o Google. " \
-                           "Se não lembra a senha, use \"Esqueci minha senha\"."
+                           "Se não lembra a senha, use \"Esqueci minha senha\" e, depois de entrar, " \
+                           "vincule o Google no seu perfil."
       end
     end
 

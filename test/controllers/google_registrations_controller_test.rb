@@ -114,6 +114,11 @@ class GoogleRegistrationsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_nil session[:pending_google_account]
 
+    sign_in_with_google
+    get my_job_postings_path
+    assert_redirected_to new_session_path
+    assert_nil session[:pending_google_account]
+
     get new_google_registration_path
     assert_redirected_to new_session_path
   end
