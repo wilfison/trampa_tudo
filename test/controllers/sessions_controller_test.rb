@@ -83,6 +83,18 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "conta sem senha não entra por senha e recebe a mensagem genérica" do
+    @user.update_columns(password_digest: nil)
+
+    post session_path, params: { email_address: @user.email_address, password: "" }
+    assert_redirected_to new_session_path(email_address: @user.email_address)
+    assert_equal "E-mail ou senha incorretos.", flash[:alert]
+
+    post session_path, params: { email_address: @user.email_address, password: "password" }
+    assert_equal "E-mail ou senha incorretos.", flash[:alert]
+    assert cookies[:session_id].blank?
+  end
+
   test "conta suspensa não entra" do
     post session_path, params: { email_address: "paulo@example.com", password: "password" }
 

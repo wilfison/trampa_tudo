@@ -77,6 +77,42 @@ class UserTest < ActiveSupport::TestCase
     assert build_user(password: "12345678").valid?
   end
 
+  test "a conta nova exige senha" do
+    user = build_user(password: nil)
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "não pode ficar em branco"
+  end
+
+  test "conta salva sem senha continua válida e não autentica" do
+    user = users(:maria)
+    user.update_columns(password_digest: nil)
+
+    assert_not user.password_set?
+    assert user.valid?
+    assert_not user.authenticate("password")
+    assert_nil User.authenticate_by(email_address: user.email_address, password: "password")
+  end
+
+  test "senha acima de 72 bytes e confirmação diferente são inválidas" do
+    user = build_user(password: "á" * 37)
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "é longa demais"
+
+    user = build_user(password: "segredo123", password_confirmation: "outra-senha")
+    assert_not user.valid?
+    assert user.errors[:password_confirmation].any?
+  end
+
+  test "não apaga a senha de quem já tem" do
+    user = users(:maria)
+    user.password = nil
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "não pode ficar em branco"
+  end
+
   test "localidade com usuários não pode ser apagada" do
     assert_not localities(:sede).destroy
   end
