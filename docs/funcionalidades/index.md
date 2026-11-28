@@ -8,4 +8,5 @@ Fluxos do app que atravessam mais de um model ou controller.
 * [Gate de perfil completo (RequiresCompleteProfile)](perfil-completo.md) - Exige e-mail confirmado e celular para publicar vaga e se candidatar, leva ao passo que falta e volta à página original.
 * [Limites de uso (rate_limit)](limites-de-uso.md) - Limites do rate_limit do Rails por ação, por IP ou por usuário, guardados no cache; em test só contam dentro de with_rate_limit_counting.
 * [LGPD básica (termos, privacidade e exclusão da conta)](lgpd.md) - Páginas públicas de termos de uso e política de privacidade, aceite obrigatório no cadastro e exclusão da própria conta com a senha atual.
+* [Trilha de auditoria (AuditEvent)](auditoria.md) - Tabela audit_events que registra quem fez o quê e quando nas ações de moderação e de conta, com tela só de leitura em /admin/auditoria.
 * [Painel de admin mínimo](admin.md) - Namespace /admin, invisível (404) para quem não é admin, para remover vagas e suspender ou reativar contas.

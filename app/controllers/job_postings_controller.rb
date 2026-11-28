@@ -64,7 +64,14 @@ class JobPostingsController < ApplicationController
   end
 
   def destroy
-    @job_posting.destroy!
+    if @job_posting.closed_by_admin?
+      # As denúncias somem com a vaga: fica o registro de que ela foi moderada e apagada pelo dono.
+      # Sem IP: o do usuário comum só fica nos eventos de conta, com prazo menor.
+      AuditEvent.record("job_posting.destroy_moderated", subject: @job_posting, ip_address: nil,
+                                                         reports: @job_posting.reports.count) { @job_posting.destroy! }
+    else
+      @job_posting.destroy!
+    end
     redirect_to root_path, notice: "Vaga excluída.", status: :see_other
   end
 

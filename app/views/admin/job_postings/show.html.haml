@@ -75,3 +75,5 @@
           = link_to pluralize(@author_job_postings_count, "vaga", plural: "vagas"),
                     admin_job_postings_path(user_id: author.id)
       = admin_user_suspension_button(author, size: :sm)
+
+    = render "admin/audit_events/history", audit_events: @audit_events

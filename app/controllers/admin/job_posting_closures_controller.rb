@@ -2,13 +2,15 @@ class Admin::JobPostingClosuresController < Admin::BaseController
   before_action :set_job_posting
 
   def create
-    @job_posting.close!(by_admin: true) unless @job_posting.closed_by_admin?
+    unless @job_posting.closed_by_admin?
+      AuditEvent.record("job_posting.close_by_admin", subject: @job_posting) { @job_posting.close!(by_admin: true) }
+    end
     redirect_back_to_job_postings notice: "Vaga \"#{@job_posting.title}\" encerrada."
   end
 
   def destroy
     if @job_posting.closed_by_admin?
-      @job_posting.reopen!
+      AuditEvent.record("job_posting.reopen_by_admin", subject: @job_posting) { @job_posting.reopen! }
       redirect_back_to_job_postings notice: "Vaga \"#{@job_posting.title}\" reaberta."
     else
       redirect_back_to_job_postings alert: "A vaga não foi encerrada pela moderação."

@@ -12,12 +12,14 @@ class Admin::JobPostingsController < Admin::BaseController
     # Como Report.queued: a de conta suspensa fica fora da fila (reativar a devolve), mas o admin ainda a vê.
     @suspended_reports, @pending_reports = pending.partition { |report| report.user.suspended? }
     @author_job_postings_count = @job_posting.user.job_postings.count
+    @audit_events = AuditEvent.about(@job_posting).recent.includes(:actor).load
   end
 
   # Da tela da vaga, voltar para ela daria 404: vai para a lista.
   def destroy
     job_posting = JobPosting.find(params[:id])
-    job_posting.destroy!
+    AuditEvent.record("job_posting.remove", subject: job_posting, author_id: job_posting.user_id,
+                                             reports: job_posting.reports.count) { job_posting.destroy! }
     notice = "Vaga \"#{job_posting.title}\" removida."
 
     if params[:from] == "show"

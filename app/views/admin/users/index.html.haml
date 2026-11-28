@@ -31,6 +31,8 @@
                 = link_to pluralize(count, "vaga", plural: "vagas"), admin_job_postings_path(user_id: user.id)
               - else
                 nenhuma vaga
+              ·
+              = link_to "Histórico", admin_audit_events_path(user_id: user.id)
           = admin_user_suspension_button(user, size: :sm)
 - else
   = ui.card do

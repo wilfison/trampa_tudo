@@ -54,7 +54,9 @@ module Authentication
 
     def start_new_session_for(user)
       clear_profile_completion_return
-      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+      AuditEvent.record("session.create", subject: user, actor: user) do
+        user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip)
+      end.tap do |session|
         Current.session = session
         write_session_cookie(session)
       end

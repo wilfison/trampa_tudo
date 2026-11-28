@@ -18,7 +18,7 @@ class ProfilesController < ApplicationController
     clear_profile_completion_return if Current.user.profile_complete?
     @user.assign_attributes(profile_params)
 
-    if email_change_authorized? && @user.save
+    if email_change_authorized? && save_profile
       if @user.saved_change_to_email_address?
         after_email_change
         redirect_to email_verification_path, status: :see_other,
@@ -42,7 +42,9 @@ class ProfilesController < ApplicationController
   def destroy
     if @user.authenticate(params[:current_password].to_s)
       # A sessão atual cai na cascata; o cookie só sai depois que a exclusão deu certo.
-      @user.destroy!
+      AuditEvent.record("account.destroy", subject: @user, actor: nil, ip_address: nil, **moderated_job_postings) do
+        @user.destroy!
+      end
       clear_profile_completion_return
       cookies.delete(:session_id)
       redirect_to root_path, status: :see_other, notice: "Sua conta foi excluída."
@@ -60,6 +62,25 @@ class ProfilesController < ApplicationController
 
     def profile_params
       params.expect(user: %i[ name email_address phone locality_id bio ])
+    end
+
+    # A cascata apaga as vagas encerradas pela moderação e as denúncias delas: fica a contagem.
+    def moderated_job_postings
+      moderated = @user.job_postings.where(closed_by_admin: true)
+      return {} if moderated.none?
+
+      { moderated_job_postings: moderated.count, reports: Report.where(job_posting: moderated).count }
+    end
+
+    def save_profile
+      User.transaction do
+        @user.save.tap do |saved|
+          if saved && @user.saved_change_to_email_address?
+            AuditEvent.record("account.email_change", subject: @user, from: @user.email_address_before_last_save,
+                                                      to: @user.email_address)
+          end
+        end
+      end
     end
 
     def after_email_change

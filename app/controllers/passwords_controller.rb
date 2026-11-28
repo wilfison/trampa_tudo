@@ -24,8 +24,7 @@ class PasswordsController < ApplicationController
     # checagem, o update "daria certo" sem trocar a senha.
     if params[:password].blank?
       redirect_to edit_password_path(params[:token]), alert: "Informe a nova senha."
-    elsif @user.update(params.permit(:password, :password_confirmation))
-      @user.sessions.destroy_all
+    elsif reset_password
       redirect_to new_session_path, notice: "Senha redefinida. Entre com a nova senha."
     else
       redirect_to edit_password_path(params[:token]), alert: @user.errors.full_messages.to_sentence
@@ -33,6 +32,12 @@ class PasswordsController < ApplicationController
   end
 
   private
+    def reset_password
+      AuditEvent.record("password.reset", subject: @user, actor: @user) do
+        @user.update(params.permit(:password, :password_confirmation)) && @user.sessions.destroy_all
+      end
+    end
+
     def set_user_by_token
       @user = User.find_by_password_reset_token!(params[:token])
     rescue ActiveSupport::MessageVerifier::InvalidSignature

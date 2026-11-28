@@ -1,4 +1,10 @@
 module AdminHelper
+  AUDIT_METADATA_LABELS = {
+    "count" => "Denúncias revisadas", "reports" => "Denúncias", "author_id" => "Autor (id)", "from" => "De",
+    "to" => "Para", "name" => "Nome", "slug" => "Slug", "position" => "Posição",
+    "moderated_job_postings" => "Vagas encerradas pela moderação"
+  }.freeze
+
   # Vagas com denúncia na fila, para o badge da sidebar.
   def admin_pending_reports_count
     @admin_pending_reports_count ||= Report.queued.distinct.count(:job_posting_id)
@@ -55,6 +61,40 @@ module AdminHelper
       ui.button [ "Suspender", suffix ].compact.join(" "), url:, method: :post, variant: :danger, icon: "slash-circle", **options,
                              confirm: "Suspender a conta de #{user.name}? Ela sai do sistema e as vagas somem."
     end
+  end
+
+  def admin_audit_event_actor(event)
+    if event.actor
+      link_to event.actor.name, admin_audit_events_path(user_id: event.actor_id)
+    else
+      tag.span "Conta excluída", class: "text-body-secondary"
+    end
+  end
+
+  # O alvo pode ter sido apagado: sobra o rótulo copiado, ou só o id.
+  def admin_audit_event_subject(event)
+    # Evento da própria conta (login, troca de e-mail): o autor já diz quem é.
+    return if event.subject_type == "User" && event.subject_id == event.actor_id
+
+    label = event.subject_label || "##{event.subject_id}"
+    case event.subject
+    when JobPosting then link_to label, admin_job_posting_path(event.subject)
+    when User then link_to label, admin_audit_events_path(user_id: event.subject_id)
+    when nil then event.subject_id ? "#{label} (não existe mais)" : nil
+    else label
+    end
+  end
+
+  def admin_audit_event_details(event)
+    details = event.metadata.map do |key, value|
+      "#{AUDIT_METADATA_LABELS.fetch(key, key)}: #{value.is_a?(Array) ? value.join(' → ') : value}"
+    end
+    details << "IP #{event.ip_address}" if event.ip_address
+    details.join(" · ")
+  end
+
+  def admin_audit_action_options
+    AuditEvent::ACTIONS.map { |key, label| [ label, key ] }
   end
 
   def admin_user_state_options

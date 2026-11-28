@@ -5,13 +5,14 @@ class Admin::SuspensionsController < Admin::BaseController
     if @user.admin?
       redirect_back_to_users alert: "Não é possível suspender um admin."
     else
-      @user.suspend!
+      # Suspender de novo trocaria a data da suspensão e duplicaria o evento.
+      AuditEvent.record("user.suspend", subject: @user) { @user.suspend! } unless @user.suspended?
       redirect_back_to_users notice: "Conta de #{@user.name} suspensa."
     end
   end
 
   def destroy
-    @user.reactivate!
+    AuditEvent.record("user.reactivate", subject: @user) { @user.reactivate! } if @user.suspended?
     redirect_back_to_users notice: "Conta de #{@user.name} reativada."
   end
 

@@ -43,6 +43,7 @@ Três peças: os textos legais (`/termos` e `/privacidade`), o aceite deles no c
   - as [vagas](../dominio/vaga.md), e com elas as candidaturas que receberam (`dependent: :delete_all` em `JobPosting`);
   - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar;
   - as [denúncias](../dominio/denuncia.md) que a pessoa fez (`dependent: :delete_all`).
+- Antes da cascata, o `before_destroy` do `User` anonimiza a [trilha de auditoria](auditoria.md#retenção-e-lgpd): saem os eventos de conta da pessoa (login, senha, e-mail), e os demais ficam sem autor, IP e nome. O evento `account.destroy` guarda só o id da conta e a data.
 - A política de privacidade diz que a denúncia guarda motivo e detalhe e que só o admin vê quem denunciou.
 - Não há e-mail de confirmação nem prazo de arrependimento: a exclusão é imediata.
 - E-mail ainda na fila para a conta apagada (código de verificação, aviso de troca) é descartado: o `ApplicationMailer` faz `rescue_from ActiveJob::DeserializationError`, que o `MailDeliveryJob` repassa ao mailer.

@@ -19,6 +19,9 @@ class User < ApplicationRecord
   has_many :reports, dependent: :delete_all
   belongs_to :locality
 
+  # O ON DELETE da FK zeraria só o actor_id: o IP e o nome ficariam no evento.
+  before_destroy { AuditEvent.anonymize!(self) }
+
   normalizes :name, with: ->(name) { name.squish }
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone, with: ->(phone) { normalize_phone(phone) }

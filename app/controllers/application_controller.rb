@@ -1,4 +1,7 @@
 class ApplicationController < ActionController::Base
+  # Para a trilha de auditoria (AuditEvent.record).
+  before_action { Current.ip_address = request.remote_ip }
+
   include Authentication
   include RequiresCompleteProfile
   include Pagy::Method

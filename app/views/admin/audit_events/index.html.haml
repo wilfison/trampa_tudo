@@ -1,0 +1,40 @@
+- count = pluralize(@pagy.count, "registro", plural: "registros")
+= ui.page_header(title: "Auditoria", icon: "journal-text", tab_title: "Auditoria · Admin",
+                 subtitle: "#{count}, dos mais recentes aos mais antigos.")
+
+= form_with url: admin_audit_events_path, method: :get, class: "mb-3" do |form|
+  - if @user_id
+    = form.hidden_field :user_id, value: @user_id
+  .d-flex.flex-wrap.gap-2
+    = form.select :event, admin_audit_action_options, { include_blank: "Todas as ações", selected: @event },
+                  class: "form-select w-auto flex-grow-1", aria: { label: "Ação" }
+    = form.date_field :from, value: @from, class: "form-control w-auto", aria: { label: "A partir de" }
+    = form.date_field :to, value: @to, class: "form-control w-auto", aria: { label: "Até" }
+    = ui.button "Filtrar", type: :submit, icon: "funnel"
+
+- if @user_id
+  %p.small
+    Só os registros da conta
+    %strong= @filtered_user ? @filtered_user.name : "##{@user_id} (não existe mais)"
+    (como autora ou como alvo).
+    = link_to "Ver todos", admin_audit_events_path
+
+- if @audit_events.any?
+  = ui.card(body: false) do
+    .list-group.list-group-flush
+      - @audit_events.each do |event|
+        .list-group-item.py-3.admin-audit-event
+          .d-flex.flex-wrap.justify-content-between.gap-2
+            %div
+              %span.fw-semibold= admin_audit_event_actor(event)
+              = event.action_label.downcase_first
+              - if (subject = admin_audit_event_subject(event))
+                %span.fw-semibold= subject
+            %time.small.text-body-secondary{ datetime: event.created_at.iso8601 }= l(event.created_at, format: :long)
+          - if (details = admin_audit_event_details(event).presence)
+            .small.text-body-secondary.text-break= details
+- else
+  = ui.card do
+    %p.mb-0.text-body-secondary Nenhum registro encontrado.
+
+= ui.pagination(@pagy)

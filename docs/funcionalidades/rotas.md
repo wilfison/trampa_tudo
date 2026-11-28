@@ -40,6 +40,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/admin/denuncias`, `POST /admin/vagas/:id/denuncias/revisao` | `admin/reports#index`, `admin/report_reviews#create` | admin |
 | `/admin/categorias`, `/admin/categorias/nova`, `/admin/categorias/:slug/editar` | `admin/categories` (sem `show`) | admin |
 | `/admin/usuarios`, `/admin/usuarios/:id/suspensao` | `admin/users#index`, `admin/suspensions#create/destroy` | admin |
+| `/admin/auditoria` | `admin/audit_events#index` ([auditoria](auditoria.md)) | admin |
 | `/admin/erros` | engine `SolidErrors::Engine` ([erros](admin.md#erros)) | admin |
 | `/up` | `rails/health#show` | health check |
 

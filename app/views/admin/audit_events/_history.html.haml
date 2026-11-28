@@ -1,0 +1,12 @@
+= ui.card(title: "Histórico da moderação", class: "admin-job-posting-history") do
+  - if audit_events.any?
+    %ul.list-unstyled.mb-0.small
+      - audit_events.each do |event|
+        %li.border-start.border-3.ps-2.mb-2
+          %strong= admin_audit_event_actor(event)
+          = event.action_label.downcase_first
+          %span.text-body-secondary · #{l(event.created_at, format: :short)}
+          - if (details = admin_audit_event_details(event).presence)
+            .text-body-secondary.text-break= details
+  - else
+    %p.mb-0.text-body-secondary Nenhuma ação registrada.

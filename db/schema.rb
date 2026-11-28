@@ -10,10 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
+
+  create_table "audit_events", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.string "action", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.string "subject_label"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["action"], name: "index_audit_events_on_action"
+    t.index ["actor_id"], name: "index_audit_events_on_actor_id"
+    t.index ["created_at"], name: "index_audit_events_on_created_at"
+    t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject_type_and_subject_id"
+  end
 
   create_table "categories", force: :cascade do |t|
     t.string "name", null: false
@@ -145,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_130000) do
     t.index ["locality_id"], name: "index_users_on_locality_id"
   end
 
+  add_foreign_key "audit_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "job_applications", "job_postings"
   add_foreign_key "job_applications", "users"
   add_foreign_key "job_postings", "categories"

@@ -16,6 +16,9 @@ production:
   clear_resolved_errors:
     class: ClearResolvedErrorsJob
     schedule: every day at 4:30am
+  clear_expired_audit_events:
+    command: "AuditEvent.expired.delete_all"
+    schedule: every day at 4:15am
   clear_expired_sessions:
     command: "Session.expired.delete_all"
     schedule: every day at 4am

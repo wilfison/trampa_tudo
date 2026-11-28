@@ -37,6 +37,7 @@ Rails.application.routes.draw do
     end
     resources :reports, only: :index, path: "denuncias"
     resources :categories, except: :show, path: "categorias", path_names: { new: "nova", edit: "editar" }
+    resources :audit_events, only: :index, path: "auditoria"
     resources :users, only: :index, path: "usuarios" do
       resource :suspension, only: %i[ create destroy ], path: "suspensao"
     end

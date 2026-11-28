@@ -23,7 +23,7 @@ Todo controller do painel herda de `Admin::BaseController`, que levanta `Routing
 O `Admin::BaseController` usa `layout "admin"` (`app/views/layouts/admin.html.haml`), separado do público: barra do topo com a marca e o badge "Admin", o menu de tema e o menu do usuário (os mesmos partials `layouts/_color_mode_menu` e `layouts/_user_menu` do site), e a sidebar `admin/shared/_sidebar`. O `<head>` é o partial `layouts/_head`, comum aos dois layouts. Não há navegação inferior, rodapé público nem alerta de perfil pendente.
 
 - A sidebar é um `offcanvas-md` do Bootstrap: fixa à esquerda do `md` para cima e, no celular, gaveta aberta pelo botão do topo.
-- Itens: Início, Vagas, Denúncias, Usuários, Categorias, Erros e "Voltar ao site". O item ativo sai do `controller_name` (`admin_sidebar_link`, em `AdminHelper`): a tela da vaga marca "Vagas".
+- Itens: Início, Vagas, Denúncias, Usuários, Categorias, Auditoria, Erros e "Voltar ao site". O item ativo sai do `controller_name` (`admin_sidebar_link`, em `AdminHelper`): a tela da vaga marca "Vagas".
 - "Denúncias" mostra o badge com o número de vagas na fila (`admin_pending_reports_count`).
 - "Erros" mostra o badge com os erros ainda abertos (`admin_unresolved_errors_count`) e leva à [tela de erros](#erros), que tem layout próprio.
 - Cada tela tem o próprio `ui.page_header` (título "Vagas", "Usuários"...), e a aba do navegador termina em "· Admin".
@@ -47,6 +47,7 @@ O `Admin::BaseController` usa `layout "admin"` (`app/views/layouts/admin.html.ha
 - **Autor**: e-mail (confirmado ou não), celular, localidade, cadastro, estado da conta, link "N vagas" para `/admin/vagas?user_id=` e o botão de suspender ou reativar.
 - **Candidatos**: todos, inclusive de contas suspensas (com badge), com e-mail, celular, localidade, data e as tentativas de contato do autor (`contact_attempts_count`, `last_contact_attempt_at`).
 - **Denúncias**: pendentes, com "Resolver" e "Descartar" (`admin_report_review_buttons`, o mesmo da fila); as pendentes de contas suspensas, num grupo à parte e sem ação (fora da fila, como em `Report.queued`); e revisadas, com o resultado e a data.
+- **Histórico da moderação**: os eventos da [trilha de auditoria](auditoria.md) daquela vaga (quem encerrou, reabriu ou revisou as denúncias, e quando).
 
 A página pública da vaga não tem mais botão de moderação: para o admin, mostra só "Ver no admin".
 
@@ -72,6 +73,7 @@ bin/rails "admin:rebaixar[email]"   # admin: false
 | `POST /admin/vagas/:id/denuncias/revisao?outcome=` | resolve ou descarta as denúncias pendentes da vaga |
 | `/admin/categorias` (`admin/categories`, sem `show`; `nova`, `:slug/editar`) | lista, cria, edita e remove [categorias](#categorias) |
 | `/admin/usuarios?q=&state=` | lista as contas, mais recentes primeiro e 20 por página (o link de página mantém os parâmetros), com busca por nome ou e-mail (`User.search`) e filtro de estado: `active`, `suspended` ou `admin` (scopes `active`, `suspended`, `admins`; valor fora da lista mostra todas). Cada conta mostra quantas vagas tem, com link para `/admin/vagas?user_id=` |
+| `/admin/auditoria` | [trilha de auditoria](auditoria.md): quem fez o quê e quando, só leitura |
 | `POST /admin/usuarios/:id/suspensao` | suspende a conta |
 | `DELETE /admin/usuarios/:id/suspensao` | reativa a conta |
 

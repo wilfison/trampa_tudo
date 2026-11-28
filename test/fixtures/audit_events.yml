@@ -1,0 +1,42 @@
+encerrou_pedreiro:
+  actor: carla
+  action: job_posting.close_by_admin
+  subject: pedreiro (JobPosting)
+  subject_label: Ajudante de pedreiro
+  ip_address: 203.0.113.10
+  created_at: <%= 3.days.ago.to_fs(:db) %>
+
+reabriu_pedreiro:
+  actor: carla
+  action: job_posting.reopen_by_admin
+  subject: pedreiro (JobPosting)
+  subject_label: Ajudante de pedreiro
+  ip_address: 203.0.113.10
+  created_at: <%= 2.days.ago.to_fs(:db) %>
+
+suspendeu_paulo:
+  actor: carla
+  action: user.suspend
+  subject: paulo (User)
+  subject_label: Paulo Rocha
+  ip_address: 203.0.113.10
+  created_at: <%= 1.hour.ago.to_fs(:db) %>
+
+login_maria:
+  actor: maria
+  action: session.create
+  subject: maria (User)
+  subject_label: Maria Souza
+  ip_address: 198.51.100.7
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+
+# O alvo não existe mais: sobra o rótulo.
+removeu_vaga_apagada:
+  actor: carla
+  action: job_posting.remove
+  subject_type: JobPosting
+  subject_id: 999999
+  subject_label: Vaga de golpe
+  metadata: { author_id: 12, reports: 3 }
+  ip_address: 203.0.113.10
+  created_at: <%= 5.days.ago.to_fs(:db) %>

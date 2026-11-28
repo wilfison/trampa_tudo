@@ -43,6 +43,7 @@ Depois do cadastro, o app já loga a pessoa, manda o código de [verificação d
 
 - **Senha em branco na redefinição** é recusada à mão: o `has_secure_password` ignora senha vazia num update, e o update "daria certo" sem trocar nada.
 - **Trocar o e-mail pede a senha atual**: sem isso, uma sessão roubada trocaria o e-mail e depois redefiniria a senha. Ao trocar, o app avisa o endereço antigo (`EmailVerificationMailer.email_changed`), encerra as outras sessões, zera a verificação e manda um código para o novo endereço.
+- **Login, redefinição de senha, troca de e-mail e exclusão da conta** gravam um evento na [trilha de auditoria](auditoria.md), com data e IP, para investigar acesso indevido.
 - **Excluir a conta também pede a senha atual**, pelo mesmo motivo; detalhes em [LGPD](lgpd.md#exclusão-da-conta).
 - O link de redefinição expira no prazo padrão do Rails e deixa de valer se o e-mail mudar (ver [usuário](../dominio/usuario.md#token-de-redefinição-de-senha)).
 - **E-mail duplicado em corrida** (dois cadastros simultâneos, ou troca de e-mail no perfil): o índice único levanta `RecordNotUnique`, tratado como erro de validação `:taken`.
