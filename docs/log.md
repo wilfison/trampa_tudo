@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-27
+* **Update**: [limites de uso](/funcionalidades/limites-de-uso.md) (limite de login por conta, além do por IP) e [LGPD](/funcionalidades/lgpd.md) (prazo dos dados de acesso da sessão, agora na política de privacidade).
 * **Update**: endurecimento de segurança — [autenticação](/funcionalidades/autenticacao.md) (sessão vence em 30 dias sem uso, `Session.resumable`, limpeza diária), [frontend](/infraestrutura/frontend.md#content-security-policy) (Content Security Policy com nonce por sessão), [deploy](/infraestrutura/deploy.md) (HTTPS forçado em production) e [limites de uso](/funcionalidades/limites-de-uso.md) (contador próprio do reenvio do código).
 * **Update**: [admin](/funcionalidades/admin.md) ganhou layout próprio com sidebar, home com resumos (`Admin::Dashboard`) e a tela `/admin/vagas/:id` com autor, candidatos, denúncias e datas; os botões de moderação saíram da página pública da [vaga](/dominio/vaga.md). Também [rotas](/funcionalidades/rotas.md), [componentes de UI](/componentes-ui.md) (`ui.stat`) e [frontend](/infraestrutura/frontend.md).
 

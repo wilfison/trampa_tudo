@@ -39,7 +39,7 @@ Três peças: os textos legais (`/termos` e `/privacidade`), o aceite deles no c
 - Pede a senha atual, como a troca de e-mail, e tem `data-turbo-confirm` no botão. Senha errada volta ao perfil com alerta e não apaga nada.
 - Tem [limite de uso](limites-de-uso.md) próprio (`name: "destroy"`): 10 tentativas em 3 minutos por usuário, sem dividir o contador com a edição do perfil.
 - Chama `@user.destroy!` e só depois apaga o cookie: se a exclusão falhar, a pessoa continua logada. Os `dependent: :destroy` do `User` apagam:
-  - as sessões;
+  - as sessões (cada uma guarda IP e navegador; fora da exclusão da conta, somem ao sair ou depois de 30 dias sem uso, como diz a política de privacidade);
   - as [vagas](../dominio/vaga.md), e com elas as candidaturas que receberam (`dependent: :delete_all` em `JobPosting`);
   - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar;
   - as [denúncias](../dominio/denuncia.md) que a pessoa fez (`dependent: :delete_all`).

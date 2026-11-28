@@ -20,6 +20,7 @@ Todos os limites usam o `rate_limit` nativo do Rails, declarado no controller. S
 | Ação | Limite | Chave | Ao estourar |
 |---|---|---|---|
 | Login (`SessionsController#create`) | 10 em 3 min | IP | volta ao login com "Muitas tentativas…" |
+| Login na mesma conta (`name: "email"`) | 10 em 15 min | e-mail digitado (SHA-256, normalizado) | igual; segura o chute de senha vindo de muitos IPs. Conta as tentativas certas também, e quem erra de propósito trava o login do dono por até 15 min |
 | Cadastro (`RegistrationsController#create`) | 10 em 3 min | IP | volta ao cadastro |
 | Esqueci a senha (`PasswordsController#create`) | 10 em 3 min | IP | volta ao formulário |
 | Conferir código de e-mail | 10 em 3 min | usuário | volta à tela de confirmação |

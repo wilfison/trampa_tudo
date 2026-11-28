@@ -48,6 +48,25 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
   end
 
+  test "limita o login na mesma conta a 10 tentativas em 15 minutos, mesmo de IPs diferentes" do
+    with_rate_limit_counting do
+      10.times do |i|
+        post session_path, params: { email_address: " Maria@example.com", password: "errada" },
+                           env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
+      end
+      assert_equal "E-mail ou senha incorretos.", flash[:alert]
+
+      post session_path, params: { email_address: "maria@example.com", password: "password" },
+                         env: { "REMOTE_ADDR" => "203.0.113.99" }
+      assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
+      assert cookies[:session_id].blank?
+
+      post session_path, params: { email_address: users(:lucas).email_address, password: "password" },
+                         env: { "REMOTE_ADDR" => "203.0.113.99" }
+      assert cookies[:session_id].present?, "o limite de uma conta travou o login de outra"
+    end
+  end
+
   test "conta suspensa não entra" do
     post session_path, params: { email_address: "paulo@example.com", password: "password" }
 

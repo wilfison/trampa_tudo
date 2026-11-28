@@ -71,6 +71,14 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to email_verification_path
   end
 
+  test "o código não vai para o log" do
+    sign_in_as @user
+
+    post email_verification_path, params: { code: "123456" }
+
+    assert_equal "[FILTERED]", request.filtered_parameters["code"]
+  end
+
   test "errar o código não gasta o limite do reenvio" do
     sign_in_as @user
     @user.generate_email_verification_code!
