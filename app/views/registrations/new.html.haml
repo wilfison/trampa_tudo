@@ -52,6 +52,9 @@
       = ui.button "Criar conta", variant: :primary, type: :submit, class: "w-100",
                                  data: { turbo_submits_with: "Criando..." }
 
+    - if google_login_enabled?
+      = render "shared/google_button", label: "Criar conta com Google"
+
     %p.text-center.small.mt-3
       Já tem conta?
       = link_to "Entrar", new_session_path

@@ -86,13 +86,15 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert_google_failure
   end
 
-  test "conta do Google sem vínculo nem conta com o e-mail ainda não entra" do
+  test "conta do Google sem vínculo nem conta com o e-mail vai concluir o cadastro, sem criar nada" do
     mock_google
 
-    sign_in_with_google
+    assert_no_difference [ "User.count", "Identity.count" ] do
+      sign_in_with_google
+    end
 
-    assert_redirected_to new_session_path
-    assert_equal "Não há conta vinculada a esta conta do Google.", flash[:alert]
+    assert_redirected_to new_google_registration_path
+    assert cookies[:session_id].blank?
   end
 
   test "limita a volta do Google a 10 em 3 minutos" do

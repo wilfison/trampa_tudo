@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   get "auth/:provider/callback", to: "omniauth_callbacks#create", constraints: { provider: "google_oauth2" },
                                  as: :google_login_callback
   get "auth/failure", to: "omniauth_callbacks#failure", as: :google_login_failure
+  resource :google_registration, only: %i[ new create ], path: "cadastro/google", path_names: { new: "" }
   resource :email_verification, only: %i[ show create ], path: "confirmar-email" do
     post :resend, path: "reenviar"
   end

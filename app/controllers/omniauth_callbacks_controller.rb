@@ -16,7 +16,8 @@ class OmniauthCallbacksController < ApplicationController
     if identity = google.identity
       sign_in_with_google identity.user
     else
-      redirect_to new_session_path, alert: "Não há conta vinculada a esta conta do Google."
+      store_pending_google_account google
+      redirect_to new_google_registration_path
     end
   end
 
