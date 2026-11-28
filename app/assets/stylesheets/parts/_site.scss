@@ -53,11 +53,11 @@ body {
 
 .site-logo {
   display: block;
-  // O símbolo é alto: abaixo disso, o nome fica pequeno demais para ler.
-  height: 2.625rem;
+  // O logo é largo: mais alto que isso, o cabeçalho de visitante não cabe em 375px.
+  height: 1.75rem;
 
   @include media-breakpoint-up(md) {
-    height: 2.875rem;
+    height: 2rem;
   }
 }
 
