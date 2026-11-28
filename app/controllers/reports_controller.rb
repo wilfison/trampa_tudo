@@ -34,7 +34,7 @@ class ReportsController < ApplicationController
     # volta à vaga. O login roda antes do set_job_posting.
     def request_authentication
       session[:return_to_after_authenticating] =
-        request.get? ? request.url : job_posting_url(JobPosting.find_by(id: params[:job_posting_id]) || params[:job_posting_id])
+        (request.get? || request.head?) ? request.url : job_posting_url(JobPosting.find_by(id: params[:job_posting_id]) || params[:job_posting_id])
       redirect_to new_session_path
     end
 
@@ -43,7 +43,7 @@ class ReportsController < ApplicationController
 
       # Mesma volta do gate de perfil completo: depois de confirmar, retoma a denúncia.
       session[:return_to_after_completing_profile] =
-        request.get? ? request.url : job_posting_url(@job_posting)
+        (request.get? || request.head?) ? request.url : job_posting_url(@job_posting)
       redirect_to email_verification_path, alert: "Confirme seu e-mail para denunciar.", status: :see_other
     end
 

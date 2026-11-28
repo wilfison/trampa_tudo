@@ -8,8 +8,8 @@ class JobPosting < ApplicationRecord
   DEFAULT_DURATION = 30
   MAX_DURATION = 60
   # Título pesa mais que a descrição no ts_rank. Igual à da migration que criou a coluna.
-  SEARCH_VECTOR_SQL = "setweight(to_tsvector('portuguese', unaccent(coalesce(%<title>s, ''))), 'A') || " \
-                      "setweight(to_tsvector('portuguese', unaccent(coalesce(%<description>s, ''))), 'B')".freeze
+  SEARCH_VECTOR_SQL = "setweight(to_tsvector('portuguese', unaccent(coalesce(title, ''))), 'A') || " \
+                      "setweight(to_tsvector('portuguese', unaccent(coalesce(description, ''))), 'B')".freeze
   SEARCH_QUERY_SQL = "websearch_to_tsquery('portuguese', unaccent(?))".freeze
 
   belongs_to :user
@@ -60,7 +60,7 @@ class JobPosting < ApplicationRecord
   }
 
   def self.refresh_search_vectors
-    update_all("search_vector = #{format(SEARCH_VECTOR_SQL, title: 'title', description: 'description')}")
+    update_all("search_vector = #{SEARCH_VECTOR_SQL}")
   end
 
   delegate :municipality, to: :locality
@@ -116,10 +116,13 @@ class JobPosting < ApplicationRecord
   end
 
   private
+    # Título e descrição entram como colunas de um SELECT: a expressão é a mesma do UPDATE em massa.
     def refresh_search_vector
-      sql = format(SEARCH_VECTOR_SQL, title: ":title::text", description: ":description::text")
       self.search_vector = self.class.connection.select_value(
-        self.class.sanitize_sql_array([ "SELECT #{sql}", { title:, description: } ])
+        self.class.sanitize_sql_array([
+          "SELECT #{SEARCH_VECTOR_SQL} FROM (SELECT :title::text AS title, :description::text AS description) AS job_posting",
+          { title:, description: }
+        ])
       )
     end
 

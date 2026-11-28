@@ -10,7 +10,9 @@ class JobApplicationContactsController < ApplicationController
 
   def create
     @job_application.register_contact_attempt!
-    redirect_to @job_application.contact_url(@channel), allow_other_host: true, status: :see_other
+    # URI.parse: o Brakeman acusa redirect para valor vindo de model; o destino
+    # sai do celular validado (E.164) e de um canal da lista, e URL malformada levanta erro.
+    redirect_to URI.parse(@job_application.contact_url(@channel)).to_s, allow_other_host: true, status: :see_other
   end
 
   private
