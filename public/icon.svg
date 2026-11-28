@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Trampa Tudo"><rect width="512" height="512" rx="96" fill="#1A2F66"/><g transform="translate(256 256) scale(4.3) translate(-45.82 -52.13)"><path fill="#F8FAFC" d="M6.7 25H47.5C41 27.5 36 31 33 35C31.8 36.6 30.6 37.5 28.8 37.5H6.7A2.5 2.5 0 0 1 4.2 35V27.5A2.5 2.5 0 0 1 6.7 25Z"/><path fill="#F8FAFC" d="M29 100.5V60C29 47 36 39 46.5 34.5C44.5 37.5 43 41 43 47V100.5A2.5 2.5 0 0 1 40.5 103H31.5A2.5 2.5 0 0 1 29 100.5Z"/><path fill="#F43F5E" d="M46 35.4C48.5 31 52 27.2 57 25.4L60.2 36.8C55.2 35.4 50.4 35 46 35.4Z"/><circle fill="#F43F5E" cx="63.5" cy="30" r="8.5"/><path fill="none" stroke="#F43F5E" stroke-width="4.5" stroke-linecap="round" d="M67.3 3.5V13.5M76 16.5L83.5 9M79 28H90.5"/></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg aria-label="Trampa Tudo" role="img" version="1.1" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+ <rect width="512" height="512" rx="96" ry="96" fill="#1a2f66"/>
+ <g stroke-width="4.3">
+  <path d="m87.784 139.34h175.44c-27.95 10.75-49.45 25.8-62.35 43-5.16 6.88-10.32 10.75-18.06 10.75h-95.03a10.75 10.75 0 0 1-10.75-10.75v-32.25a10.75 10.75 0 0 1 10.75-10.75z" fill="#f8fafc"/>
+  <path d="m183.67 463.99v-174.15c-3.9567-62.4 33.01-95.648 73.1-105.78-3.6736 6.2322-12.9 23.621-12.9 49.88v230.05c0 5.9371-4.8129 10.75-10.75 10.75h-38.7c-5.9371 0-10.75-4.8129-10.75-10.75z" fill="#f8fafc"/>
+  <path d="m256.77 184.06c11.386-17.845 26.532-32.223 47.891-39.893l13.169 45.913c-21.5-6.02-42.14-7.74-61.06-6.02z" fill="#f43f5e"/>
+  <circle cx="332.02" cy="161.92" r="36.55" fill="#f43f5e"/>
+ </g>
+ <path d="m348.36 46.891v43m37.41 12.9 32.25-32.25m-19.35 81.7h49.45" fill="none" stroke="#f43f5e" stroke-linecap="round" stroke-width="19.35"/>
+</svg>
