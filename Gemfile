@@ -53,6 +53,11 @@ gem "invisible_captcha", "~> 2.3"
 # [https://github.com/fractaledmind/solid_errors]
 gem "solid_errors", "~> 0.9"
 
+# Login com Google (OAuth 2) [https://github.com/zquestz/omniauth-google-oauth2]
+gem "omniauth-google-oauth2", "~> 1.2"
+# Exige o token CSRF no POST que inicia o login com Google [https://github.com/cookpad/omniauth-rails_csrf_protection]
+gem "omniauth-rails_csrf_protection", "~> 2.0"
+
 group :development, :test do
   # Load environment variables from .env files [https://github.com/bkeepers/dotenv]
   gem "dotenv", "~> 3.2"
