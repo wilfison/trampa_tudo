@@ -101,6 +101,23 @@ class GoogleRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:pending_google_account]
   end
 
+  test "sair do fluxo descarta os dados do Google, mas o prefetch do Turbo não" do
+    sign_in_with_google
+
+    get root_path, headers: { "X-Sec-Purpose" => "prefetch" }
+    assert session[:pending_google_account].present?
+
+    get terms_path
+    get new_session_path
+    assert session[:pending_google_account].present?
+
+    get root_path
+    assert_nil session[:pending_google_account]
+
+    get new_google_registration_path
+    assert_redirected_to new_session_path
+  end
+
   test "sair apaga os dados do Google pendentes" do
     sign_in_as users(:joao)
     sign_in_with_google

@@ -174,7 +174,7 @@ class GoogleIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test "limita a confirmação da senha a 10 tentativas em 3 minutos" do
+  test "limita a confirmação da senha a 10 tentativas em 15 minutos" do
     sign_in_as @user
     mock_google(uid: "905")
     sign_in_with_google
@@ -183,6 +183,7 @@ class GoogleIdentitiesControllerTest < ActionDispatch::IntegrationTest
       10.times { post google_identity_path, params: { current_password: "errada" } }
       assert_response :unprocessable_content
 
+      travel 10.minutes
       post google_identity_path, params: { current_password: "password" }
       assert_equal "Muitas tentativas. Tente de novo daqui a pouco.", flash[:alert]
       assert_nil @user.reload.google_identity

@@ -1,8 +1,14 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  # Telas por onde passa quem voltou do Google: login (e a senha esquecida) para
+  # vincular, conclusão do cadastro, vínculo pelo perfil e os textos legais.
+  GOOGLE_FLOW_CONTROLLERS = %w[ omniauth_callbacks google_registrations google_identities sessions passwords
+                                legal ].freeze
+
   included do
     before_action :require_authentication
+    before_action :discard_pending_google_account_outside_flow
     helper_method :authenticated?
   end
 
@@ -64,6 +70,15 @@ module Authentication
 
     def clear_pending_google_account
       session.delete(:pending_google_account)
+    end
+
+    # Quem sai do fluxo larga os dados: num computador compartilhado, a próxima pessoa
+    # não conclui o cadastro de outra. O prefetch do Turbo (hover num link) não conta.
+    def discard_pending_google_account_outside_flow
+      return unless session.key?(:pending_google_account) && request.get?
+      return if request.headers["X-Sec-Purpose"] == "prefetch" || controller_name.in?(GOOGLE_FLOW_CONTROLLERS)
+
+      clear_pending_google_account
     end
 
     # Os dados do Google pendentes saem em todo login: no computador compartilhado,

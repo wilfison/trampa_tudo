@@ -17,7 +17,7 @@ class GoogleAccount
     new(uid: auth.uid.to_s, email: info.email, name: info.name)
   end
 
-  # Lê o que to_session guardou; nil se faltar ou se passou do prazo.
+  # O prazo conta de quando voltou do Google: dado velho na sessão não vira conta nem vínculo.
   def self.from_session(data)
     return unless data.is_a?(Hash) && data["at"].is_a?(Integer)
     return if Time.at(data["at"]) < PENDING_EXPIRES_IN.ago

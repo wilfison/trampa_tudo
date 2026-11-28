@@ -18,9 +18,9 @@ class SessionsController < ApplicationController
       redirect_to new_session_path, alert: "Esta conta está suspensa."
     elsif user
       # Antes da sessão: start_new_session_for apaga os dados pendentes do Google.
-      notice = sign_in_notice(user, pending_google_account)
+      google_link_notice = link_pending_google_account(user, pending_google_account)
       start_new_session_for user
-      redirect_to after_authentication_url, notice:
+      redirect_to after_authentication_url, notice: [ "Olá, #{user.name}!", google_link_notice ].compact.join(" ")
     else
       redirect_to new_session_path(email_address: credential(:email_address).presence), alert: "E-mail ou senha incorretos."
     end
@@ -34,15 +34,15 @@ class SessionsController < ApplicationController
   private
     # Quem voltou do Google com o e-mail desta conta e provou a senha vincula o Google.
     # Login em outra conta não vincula (start_new_session_for já apagou os dados).
-    def sign_in_notice(user, google_account)
-      if google_account&.email != user.email_address
-        "Olá, #{user.name}!"
-      elsif user.google_identity
-        "Olá, #{user.name}! A conta do Google não foi vinculada: sua conta já está ligada a outra conta do Google."
-      elsif user.link_google_account(google_account)
-        "Olá, #{user.name}! Sua conta do Google foi vinculada."
+    def link_pending_google_account(user, google_account)
+      return if google_account&.email != user.email_address
+      return "Sua conta do Google foi vinculada." if user.link_google_account(google_account)
+
+      # O vínculo falhou: pode ter sido esta conta que ganhou um Google no meio do caminho.
+      if user.identities.reload.any?
+        "A conta do Google não foi vinculada: sua conta já está ligada a outra conta do Google."
       else
-        "Olá, #{user.name}! A conta do Google não foi vinculada: ela já está ligada a outra conta."
+        "A conta do Google não foi vinculada: ela já está ligada a outra conta."
       end
     end
 

@@ -2,7 +2,8 @@
 # estivesse com uma sessão roubada ligaria o próprio Google e manteria o acesso.
 # Desvincular não pede: só tira uma forma de entrar, e a conta segue com a senha.
 class GoogleIdentitiesController < ApplicationController
-  rate_limit to: 10, within: 3.minutes, only: :create, by: -> { Current.user.id },
+  # Mesma janela do login por conta: a tela confirma a senha atual, e um chute certo também vincula.
+  rate_limit to: 10, within: 15.minutes, only: :create, by: -> { Current.user.id },
              with: -> { redirect_to edit_profile_path, alert: "Muitas tentativas. Tente de novo daqui a pouco." }
   before_action :set_google_account, only: %i[ new create ]
 
