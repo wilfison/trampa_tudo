@@ -82,6 +82,26 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_notice "Senha é muito curto"
   end
 
+  test "logado, o link vai para o e-mail da própria conta e volta ao perfil" do
+    sign_in_as users(:rita)
+
+    post passwords_path
+
+    assert_enqueued_email_with PasswordsMailer, :reset, args: [ users(:rita) ]
+    assert_enqueued_emails 1
+    assert_redirected_to edit_profile_path
+    assert_equal "Enviamos para o seu e-mail o link para definir a senha.", flash[:notice]
+  end
+
+  test "logado, o esqueci minha senha com e-mail segue o caminho de sempre" do
+    sign_in_as users(:rita)
+
+    post passwords_path, params: { email_address: @user.email_address }
+
+    assert_enqueued_email_with PasswordsMailer, :reset, args: [ @user ]
+    assert_redirected_to new_session_path
+  end
+
   test "conta sem senha define a senha pelo link, que só vale uma vez" do
     @user.update_columns(password_digest: nil)
     token = @user.password_reset_token

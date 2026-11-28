@@ -157,6 +157,79 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "conta sem senha vê o aviso, o e-mail só para leitura e nenhum campo de senha" do
+    sign_in_as users(:rita)
+
+    get edit_profile_path
+
+    assert_select ".alert-warning", text: /Sua conta não tem senha/
+    assert_select "form[action='#{passwords_path}'] button", text: /Definir senha/
+    assert_select "input[type=email][readonly]:not([name])"
+    assert_select "input[type=password]", count: 0
+    assert_select "section", text: /Defina uma senha para excluir a conta/
+    assert_select "form[action='#{profile_path}'] input[name=_method][value=delete]", count: 0
+  end
+
+  test "conta sem senha edita o resto do perfil, mas não troca o e-mail" do
+    user = users(:rita)
+    sign_in_as user
+
+    patch profile_path, params: { user: { name: "Rita A.", phone: "(93) 99111-2222", email_address: "nova@example.com" } }
+
+    assert_response :unprocessable_content
+    assert_select ".alert-danger", text: /Defina uma senha para trocar o e-mail/
+    assert_select "input[type=email][readonly][value='rita@gmail.com']"
+    assert_equal "rita@gmail.com", user.reload.email_address
+
+    patch profile_path, params: { user: { name: "Rita A.", phone: "(93) 99111-2222" } }
+    assert_redirected_to edit_profile_path
+    assert_equal [ "Rita A.", "+5593991112222" ], user.reload.values_at(:name, :phone)
+  end
+
+  test "conta sem senha não é excluída" do
+    sign_in_as users(:rita)
+
+    assert_no_difference -> { User.count } do
+      delete profile_path, params: { current_password: "" }
+    end
+
+    assert_redirected_to edit_profile_path
+    assert_equal "Defina uma senha para excluir a conta.", flash[:alert]
+  end
+
+  test "depois de definir a senha, a conta troca o e-mail, desvincula e é excluída" do
+    user = users(:rita)
+    put password_path(user.password_reset_token), params: { password: "nova-senha", password_confirmation: "nova-senha" }
+    sign_in_as user
+
+    get edit_profile_path
+    assert_select ".alert-warning", count: 0
+    assert_select "input[type=email][name='user[email_address]']:not([readonly])"
+    assert_select "form[action='#{google_identity_path}'] button", text: /Desvincular/
+    assert_select "form[action='#{profile_path}'] input[name=_method][value=delete]", 1
+
+    patch profile_path, params: { user: { email_address: "rita.nova@example.com", current_password: "nova-senha" } }
+    assert_equal "rita.nova@example.com", user.reload.email_address
+
+    delete google_identity_path
+    assert_nil user.reload.google_identity
+
+    assert_difference -> { User.count }, -1 do
+      delete profile_path, params: { current_password: "nova-senha" }
+    end
+  end
+
+  test "trocar o e-mail com o Google vinculado mantém o vínculo e pede a confirmação" do
+    user = users(:maria)
+    sign_in_as user
+
+    patch profile_path, params: { user: { email_address: "maria.nova@example.com", current_password: "password" } }
+
+    assert_redirected_to email_verification_path
+    assert_not user.reload.email_verified?
+    assert user.google_identity
+  end
+
   test "edit mostra o form de exclusão fora do form do perfil" do
     sign_in_as @user
 

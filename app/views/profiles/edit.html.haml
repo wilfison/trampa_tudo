@@ -3,6 +3,12 @@
     = ui.page_header(title: "Meu perfil", icon: "person",
                      subtitle: "Quem publica uma vaga vê seu nome, sua localidade e sua bio quando você se candidata.")
 
+    - unless @user.password_set?
+      = ui.alert(variant: :warning, icon: true) do
+        %p.mb-2
+          Sua conta não tem senha. Defina uma senha para trocar o e-mail, excluir a conta ou desvincular o Google.
+        = ui.button "Definir senha", url: passwords_path, method: :post, size: :sm, icon: "key"
+
     = form_with model: @user, url: profile_path do |form|
       = render "shared/form_errors", record: @user
 
@@ -10,19 +16,28 @@
         .mb-3
           = form.label :name, class: "form-label"
           = form.text_field :name, required: true, autocomplete: "name", maxlength: 100, class: "form-control"
-        .mb-3
-          = form.label :email_address, class: "form-label"
-          = form.email_field :email_address, required: true, autocomplete: "email", class: "form-control",
-                                             aria: { describedby: "email-help" }
-          .form-text#email-help
-            Ao trocar o e-mail, informe sua senha atual. Enviamos um código para confirmar o novo endereço.
-        .mb-3
-          - wrong_password = @user.errors.added?(:base, :wrong_current_password)
-          = label_tag "user[current_password]", User.human_attribute_name(:current_password), class: "form-label"
-          = password_field_tag "user[current_password]", nil, autocomplete: "current-password", maxlength: 72,
-                               id: "user_current_password",
-                               class: token_list("form-control", "is-invalid": wrong_password)
-          .form-text Só é pedida se você trocar o e-mail.
+        - if @user.password_set?
+          .mb-3
+            = form.label :email_address, class: "form-label"
+            = form.email_field :email_address, required: true, autocomplete: "email", class: "form-control",
+                                               aria: { describedby: "email-help" }
+            .form-text#email-help
+              Ao trocar o e-mail, informe sua senha atual. Enviamos um código para confirmar o novo endereço.
+          .mb-3
+            - wrong_password = @user.errors.added?(:base, :wrong_current_password)
+            = label_tag "user[current_password]", User.human_attribute_name(:current_password), class: "form-label"
+            = password_field_tag "user[current_password]", nil, autocomplete: "current-password", maxlength: 72,
+                                 id: "user_current_password",
+                                 class: token_list("form-control", "is-invalid": wrong_password)
+            .form-text Só é pedida se você trocar o e-mail.
+        - else
+          -# Sem o name: o e-mail não vai no envio, e um valor forjado esbarra na checagem do controller.
+          .mb-3
+            = form.label :email_address, class: "form-label"
+            = form.email_field :email_address, readonly: true, name: nil, value: @user.email_address_was,
+                                               class: "form-control",
+                                               aria: { describedby: "email-readonly-help" }
+            .form-text#email-readonly-help Para trocar o e-mail, defina uma senha.
         .mb-3
           = form.label :locality_id, class: "form-label"
           = locality_select(form)
@@ -46,18 +61,24 @@
     - if google_login_enabled?
       = render "profiles/google_identity", user: @user
 
-    -# Form separado do perfil: form aninhado é HTML inválido.
-    = form_with url: profile_path, method: :delete, class: "mt-4" do |form|
-      = ui.section(title: "Excluir conta", class: "border-danger") do
-        %p
+    - if @user.password_set?
+      -# Form separado do perfil: form aninhado é HTML inválido.
+      = form_with url: profile_path, method: :delete, class: "mt-4" do |form|
+        = ui.section(title: "Excluir conta", class: "border-danger") do
+          %p
+            Apaga sua conta, suas vagas (com as candidaturas que elas receberam) e suas candidaturas.
+            Não dá para desfazer.
+          .mb-3
+            = form.label :current_password, User.human_attribute_name(:current_password), class: "form-label",
+                                            for: "delete_account_current_password"
+            = form.password_field :current_password, required: true, autocomplete: "current-password",
+                                                     maxlength: 72, id: "delete_account_current_password",
+                                                     class: "form-control"
+          = ui.button "Excluir minha conta", variant: :danger, type: :submit, icon: "trash",
+                                             confirm: "Excluir sua conta de vez? Não dá para desfazer.",
+                                             data: { turbo_submits_with: "Excluindo..." }
+    - else
+      = ui.section(title: "Excluir conta", class: "border-danger mt-4") do
+        %p.mb-0
           Apaga sua conta, suas vagas (com as candidaturas que elas receberam) e suas candidaturas.
-          Não dá para desfazer.
-        .mb-3
-          = form.label :current_password, User.human_attribute_name(:current_password), class: "form-label",
-                                          for: "delete_account_current_password"
-          = form.password_field :current_password, required: true, autocomplete: "current-password",
-                                                   maxlength: 72, id: "delete_account_current_password",
-                                                   class: "form-control"
-        = ui.button "Excluir minha conta", variant: :danger, type: :submit, icon: "trash",
-                                           confirm: "Excluir sua conta de vez? Não dá para desfazer.",
-                                           data: { turbo_submits_with: "Excluindo..." }
+          Defina uma senha para excluir a conta.
