@@ -13,7 +13,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "cria a conta, já entra e pede a confirmação do e-mail" do
     assert_difference -> { User.count } do
       assert_enqueued_emails 1 do
-        post registration_path, params: { user: {
+        post registration_path, params: { subtitle: "", user: {
           name: "Ana Paula", email_address: "ana@example.com", password: "segredo123",
           password_confirmation: "segredo123", phone: "(93) 99876-5432", locality_id: localities(:pacoval).id,
           terms_of_service: "1"
@@ -28,6 +28,30 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_in_delta Time.current, user.terms_accepted_at, 5.seconds
     assert_redirected_to email_verification_path
     assert cookies[:session_id].present?
+  end
+
+  test "new traz o campo-isca escondido, sem estilo inline" do
+    get new_registration_path
+
+    assert_select "form .d-none input[name=subtitle][tabindex='-1']"
+    assert_select "form style", count: 0
+  end
+
+  test "campo-isca preenchido não cria a conta e devolve o formulário preenchido" do
+    assert_no_difference -> { User.count } do
+      assert_no_enqueued_emails do
+        post registration_path, params: { subtitle: "comprar agora", user: {
+          name: "Ana Paula", email_address: "ana@example.com", password: "segredo123",
+          password_confirmation: "segredo123", locality_id: localities(:pacoval).id, terms_of_service: "1"
+        } }
+      end
+    end
+
+    assert_response :unprocessable_content
+    assert_equal "Não foi possível criar a conta. Tente de novo.", flash[:alert]
+    assert_select "input[name='user[name]'][value='Ana Paula']"
+    assert_select "input[name='user[email_address]'][value='ana@example.com']"
+    assert cookies[:session_id].blank?
   end
 
   test "new mostra o aceite dos termos com links para os textos" do

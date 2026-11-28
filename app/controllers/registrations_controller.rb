@@ -3,6 +3,8 @@ class RegistrationsController < ApplicationController
   before_action :redirect_signed_in_user
   rate_limit to: 10, within: 3.minutes, only: :create,
              with: -> { redirect_to new_registration_path, alert: "Muitas tentativas. Tente de novo daqui a pouco." }
+  # Depois do rate_limit: robô barrado também gasta o limite.
+  invisible_captcha only: :create, honeypot: :subtitle, on_spam: :reject_spam
 
   def new
     @user = User.new
@@ -29,6 +31,14 @@ class RegistrationsController < ApplicationController
     def registration_params
       params.expect(user: %i[ name email_address password password_confirmation phone locality_id
                                    terms_of_service ])
+    end
+
+    # Mensagem genérica: não conta ao robô o que o denunciou. Devolve o formulário
+    # preenchido, para o caso de ser uma pessoa com uma extensão que preencheu a isca.
+    def reject_spam
+      @user = User.new(registration_params)
+      flash.now[:alert] = "Não foi possível criar a conta. Tente de novo."
+      render :new, status: :unprocessable_content
     end
 
     def redirect_signed_in_user

@@ -131,3 +131,5 @@ pt-BR:
         presencial: Presencial
         remoto: Remoto
         hibrido: Híbrido
+  invisible_captcha:
+    sentence_for_humans: "Se você é uma pessoa, deixe este campo em branco"

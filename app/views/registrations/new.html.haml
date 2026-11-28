@@ -5,6 +5,10 @@
 
     = form_with model: @user, url: registration_path do |form|
       = render "shared/form_errors", record: @user
+      -#
+        Campo-isca: só robô preenche. Escondido com display: none, que os preenchedores de
+        formulário pulam; o CSS da gem sorteia também estratégias que deixam o campo ao alcance deles.
+      .d-none= invisible_captcha :subtitle, nil, visual_honeypots: true
 
       = ui.section(title: "Seus dados") do
         .mb-3
