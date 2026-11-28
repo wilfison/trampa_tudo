@@ -6,7 +6,7 @@ resource: ../../app/assets/
 tags: [frontend]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T20:00:00Z
+  at: 2026-11-28T18:00:00Z
 sources:
   - resource: ../../package.json
   - resource: ../../Procfile.dev
@@ -60,18 +60,9 @@ A política fica em `config/initializers/content_security_policy.rb` e vale em t
 
 # Marca
 
-Os arquivos da marca ficam em `app/assets/images/brand/` (use com `image_tag "brand/<arquivo>"`). Todos são SVG com o texto em contorno (fonte Inter Display Bold), sem depender de fonte instalada.
+Os arquivos da marca ficam em `app/assets/images/brand/` (use com `image_tag "brand/<arquivo>"`). Não edite à mão: eles e os ícones de `public/` são gerados por [bin/marca](../desenvolvimento/marca.md) a partir das bases em `design/marca/`. Qual versão usar em cada lugar, cores, tamanhos e o que evitar estão no [guia da marca](../guia-da-marca.md).
 
-| Arquivo | Uso |
-|---|---|
-| `trampatudo-horizontal.svg` | Topo do site, fundo claro |
-| `trampatudo-horizontal-slogan.svg` | Com "vagas e carreiras": materiais, apresentações |
-| `trampatudo-vertical.svg` | Espaço quadrado ou estreito: login, cartaz, perfil em rede social |
-| `trampatudo-simbolo.svg` | Só o T com a faísca, onde o nome já aparece ao lado |
-| `trampatudo-icone.svg`, `trampatudo-icone-maskable.svg`, `trampatudo-favicon.svg` | Ícone de app (cantos arredondados), ícone PWA maskable (sangra até a borda) e favicon (símbolo maior, para ler em 16 px) |
-| `trampatudo-compartilhamento.svg` / `.png` | `og:image` 1200x630 das vagas (as redes não aceitam SVG ali) |
-
-As variações de cor vêm como sufixo: sem sufixo (fundo claro), `-negativo` (fundo escuro, texto branco), `-mono` (tudo azul) e `-mono-branco` (tudo branco). Cores da marca: azul `#1A2F66` e rosa `#F43F5E`, o mesmo `danger` do tema.
+O modo claro e o escuro trocam no navegador sem recarregar a página, então todo logo vai em par: a versão de fundo claro com a classe `logo-on-light` e a de fundo escuro (`-negativo` ou `-mono-branco`) com `logo-on-dark`. As regras ficam em `parts/_color_modes.scss`.
 
 Em `public/`: `icon.svg` (favicon), `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon.png` e `icon-maskable.png` (512 px, do manifest PWA, ainda desligado nas rotas). E-mail não mostra SVG: logo em mailer precisa de PNG.
 

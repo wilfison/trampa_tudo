@@ -1,0 +1,286 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Gera as imagens da marca (SVGs de app/assets/images/brand/, ícones e favicon de public/)
+# a partir das bases em design/marca/. Precisa de Inkscape (no PATH ou via flatpak) e ImageMagick.
+#
+#   bin/marca                     # sobrescreve as imagens do app
+#   bin/marca --destino tmp/marca # gera em outra pasta (mesma estrutura), para comparar
+
+require "bundler/setup"
+require "fileutils"
+require "nokogiri"
+require "open3"
+require "optparse"
+
+ROOT = File.expand_path("..", __dir__)
+BASES = File.join(ROOT, "design/marca")
+# O Inkscape do flatpak não enxerga o /tmp do sistema: o trabalho fica dentro do projeto.
+WORK = File.join(ROOT, "tmp/marca-trabalho")
+
+NAVY = "#1A2F66"
+PINK = "#F43F5E"
+WHITE = "#FFFFFF"
+ICON_LIGHT = "#F8FAFC"
+
+SCHEMES = {
+  "" => { body: NAVY, accent: PINK, word1: NAVY, word2: PINK, tag: NAVY },
+  "-negativo" => { body: WHITE, accent: PINK, word1: WHITE, word2: PINK, tag: WHITE },
+  "-mono" => { body: NAVY, accent: NAVY, word1: NAVY, word2: NAVY, tag: NAVY },
+  "-mono-branco" => { body: WHITE, accent: WHITE, word1: WHITE, word2: WHITE, tag: WHITE }
+}.freeze
+
+SYMBOL_PIECES = %w[barra haste faisca circulo raios].freeze
+WORD_PIECES = %w[t rampa tudo slogan].freeze
+
+# Proporções do layout vertical, em alturas de maiúscula do texto.
+VERTICAL_SYMBOL_T = 2.79   # do topo da barra ao pé da haste
+VERTICAL_LINE = 1.265      # do pé da haste à base de "Trampa" e de uma linha à outra
+
+# Ícones (lado 512): altura do símbolo em fração do lado e raio do canto.
+ICONS = {
+  "icone" => { height: 0.735, radius: 112 },
+  "icone-maskable" => { height: 0.576, radius: 0 }, # PWA: sem canto, símbolo na zona segura
+  "favicon" => { height: 0.855, radius: 96 } # quase até a borda, para ler em 16px
+}.freeze
+
+Box = Struct.new(:x1, :y1, :x2, :y2) do
+  def w = x2 - x1
+  def h = y2 - y1
+  def cx = (x1 + x2) / 2
+  def cy = (y1 + y2) / 2
+  def |(other) = Box.new([ x1, other.x1 ].min, [ y1, other.y1 ].min, [ x2, other.x2 ].max, [ y2, other.y2 ].max)
+  def transform(tx, ty, k) = Box.new(tx + (x1 * k), ty + (y1 * k), tx + (x2 * k), ty + (y2 * k))
+  def padded(pad) = [ x1 - pad, y1 - pad, w + (2 * pad), h + (2 * pad) ]
+end
+
+def fmt(number) = format("%g", number.round(3))
+
+module Inkscape
+  module_function
+
+  def command
+    @command ||=
+      if system("which inkscape", out: File::NULL, err: File::NULL)
+        [ "inkscape" ]
+      elsif system("flatpak info org.inkscape.Inkscape", out: File::NULL, err: File::NULL)
+        %w[flatpak run org.inkscape.Inkscape]
+      else
+        abort "Inkscape não encontrado (nem no PATH, nem como flatpak org.inkscape.Inkscape)."
+      end
+  end
+
+  def run(*args)
+    out, err, status = Open3.capture3(*command, *args.map(&:to_s))
+    abort "Inkscape falhou (#{args.join(' ')}):\n#{err}" unless status.success?
+    out
+  end
+
+  # Caixa visual (com traço) de cada elemento com id, relativa à origem do viewBox.
+  def boxes(path)
+    run("--query-all", path).lines.to_h do |line|
+      id, *nums = line.strip.split(",")
+      x, y, w, h = nums.map(&:to_f)
+      [ id, Box.new(x, y, x + w, y + h) ]
+    end
+  end
+
+  def png(svg, out, width, height = width, export_id: nil)
+    args = [ svg, "--export-type=png", "--export-filename=#{out}", "-w", width ]
+    args += [ "-h", height ] if height
+    args += [ "--export-id=#{export_id}", "--export-id-only" ] if export_id
+    run(*args)
+  end
+end
+
+def magick(*args)
+  out, err, status = Open3.capture3("magick", *args.map(&:to_s))
+  abort "ImageMagick falhou (#{args.join(' ')}):\n#{err}" unless status.success?
+  out
+end
+
+# Uma imagem base: peças com id, que saem recoloridas e com os transforms dos grupos acima delas.
+class Base
+  attr_reader :path
+
+  def initialize(file, pieces)
+    @path = File.join(BASES, file)
+    @pieces = pieces
+    @doc = Nokogiri::XML(File.read(@path))
+    clean!
+    missing = pieces - pieces.select { |id| node(@doc, id) }
+    abort "#{file}: faltam os ids #{missing.join(', ')}" if missing.any?
+
+    ox, oy = @doc.root["viewBox"].to_s.split.map(&:to_f)
+    @boxes = Inkscape.boxes(@path).transform_values { |b| b.transform(ox.to_f, oy.to_f, 1) }
+  end
+
+  def box(*ids) = ids.map { |id| @boxes.fetch(id) }.reduce(:|)
+
+  # colors: { "id" => "#RRGGBB" }; as peças fora da lista não saem.
+  def markup(colors)
+    doc = @doc.dup
+    (@pieces - colors.keys).each { |id| node(doc, id).remove }
+    colors.each { |id, color| recolor(node(doc, id), color) }
+    doc.xpath("//@id").each(&:remove)
+    doc.root.element_children.map { |el| el.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML) }.join
+  end
+
+  private
+
+  def node(doc, id) = doc.at_xpath("//*[@id='#{id}']")
+
+  # Tira o que o Inkscape acrescenta (namedview, metadata, atributos inkscape:/sodipodi:).
+  def clean!
+    @doc.xpath("//*").each do |el|
+      el.attribute_nodes.each { |attr| attr.remove if attr.namespace }
+    end
+    @doc.xpath("//*[local-name()='namedview' or local-name()='metadata' or local-name()='title']").remove
+    @doc.xpath("//text()[normalize-space()='']").remove
+    @doc.remove_namespaces!
+  end
+
+  def recolor(node, color)
+    [ node, *node.xpath(".//*") ].each do |el|
+      %w[fill stroke].each { |attr| el[attr] = color if el[attr] && el[attr] != "none" }
+      el["style"] = el["style"].gsub(/\b(fill|stroke):(?!none)[^;]+/) { "#{Regexp.last_match(1)}:#{color}" } if el["style"]
+    end
+    node["fill"] = color unless node["fill"] || node["style"].to_s.include?("fill:")
+  end
+end
+
+# Logos montados a partir das bases.
+class Brand
+  def initialize
+    @symbol = Base.new("simbolo.svg", SYMBOL_PIECES)
+    @words = Base.new("palavras.svg", WORD_PIECES)
+    @cap = @words.box("t")
+    @stem_center = measure_stem_center
+  end
+
+  def symbol(scheme)
+    [ symbol_markup(scheme[:body], scheme[:accent]), symbol_box ]
+  end
+
+  # O símbolo faz o papel do "T" de "Trampa": topo da barra na altura das maiúsculas,
+  # pé da haste na linha de base e barra alinhada à esquerda do T da fonte.
+  def horizontal(scheme, slogan:)
+    bar = @symbol.box("barra")
+    k = @cap.h / (@symbol.box("haste").y2 - bar.y1)
+    tx = @cap.x1 - (bar.x1 * k)
+    ty = @cap.y1 - (bar.y1 * k)
+    words = { "rampa" => scheme[:word1], "tudo" => scheme[:word2] }
+    words["slogan"] = scheme[:tag] if slogan
+    body = placed(symbol_markup(scheme[:body], scheme[:accent]), tx, ty, k) + @words.markup(words)
+    [ body, @words.box(*words.keys) | symbol_box.transform(tx, ty, k) ]
+  end
+
+  # Símbolo grande em cima e "Trampa" / "Tudo" empilhados, centrados no eixo da haste (x = 0).
+  def vertical(scheme)
+    k = VERTICAL_SYMBOL_T * @cap.h / (@symbol.box("haste").y2 - @symbol.box("barra").y1)
+    tx = -@stem_center * k
+    ty = -symbol_box.y1 * k
+    sym_box = symbol_box.transform(tx, ty, k)
+    line = VERTICAL_LINE * @cap.h
+    trampa = @words.box("t", "rampa")
+    tudo = @words.box("tudo")
+    base1 = ty + (@symbol.box("haste").y2 * k) + line
+    dx1, dy1 = -trampa.cx, base1 - @cap.y2
+    dx2, dy2 = -tudo.cx, base1 + line - @cap.y2
+    body = placed(symbol_markup(scheme[:body], scheme[:accent]), tx, ty, k) +
+           placed(@words.markup("t" => scheme[:word1], "rampa" => scheme[:word1]), dx1, dy1) +
+           placed(@words.markup("tudo" => scheme[:word2]), dx2, dy2)
+    [ body, sym_box | trampa.transform(dx1, dy1, 1) | tudo.transform(dx2, dy2, 1) ]
+  end
+
+  def icon(height:, radius:)
+    box = symbol_box
+    k = height * 512 / box.h
+    # Centro um pouco à esquerda da caixa: os raios pesam pouco no olho.
+    cx = box.x1 + (box.w * 0.47)
+    background = %(<rect width="512" height="512"#{%( rx="#{radius}") if radius.positive?} fill="#{NAVY}"/>)
+    background + placed(symbol_markup(ICON_LIGHT, PINK), 256 - (cx * k), 256 - (box.cy * k), k)
+  end
+
+  # og:image, 1200x630: horizontal com slogan, negativo, centrada.
+  def share
+    body, box = horizontal(SCHEMES["-negativo"], slogan: true)
+    k = [ 860 / box.w, 360 / box.h ].min
+    %(<rect width="1200" height="630" fill="#{NAVY}"/>) + placed(body, 600 - (box.cx * k), 315 - (box.cy * k), k)
+  end
+
+  private
+
+  def symbol_box = @symbol.box(*SYMBOL_PIECES)
+
+  def symbol_markup(body, accent)
+    @symbol.markup(SYMBOL_PIECES.to_h { |id| [ id, %w[barra haste].include?(id) ? body : accent ] })
+  end
+
+  def placed(markup, tx, ty, scale = 1)
+    transform = "translate(#{fmt(tx)} #{fmt(ty)})"
+    transform += " scale(#{fmt(scale)})" unless scale == 1
+    %(<g transform="#{transform}">#{markup}</g>)
+  end
+
+  # Eixo da haste medido perto do pé (a caixa da haste inclui a curva que sobe para a faísca).
+  def measure_stem_center
+    haste = @symbol.box("haste")
+    png = File.join(WORK, "haste.png")
+    Inkscape.png(@symbol.path, png, 1000, nil, export_id: "haste")
+    width, height = magick("identify", "-format", "%w %h", png).split.map(&:to_i)
+    row = (height * 0.9).round
+    span = magick(png, "-crop", "#{width}x1+0+#{row}", "+repage", "-trim", "-format", "%@", "info:")
+    w, _h, x, = span.scan(/\d+/).map(&:to_i)
+    haste.x1 + ((x + (w / 2.0)) * haste.w / width)
+  end
+end
+
+def svg(label, view_box, body)
+  %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="#{view_box.map { |n| fmt(n) }.join(' ')}" ) +
+    %(role="img" aria-label="#{label}">#{body}</svg>\n)
+end
+
+destino = ROOT
+OptionParser.new do |opts|
+  opts.banner = "Uso: bin/marca [--destino DIR]"
+  opts.on("--destino DIR", "Pasta de saída (padrão: a raiz do projeto)") { |dir| destino = File.expand_path(dir, ROOT) }
+end.parse!
+
+FileUtils.mkdir_p(WORK)
+brand_dir = File.join(destino, "app/assets/images/brand")
+public_dir = File.join(destino, "public")
+FileUtils.mkdir_p([ brand_dir, public_dir ])
+write = lambda do |name, content|
+  path = File.join(brand_dir, "trampatudo-#{name}.svg")
+  File.write(path, content)
+  path
+end
+
+brand = Brand.new
+SCHEMES.each do |suffix, scheme|
+  body, box = brand.symbol(scheme)
+  write.call("simbolo#{suffix}", svg("Trampa Tudo", box.padded(1), body))
+  body, box = brand.horizontal(scheme, slogan: false)
+  write.call("horizontal#{suffix}", svg("Trampa Tudo", box.padded(1), body))
+  body, box = brand.horizontal(scheme, slogan: true)
+  write.call("horizontal-slogan#{suffix}", svg("Trampa Tudo, vagas e carreiras", box.padded(1), body))
+  body, box = brand.vertical(scheme)
+  write.call("vertical#{suffix}", svg("Trampa Tudo", box.padded(1), body))
+end
+
+icons = ICONS.to_h { |name, opts| [ name, write.call(name, svg("Trampa Tudo", [ 0, 0, 512, 512 ], brand.icon(**opts))) ] }
+FileUtils.cp(icons["favicon"], File.join(public_dir, "icon.svg"))
+share = write.call("compartilhamento", svg("Trampa Tudo, vagas e carreiras", [ 0, 0, 1200, 630 ], brand.share))
+
+Inkscape.png(icons["icone"], File.join(public_dir, "icon.png"), 512)
+Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable.png"), 512)
+Inkscape.png(icons["icone-maskable"], File.join(public_dir, "apple-touch-icon.png"), 180)
+Inkscape.png(share, File.join(brand_dir, "trampatudo-compartilhamento.png"), 1200, 630)
+favicons = [ 48, 32, 16 ].map do |size|
+  File.join(WORK, "favicon-#{size}.png").tap { |png| Inkscape.png(icons["favicon"], png, size) }
+end
+magick(*favicons, File.join(public_dir, "favicon.ico"))
+
+FileUtils.rm_rf(WORK)
+puts "Imagens da marca geradas em #{destino == ROOT ? 'app/assets/images/brand e public' : destino}."

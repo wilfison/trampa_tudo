@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-28
+* **Creation**: [guia da marca](/guia-da-marca.md) — versões do logo e onde usar cada uma, cores, variações por fundo, tamanhos mínimos, respiro, `alt` e o que evitar; a tabela de arquivos saiu de [frontend](/infraestrutura/frontend.md#marca).
+* **Creation**: [imagens da marca](/desenvolvimento/marca.md) — `bin/marca` gera logos, ícones, favicon e og:image a partir das bases em `design/marca/`; a horizontal (com e sem slogan) passa a usar o símbolo como "T". Também [frontend](/infraestrutura/frontend.md#marca).
+
 ## 2026-11-27
 * **Creation**: [trilha de auditoria](/funcionalidades/auditoria.md) — `AuditEvent`, ações registradas, tela `/admin/auditoria`, retenção e anonimização. Também [admin](/funcionalidades/admin.md), [rotas](/funcionalidades/rotas.md), [LGPD](/funcionalidades/lgpd.md) e [autenticação](/funcionalidades/autenticacao.md).
 * **Update**: [admin](/funcionalidades/admin.md#erros) ganhou a tela de erros (`solid_errors` em `/admin/erros`); [rotas](/funcionalidades/rotas.md) e [configuração](/infraestrutura/configuracao.md) (`TT_ERRORS_EMAIL_TO`).
