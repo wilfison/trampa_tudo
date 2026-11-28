@@ -6,7 +6,10 @@ class User < ApplicationRecord
   # Celular brasileiro em E.164: +55, DDD (sem zero) e 9 seguido de oito dígitos.
   MOBILE_PHONE_FORMAT = /\A\+55[1-9]{2}9\d{8}\z/
 
-  has_secure_password
+  # Sem as validações do Rails: elas exigem o digest, e a conta criada pelo
+  # Google não tem senha. As que o app usa foram refeitas abaixo; o
+  # password_challenge ficou de fora porque nenhuma tela o usa.
+  has_secure_password validations: false
   # O token padrão só depende da senha: com o e-mail nele, trocar o e-mail
   # invalida o link de redefinição já enviado ao endereço antigo.
   generates_token_for :password_reset, expires_in: ActiveModel::SecurePassword::DEFAULT_RESET_TOKEN_EXPIRES_IN do
@@ -42,6 +45,13 @@ class User < ApplicationRecord
   validates :phone, format: { with: MOBILE_PHONE_FORMAT, allow_nil: true, message: :mobile_phone }
   validates :bio, length: { maximum: BIO_MAX_LENGTH }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
+  validates :password, confirmation: true, allow_nil: true
+  # Na criação: seed ou rake task que esqueça a senha não cria conta sem forma de entrar.
+  validates :password, presence: true, on: :create
+  # O bcrypt ignora o que passa de 72 bytes: a senha longa seria cortada sem aviso.
+  validate :password_within_bcrypt_limit
+  # password = nil apaga o digest: a conta perderia a senha sem ninguém pedir.
+  validate :password_not_removed
 
   # Só o cadastro (save(context: :registration)) cobra o aceite: contas criadas
   # antes dos termos, por seed ou por rake task ficam com terms_accepted_at nulo.
@@ -68,6 +78,21 @@ class User < ApplicationRecord
     email_verified? && phone.present?
   end
 
+  def password_set?
+    password_digest.present?
+  end
+
+  # Sem digest, o has_secure_password responde na hora, e o tempo do login
+  # revelaria quais e-mails são de conta sem senha. O bcrypt de mentira iguala.
+  def authenticate_password(unencrypted_password)
+    return super if password_set?
+
+    cost = ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
+    BCrypt::Password.create(unencrypted_password.to_s, cost:)
+    false
+  end
+  alias_method :authenticate, :authenticate_password
+
   # Só dígitos, com +55 na frente. Aceita o número com ou sem o 55 do país
   # (12 ou 13 dígitos começando com 55); vazio vira nil.
   def self.normalize_phone(phone)
@@ -77,4 +102,15 @@ class User < ApplicationRecord
     digits = digits.delete_prefix("55") if digits.start_with?("55") && digits.length >= 12
     "+55#{digits}"
   end
+
+  private
+    def password_within_bcrypt_limit
+      return if password.nil? || password.bytesize <= ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
+
+      errors.add(:password, :password_too_long)
+    end
+
+    def password_not_removed
+      errors.add(:password, :blank) if password_digest.nil? && password_digest_was.present?
+    end
 end

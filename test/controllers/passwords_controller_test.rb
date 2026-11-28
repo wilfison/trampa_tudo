@@ -82,6 +82,20 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_notice "Senha é muito curto"
   end
 
+  test "conta sem senha define a senha pelo link, que só vale uma vez" do
+    @user.update_columns(password_digest: nil)
+    token = @user.password_reset_token
+
+    put password_path(token), params: { password: "nova-senha", password_confirmation: "nova-senha" }
+    assert_redirected_to new_session_path
+
+    post session_path, params: { email_address: @user.email_address, password: "nova-senha" }
+    assert cookies[:session_id].present?
+
+    get edit_password_path(token)
+    assert_redirected_to new_password_path
+  end
+
   private
     def assert_notice(text)
       assert_select "div", /#{text}/

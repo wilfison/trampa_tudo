@@ -20,6 +20,8 @@ pt-BR:
               wrong_current_password: Senha atual está incorreta.
             terms_of_service:
               accepted: precisam ser aceitos para criar a conta
+            password:
+              password_too_long: é longa demais
         job_application:
           attributes:
             base:
