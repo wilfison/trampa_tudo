@@ -4,6 +4,7 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/rate_limit_test_helper"
 require_relative "test_helpers/bulk_records_test_helper"
+require_relative "test_helpers/google_login_test_helper"
 require_relative "components/component_test_case"
 
 module ActiveSupport

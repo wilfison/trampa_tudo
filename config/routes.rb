@@ -5,6 +5,11 @@ Rails.application.routes.draw do
   resources :passwords, only: %i[ new create edit update ], param: :token, path: "senhas",
                         path_names: { new: "esqueci", edit: "redefinir" }
   resource :registration, only: %i[ new create ], path: "cadastro", path_names: { new: "" }
+  # Com o login com Google ligado, o middleware do OmniAuth atende o POST antes desta rota.
+  post "auth/google_oauth2", to: "omniauth_callbacks#passthru", as: :google_login
+  get "auth/:provider/callback", to: "omniauth_callbacks#create", constraints: { provider: "google_oauth2" },
+                                 as: :google_login_callback
+  get "auth/failure", to: "omniauth_callbacks#failure", as: :google_login_failure
   resource :email_verification, only: %i[ show create ], path: "confirmar-email" do
     post :resend, path: "reenviar"
   end

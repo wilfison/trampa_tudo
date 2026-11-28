@@ -1,4 +1,8 @@
 module ApplicationHelper
+  def google_login_enabled?
+    GoogleLogin.enabled
+  end
+
   # `icon:` aceita o nome ou { name:, style: :fill }, como no ui.button.
   def nav_link(label, path, icon: nil, **html_options)
     current = current_page?(path)

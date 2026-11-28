@@ -1,0 +1,7 @@
+-# Fora de qualquer form_with: form aninhado é HTML inválido. Sem Turbo, que não segue o redirect para o Google.
+.d-flex.align-items-center.gap-2.my-3.text-body-secondary.small
+  %hr.flex-grow-1.my-0
+  ou
+  %hr.flex-grow-1.my-0
+= ui.button label, url: google_login_path, method: :post, turbo: false, icon: "google",
+                   variant: :outline_secondary, class: "w-100", form_class: "d-block"
