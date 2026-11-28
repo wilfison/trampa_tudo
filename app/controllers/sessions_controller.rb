@@ -17,8 +17,10 @@ class SessionsController < ApplicationController
     if user&.suspended?
       redirect_to new_session_path, alert: "Esta conta está suspensa."
     elsif user
+      # Antes da sessão: start_new_session_for apaga os dados pendentes do Google.
+      notice = sign_in_notice(user, pending_google_account)
       start_new_session_for user
-      redirect_to after_authentication_url, notice: "Olá, #{user.name}!"
+      redirect_to after_authentication_url, notice:
     else
       redirect_to new_session_path(email_address: credential(:email_address).presence), alert: "E-mail ou senha incorretos."
     end
@@ -30,6 +32,18 @@ class SessionsController < ApplicationController
   end
 
   private
+    # Quem voltou do Google com o e-mail desta conta e provou a senha vincula o Google.
+    # Login em outra conta não vincula (start_new_session_for já apagou os dados).
+    def sign_in_notice(user, google_account)
+      if google_account&.email != user.email_address
+        "Olá, #{user.name}!"
+      elsif user.link_google_account(google_account)
+        "Olá, #{user.name}! Sua conta do Google foi vinculada."
+      else
+        "Olá, #{user.name}! A conta do Google não foi vinculada: ela já está ligada a outra conta."
+      end
+    end
+
     # Sempre String: sem o parâmetro o authenticate_by levanta ArgumentError, com hash o redirect
     # levanta UnfilteredParameters e com byte nulo o Postgres recusa a consulta. Tudo daria 500.
     def credential(name)

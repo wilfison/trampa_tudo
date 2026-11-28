@@ -32,12 +32,16 @@ module User::EmailVerification
 
     if ActiveSupport::SecurityUtils.secure_compare(self.class.email_verification_digest(code.to_s.gsub(/\D/, "")),
                                                    email_verification_code_digest)
-      update_columns(email_verified_at: Time.current, email_verification_code_digest: nil,
-                     email_verification_code_sent_at: nil, email_verification_attempts: 0)
+      mark_email_verified!
       :verified
     else
       :invalid
     end
+  end
+
+  def mark_email_verified!
+    update_columns(email_verified_at: Time.current, email_verification_code_digest: nil,
+                   email_verification_code_sent_at: nil, email_verification_attempts: 0)
   end
 
   def email_verification_attempts_left

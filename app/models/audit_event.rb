@@ -18,9 +18,10 @@ class AuditEvent < ApplicationRecord
     "session.create" => "Entrou na conta",
     "password.reset" => "Redefiniu a senha",
     "account.email_change" => "Trocou o e-mail",
-    "account.destroy" => "Excluiu a conta"
+    "account.destroy" => "Excluiu a conta",
+    "identity.link" => "Vinculou a conta do Google"
   }.freeze
-  ACCOUNT_ACTIONS = %w[ session.create password.reset account.email_change account.destroy ].freeze
+  ACCOUNT_ACTIONS = %w[ session.create password.reset account.email_change account.destroy identity.link ].freeze
 
   belongs_to :actor, class_name: "User", optional: true
   belongs_to :subject, polymorphic: true, optional: true

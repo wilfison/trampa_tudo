@@ -15,6 +15,8 @@ class OmniauthCallbacksController < ApplicationController
 
     if identity = google.identity
       sign_in_with_google identity.user
+    elsif user = google.user_with_same_email
+      link_after_password_sign_in user, google
     else
       store_pending_google_account google
       redirect_to new_google_registration_path
@@ -26,6 +28,19 @@ class OmniauthCallbacksController < ApplicationController
   end
 
   private
+    # Nunca vincula sozinho: quem tem o e-mail no Google pode não ser o dono da conta.
+    def link_after_password_sign_in(user, google)
+      if user.google_identity
+        redirect_to new_session_path(email_address: google.email),
+                    alert: "Esta conta já está vinculada a outra conta do Google. Entre com ela ou com a sua senha."
+      else
+        store_pending_google_account google
+        redirect_to new_session_path(email_address: google.email),
+                    alert: "Já existe uma conta com este e-mail. Entre com a sua senha para vincular o Google. " \
+                           "Se não lembra a senha, use \"Esqueci minha senha\"."
+      end
+    end
+
     def sign_in_with_google(user)
       if user.suspended?
         redirect_to new_session_path, alert: "Esta conta está suspensa."
