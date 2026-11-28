@@ -1,8 +1,8 @@
 %header.site-header
   .container
     = link_to root_path, class: "site-brand" do
-      = image_tag "brand/trampatudo-horizontal.svg", alt: "TrampaTudo", class: "site-logo logo-on-light"
-      = image_tag "brand/trampatudo-horizontal-negativo.svg", alt: "TrampaTudo", class: "site-logo logo-on-dark"
+      = image_tag "brand/trampatudo-horizontal.svg", alt: "Trampa Tudo", class: "site-logo logo-on-light"
+      = image_tag "brand/trampatudo-horizontal-negativo.svg", alt: "Trampa Tudo", class: "site-logo logo-on-dark"
     %nav.site-header-nav{ "aria-label": "Principal" }
       -# No celular, estes dois ficam na navegação inferior.
       = nav_link "Vagas", job_postings_path, class: "site-header-link d-none d-md-inline-block"

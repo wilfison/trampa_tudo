@@ -1,6 +1,6 @@
 %p Olá, #{@user.name}.
 %p
-  Para criar uma nova senha no TrampaTudo, acesse
+  Para criar uma nova senha no Trampa Tudo, acesse
   = succeed "." do
     = link_to "esta página", edit_password_url(@user.password_reset_token)
 %p

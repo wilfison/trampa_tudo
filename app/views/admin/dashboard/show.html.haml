@@ -4,7 +4,7 @@
   recent = @dashboard.recent_counts
   in_week = ->(key) { "#{recent.dig(key, 7)} nos últimos 7 dias · #{recent.dig(key, 30)} em 30" }
 = ui.page_header(title: "Início", icon: "speedometer2", tab_title: "Admin",
-                 subtitle: "Resumo do TrampaTudo hoje, #{l(Date.current, format: :long)}.")
+                 subtitle: "Resumo do Trampa Tudo hoje, #{l(Date.current, format: :long)}.")
 
 - if @dashboard.pending_reports_count.positive? || users[:unverified].positive?
   %section.mb-4.admin-pendings{ "aria-labelledby": "admin-pendings-title" }

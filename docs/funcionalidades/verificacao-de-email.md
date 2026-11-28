@@ -44,7 +44,7 @@ Ao confirmar, grava `email_verified_at` e apaga o digest. Trocar o `email_addres
 
 | Mailer | Assunto | Destino |
 |---|---|---|
-| `EmailVerificationMailer#code` | "Confirme seu e-mail no TrampaTudo" | e-mail atual |
-| `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no TrampaTudo foi trocado" | e-mail anterior |
+| `EmailVerificationMailer#code` | "Confirme seu e-mail no Trampa Tudo" | e-mail atual |
+| `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no Trampa Tudo foi trocado" | e-mail anterior |
 
 Entrega e conferência em desenvolvimento: [e-mail](../infraestrutura/e-mail.md).

@@ -17,9 +17,9 @@ sources:
 
 | Mailer | Assunto | Quando |
 |---|---|---|
-| `EmailVerificationMailer#code` | "Confirme seu e-mail no TrampaTudo" | cadastro, reenvio e troca de e-mail ([verificação](../funcionalidades/verificacao-de-email.md)) |
-| `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no TrampaTudo foi trocado" | troca de e-mail, para o endereço antigo |
-| `PasswordsMailer#reset` | "Redefina sua senha no TrampaTudo" | "esqueci a senha" ([autenticação](../funcionalidades/autenticacao.md)) |
+| `EmailVerificationMailer#code` | "Confirme seu e-mail no Trampa Tudo" | cadastro, reenvio e troca de e-mail ([verificação](../funcionalidades/verificacao-de-email.md)) |
+| `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no Trampa Tudo foi trocado" | troca de e-mail, para o endereço antigo |
+| `PasswordsMailer#reset` | "Redefina sua senha no Trampa Tudo" | "esqueci a senha" ([autenticação](../funcionalidades/autenticacao.md)) |
 
 Todos são enviados com `deliver_later` e cada um tem versão HTML e texto (`app/views/*_mailer/`, layout `mailer`). Há previews em `test/mailers/previews/`.
 

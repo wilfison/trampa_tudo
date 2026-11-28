@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Sobe o TrampaTudo para verificacao visual com o playwright-cli e desfaz tudo no fim.
+# Sobe o Trampa Tudo para verificacao visual com o playwright-cli e desfaz tudo no fim.
 # Centraliza o que toda sessao de verificacao repetia na mao: checar a porta, subir o
 # servidor, criar o usuario de dev, logar, fotografar e limpar. Adaptado do labvida.
 # Estado em tmp/dev-browser/ (ignorado pelo git).

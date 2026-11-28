@@ -41,7 +41,7 @@ O `.env` (fora do git, modelo em `.env.example`) é lido pela gem `dotenv`, que 
 | `TT_ERRORS_EMAIL_TO` | `errors.email_to` | production | opcional; destinatário do aviso de erro novo ou reaberto ([erros](../funcionalidades/admin.md#erros)). Sem ele, não há aviso |
 | `SOLID_QUEUE_IN_PUMA` | | production, `bin/dev-browser` | roda o Solid Queue dentro do Puma |
 
-Development e test usam host e remetente fixos nos arquivos de ambiente (`localhost:3000` / `example.com` e `TrampaTudo <nao-responda@trampatudo.localhost>`).
+Development e test usam host e remetente fixos nos arquivos de ambiente (`localhost:3000` / `example.com` e `Trampa Tudo <nao-responda@trampatudo.localhost>`).
 
 # Outros ajustes globais
 

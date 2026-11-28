@@ -3,7 +3,7 @@
 - content_for :head do
   %link{ rel: "canonical", href: job_posting_url(job_posting) }
   %meta{ property: "og:type", content: "website" }
-  %meta{ property: "og:site_name", content: "TrampaTudo" }
+  %meta{ property: "og:site_name", content: "Trampa Tudo" }
   -# No card do WhatsApp o título vai em negrito: título e lugar ali, tipo e descrição embaixo.
   %meta{ property: "og:title", content: "#{job_posting.title} em #{job_posting_place(job_posting)}" }
   %meta{ property: "og:description",
@@ -12,7 +12,7 @@
   %meta{ property: "og:image", content: image_url("brand/trampatudo-compartilhamento.png") }
   %meta{ property: "og:image:width", content: "1200" }
   %meta{ property: "og:image:height", content: "630" }
-  %meta{ property: "og:image:alt", content: "TrampaTudo, vagas e carreiras" }
+  %meta{ property: "og:image:alt", content: "Trampa Tudo, vagas e carreiras" }
   -# O Google pede que vaga fechada saia do índice e perca a marcação JobPosting.
   - if job_posting.open? && !job_posting.user.suspended?
     -# to_json escapa < > &: um título com </script> não fecha a tag.
