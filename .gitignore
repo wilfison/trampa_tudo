@@ -43,3 +43,6 @@
 # playwright-cli (bin/dev-browser)
 /.playwright-cli/
 /playwright*
+
+# PRDs de trabalho (skill gkg:prd)
+/tasks/
