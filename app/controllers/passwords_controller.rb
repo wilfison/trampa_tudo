@@ -1,13 +1,21 @@
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
   before_action :set_user_by_token, only: %i[ edit update ]
-  rate_limit to: 10, within: 3.minutes, only: :create,
-             with: -> { redirect_to new_password_path, alert: "Muitas tentativas. Tente de novo daqui a pouco." }
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    redirect_to authenticated? ? edit_profile_path : new_password_path,
+                alert: "Muitas tentativas. Tente de novo daqui a pouco."
+  }
 
   def new
   end
 
   def create
+    # O "Definir senha" do perfil não manda e-mail: o link vai para o da própria conta.
+    if authenticated? && params[:email_address].blank?
+      PasswordsMailer.reset(Current.user).deliver_later
+      return redirect_to edit_profile_path, notice: "Enviamos para o seu e-mail o link para definir a senha."
+    end
+
     if user = User.find_by(email_address: params[:email_address])
       PasswordsMailer.reset(user).deliver_later
     end

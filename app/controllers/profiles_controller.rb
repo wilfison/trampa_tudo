@@ -40,7 +40,9 @@ class ProfilesController < ApplicationController
   # Apaga também as sessões, as vagas (com as candidaturas que receberam) e as
   # candidaturas da pessoa, pelos dependent: :destroy do User.
   def destroy
-    if @user.authenticate(params[:current_password].to_s)
+    if !@user.password_set?
+      redirect_to edit_profile_path, status: :see_other, alert: "Defina uma senha para excluir a conta."
+    elsif @user.authenticate(params[:current_password].to_s)
       # A sessão atual cai na cascata; o cookie só sai depois que a exclusão deu certo.
       AuditEvent.record("account.destroy", subject: @user, actor: nil, ip_address: nil, **moderated_job_postings) do
         @user.destroy!
@@ -92,10 +94,10 @@ class ProfilesController < ApplicationController
     # Valida antes para os erros dos outros campos aparecerem junto com o da senha.
     def email_change_authorized?
       return true unless @user.email_address_changed?
-      return true if @user.authenticate(params.dig(:user, :current_password).to_s)
+      return true if @user.password_set? && @user.authenticate(params.dig(:user, :current_password).to_s)
 
       @user.validate
-      @user.errors.add(:base, :wrong_current_password)
+      @user.errors.add(:base, @user.password_set? ? :wrong_current_password : :password_required_for_email_change)
       false
     end
 end

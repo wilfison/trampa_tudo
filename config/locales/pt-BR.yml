@@ -18,6 +18,7 @@ pt-BR:
               mobile_phone: "precisa ser um celular com DDD, ex.: (93) 99999-9999"
             base:
               wrong_current_password: Senha atual está incorreta.
+              password_required_for_email_change: Defina uma senha para trocar o e-mail.
             terms_of_service:
               accepted: precisam ser aceitos para criar a conta
             password:
