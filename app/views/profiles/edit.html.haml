@@ -43,6 +43,9 @@
       = ui.button "Salvar", variant: :success, type: :submit, icon: "check-lg",
                             data: { turbo_submits_with: "Salvando..." }
 
+    - if google_login_enabled?
+      = render "profiles/google_identity", user: @user
+
     -# Form separado do perfil: form aninhado é HTML inválido.
     = form_with url: profile_path, method: :delete, class: "mt-4" do |form|
       = ui.section(title: "Excluir conta", class: "border-danger") do
