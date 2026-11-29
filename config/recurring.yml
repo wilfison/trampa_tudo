@@ -19,6 +19,9 @@ production:
   clear_expired_audit_events:
     command: "AuditEvent.expired.delete_all"
     schedule: every day at 4:15am
+  job_posting_deadline_notifications:
+    class: JobPostingDeadlineNotificationsJob
+    schedule: every day at 8am America/Sao_Paulo
   clear_expired_sessions:
     command: "Session.expired.delete_all"
     schedule: every day at 4am

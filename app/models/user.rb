@@ -66,6 +66,12 @@ class User < ApplicationRecord
     suspended_at.present?
   end
 
+  # Conta suspensa nem entra para ver o aviso, e o e-mail trocado e ainda não
+  # confirmado pode ser de outra pessoa (erro de digitação).
+  def notifiable?
+    !suspended? && email_verified?
+  end
+
   def suspend!
     transaction do
       update_columns(suspended_at: Time.current)

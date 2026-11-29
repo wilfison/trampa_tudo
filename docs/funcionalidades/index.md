@@ -11,4 +11,5 @@ Fluxos do app que atravessam mais de um model ou controller.
 * [LGPD básica (termos, privacidade e exclusão da conta)](lgpd.md) - Páginas públicas de termos de uso e política de privacidade, aceite obrigatório no cadastro e exclusão da própria conta com a senha atual.
 * [Trilha de auditoria (AuditEvent)](auditoria.md) - Tabela audit_events que registra quem fez o quê e quando nas ações de moderação e de conta, com tela só de leitura em /admin/auditoria.
 * [PWA (app instalável e página offline)](pwa.md) - Manifest e service worker do Rails servidos em /manifest.json e /service-worker.js; o service worker só guarda a página offline, e uma faixa nas telas do celular convida a instalar o app.
+* [Notificações por e-mail](notificacoes.md) - Avisos por e-mail ao dono da vaga (nova candidatura, prazo acabando, vaga vencida, encerrada pela moderação) e aos candidatos (vaga encerrada pelo dono ou vencida), enviados com deliver_later e conferidos de novo na hora do envio.
 * [Painel de admin mínimo](admin.md) - Namespace /admin, invisível (404) para quem não é admin, para remover vagas e suspender ou reativar contas.

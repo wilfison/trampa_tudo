@@ -95,6 +95,12 @@ module MailerHelper
                                            style: "display: block; border: 0; width: #{width}px; height: #{height}px;"
   end
 
+  # Link no meio do texto. Helper, e não partial: o partial deixa uma quebra de
+  # linha que vira espaço antes da pontuação que o segue.
+  def mail_link(label, url)
+    link_to label, url, **mail_attrs(:link)
+  end
+
   # Tabela de layout: o Outlook só respeita largura e espaçamento em tabela.
   def mail_table(**attributes, &)
     tag.table(role: "presentation", cellpadding: 0, cellspacing: 0, border: 0, **attributes, &)

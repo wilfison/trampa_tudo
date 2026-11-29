@@ -7,6 +7,11 @@ class JobPosting < ApplicationRecord
   # Em dias. Toda vaga tem prazo, para nenhuma ficar aberta para sempre.
   DEFAULT_DURATION = 30
   MAX_DURATION = 60
+  # Dias antes do fim do prazo em que o dono recebe o lembrete para renovar.
+  DEADLINE_REMINDER_DAYS = 3
+  # Só avisa o vencimento de vaga vencida há até uma semana: cobre os dias em que
+  # o job não rodou sem avisar, no primeiro deploy, as vagas vencidas há meses.
+  EXPIRATION_NOTICE_WINDOW = 7
   # Título pesa mais que a descrição no ts_rank. Igual à da migration que criou a coluna.
   SEARCH_VECTOR_SQL = "setweight(to_tsvector('portuguese', unaccent(coalesce(title, ''))), 'A') || " \
                       "setweight(to_tsvector('portuguese', unaccent(coalesce(description, ''))), 'B')".freeze
@@ -51,6 +56,15 @@ class JobPosting < ApplicationRecord
   scope :open, -> { where(closed_at: nil).where(deadline_on: Date.current..) }
   # Encerradas (pelo dono ou pela moderação) ou com o prazo vencido: o contrário de open.
   scope :finished, -> { where.not(closed_at: nil).or(where(deadline_on: ...Date.current)) }
+  # *_for guarda o prazo do último aviso: o prazo renovado é outro e volta a avisar.
+  scope :awaiting_deadline_reminder, -> {
+    open.where(deadline_on: ..Date.current + DEADLINE_REMINDER_DAYS)
+        .where("job_postings.deadline_reminded_for IS DISTINCT FROM job_postings.deadline_on")
+  }
+  scope :awaiting_expiration_notice, -> {
+    where(closed_at: nil, deadline_on: (Date.current - EXPIRATION_NOTICE_WINDOW)...Date.current)
+      .where("job_postings.closure_notified_for IS DISTINCT FROM job_postings.deadline_on")
+  }
   # Mais relevantes primeiro; recent desempata. Termo só de stopwords ("de", "para")
   # dá tsquery vazia, que não casa com nada: aí a busca não filtra.
   scope :search, ->(term) {
@@ -83,6 +97,19 @@ class JobPosting < ApplicationRecord
 
   def open?
     !closed? && !expired?
+  end
+
+  # Os candidatos ainda não sabem que a vaga acabou: aberta, ou vencida dentro da
+  # janela do aviso de vencimento (a vencida há meses eles nem lembram mais). Uma
+  # vez por prazo: encerrar, renovar e encerrar de novo no mesmo dia não repete.
+  def closure_notice_due?
+    return false if closed? || closure_notified_for == deadline_on
+
+    open? || deadline_on >= Date.current - EXPIRATION_NOTICE_WINDOW
+  end
+
+  def closure_notified!
+    update_columns(closure_notified_for: deadline_on)
   end
 
   # Encerrada (pelo dono ou pela moderação) vence o prazo vencido.

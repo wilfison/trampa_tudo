@@ -6,7 +6,7 @@ resource: ../../app/models/job_posting.rb
 tags: [vagas, localizacao]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-25T21:00:00Z
+  at: 2026-11-29T22:00:00Z
 sources:
   - resource: ../../app/models/job_posting.rb
   - resource: ../../app/controllers/job_postings_controller.rb
@@ -38,11 +38,13 @@ O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Activ
 | `deadline_on` | date | obrigatório; padrão hoje + 30 (`DEFAULT_DURATION`); ao mudar, de hoje até hoje + 60 (`MAX_DURATION`) |
 | `closed_at` | datetime | preenchido quando o dono ou o admin encerra |
 | `closed_by_admin` | boolean | `true` quando quem encerrou foi a moderação (padrão `false`) |
+| `deadline_reminded_for` | date | prazo para o qual saiu o lembrete de prazo acabando ([notificações](../funcionalidades/notificacoes.md#job-diário-de-prazos)) |
+| `closure_notified_for` | date | prazo para o qual os candidatos já foram avisados do fim da vaga (vencida ou encerrada pelo dono); `closure_notice_due?` diz se o encerramento pelo dono ainda deve avisá-los |
 | `search_vector` | tsvector | vetor da busca, com índice GIN; preenchido no `before_save` (ver [Busca e filtros](#busca-e-filtros)) |
 
 Os enums guardam o valor em string, legível no banco, e usam `validate: true`: valor fora da lista vira erro de validação, não `ArgumentError`. Os rótulos em português vêm do `pt-BR.yml` (`activerecord.attributes.job_posting/employment_type.clt`), lidos pelos helpers `enum_label`, `enum_options` e `enum_select`.
 
-Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (só de autores ativos e sem `closed_by_admin`: esconde as vagas de contas suspensas e as encerradas pela moderação), `open` (`closed_at` nulo e `deadline_on` de hoje em diante, com índice parcial em `deadline_on WHERE closed_at IS NULL`), `finished` (o contrário de `open`: encerradas ou vencidas) e `search` (ver abaixo). `employment_type` e `work_mode` têm índice para os filtros.
+Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (só de autores ativos e sem `closed_by_admin`: esconde as vagas de contas suspensas e as encerradas pela moderação), `open` (`closed_at` nulo e `deadline_on` de hoje em diante, com índice parcial em `deadline_on WHERE closed_at IS NULL`), `finished` (o contrário de `open`: encerradas ou vencidas), `awaiting_deadline_reminder` e `awaiting_expiration_notice` (as do [job diário de prazos](../funcionalidades/notificacoes.md#job-diário-de-prazos)) e `search` (ver abaixo). `employment_type` e `work_mode` têm índice para os filtros.
 
 # Prazo e estado
 

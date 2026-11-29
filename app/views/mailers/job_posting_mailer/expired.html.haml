@@ -1,0 +1,10 @@
+- content_for :preheader, "O prazo terminou e a vaga saiu da lista."
+= render "mailers/heading", text: "Sua vaga venceu"
+= render layout: "mailers/paragraph" do
+  Olá, #{@owner.name}. O prazo da vaga
+  %strong= @job_posting.title
+  terminou em #{l(@job_posting.deadline_on, format: :long)}, e ela saiu da lista de vagas.
+= render layout: "mailers/paragraph" do
+  Se ainda precisa de gente, renove o prazo por mais #{JobPosting::DEFAULT_DURATION} dias: a vaga volta
+  para a lista com os candidatos que já tinha.
+= render "mailers/button", label: "Renovar o prazo", url: job_posting_url(@job_posting)

@@ -1,0 +1,10 @@
+- deadline = l(@job_posting.deadline_on, format: :long)
+- content_for :preheader, "A vaga fica aberta até #{deadline}."
+= render "mailers/heading", text: "Sua vaga vence em breve"
+= render layout: "mailers/paragraph" do
+  Olá, #{@owner.name}. A vaga
+  %strong= @job_posting.title
+  fica aberta até #{deadline}. Depois disso ela sai da lista e não recebe mais candidaturas.
+= render layout: "mailers/paragraph" do
+  Se ainda precisa de gente, renove o prazo por mais #{JobPosting::DEFAULT_DURATION} dias na página da vaga.
+= render "mailers/button", label: "Renovar o prazo", url: job_posting_url(@job_posting)

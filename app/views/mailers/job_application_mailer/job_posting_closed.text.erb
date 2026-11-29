@@ -1,0 +1,8 @@
+Olá, <%= @applicant.name %>.
+
+A vaga "<%= @job_posting.title %>" <%= @job_posting.closed? ? "foi encerrada pelo dono" : "chegou ao fim do prazo" %> e não recebe mais candidaturas.
+
+Sua candidatura continua registrada, e o dono da vaga ainda pode entrar em contato com você.
+
+Veja outras vagas: <%= job_postings_url %>
+Suas candidaturas: <%= my_job_applications_url %>

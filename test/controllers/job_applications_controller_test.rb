@@ -22,6 +22,7 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_equal "Candidatura enviada.", flash[:notice]
     assert_equal 1, @job_posting.reload.job_applications_count
+    assert_enqueued_email_with JobPostingMailer, :new_application, args: [ @job_posting.job_applications.last ]
   end
 
   test "não candidata duas vezes" do
@@ -32,6 +33,7 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal "Você já se candidatou a esta vaga.", flash[:alert]
+    assert_no_enqueued_emails
   end
 
   test "o dono não se candidata" do

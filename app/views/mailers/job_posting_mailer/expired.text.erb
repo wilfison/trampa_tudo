@@ -1,0 +1,8 @@
+Olá, <%= @owner.name %>.
+
+O prazo da vaga "<%= @job_posting.title %>" terminou em <%= l(@job_posting.deadline_on, format: :long) %>,
+e ela saiu da lista de vagas.
+
+Se ainda precisa de gente, renove o prazo por mais <%= JobPosting::DEFAULT_DURATION %> dias:
+a vaga volta para a lista com os candidatos que já tinha.
+<%= job_posting_url(@job_posting) %>

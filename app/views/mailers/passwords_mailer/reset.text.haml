@@ -1,7 +1,0 @@
-Olá, #{@user.name}.
-\
-Para criar uma nova senha no Trampa Tudo, acesse:
-= edit_password_url(@token)
-\
-O link vale por #{distance_of_time_in_words(0, @user.password_reset_token_expires_in)}.
-Se você não pediu a troca de senha, ignore este e-mail.

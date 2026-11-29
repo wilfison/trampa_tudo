@@ -1,6 +1,9 @@
 # Update Log
 
 ## 2026-11-29
+* **Creation**: [notificações por e-mail](/funcionalidades/notificacoes.md) — `JobPostingMailer` (nova candidatura, prazo acabando, vencida, encerrada pela moderação) e `JobApplicationMailer` (vaga encerrada pelo dono ou vencida), `NotifyApplicantsOfClosureJob` e o job diário `JobPostingDeadlineNotificationsJob`; cada aviso confere o estado de novo na hora do envio.
+* **Update**: [e-mail](/infraestrutura/e-mail.md#layout-e-componentes) — as versões texto dos e-mails passam a ERB (`.text.erb`), porque o HAML escapava `&` e aspas do conteúdo do usuário no texto puro.
+* **Update**: [e-mail](/infraestrutura/e-mail.md) (novos mailers e o helper `mail_link`), [vaga](/dominio/vaga.md) (`deadline_reminded_for`, `closure_notified_for` e os scopes das varreduras), [candidatura](/dominio/candidatura.md); [plano](/plano.md) marca as notificações por e-mail da etapa 7.
 * **Update**: [e-mail](/infraestrutura/e-mail.md#mailers) — as views dos mailers e os componentes passam para `app/views/mailers/` (`default template_path:` no `ApplicationMailer`); [componentes de UI](/componentes-ui.md) com o caminho novo.
 * **Update**: [e-mail](/infraestrutura/e-mail.md#modo-escuro) — modo escuro: `prefers-color-scheme` e `[data-ogsc]` com as cores do app (`MAIL_DARK_STYLES`, `mail_attrs`), logo negativo no escuro e logo claro sobre placa para o Gmail e o Outlook; [guia da marca](/guia-da-marca.md) e [imagens da marca](/desenvolvimento/marca.md) com os dois PNGs de e-mail.
 * **Update**: [PWA](/funcionalidades/pwa.md) — sem rede, o service worker serve o `/icon.svg` da página offline pelo cache (só da própria origem) e deixa POST com a página de erro do navegador; a faixa some ao instalar pelo menu do navegador. [Guia da marca](/guia-da-marca.md): manifest ligado, com ícones de 192.

@@ -1,0 +1,8 @@
+Olá, <%= @owner.name %>.
+
+A moderação do Trampa Tudo encerrou a vaga "<%= @job_posting.title %>". Ela saiu da lista e não recebe mais candidaturas.
+
+Os candidatos que você já recebeu continuam na página da vaga:
+<%= job_posting_url(@job_posting) %>
+
+As regras para publicar vagas estão nos termos de uso: <%= terms_url %>

@@ -1,0 +1,7 @@
+Olá, <%= @owner.name %>.
+
+A vaga "<%= @job_posting.title %>" fica aberta até <%= l(@job_posting.deadline_on, format: :long) %>.
+Depois disso ela sai da lista e não recebe mais candidaturas.
+
+Se ainda precisa de gente, renove o prazo por mais <%= JobPosting::DEFAULT_DURATION %> dias na página da vaga:
+<%= job_posting_url(@job_posting) %>

@@ -6,11 +6,12 @@ resource: ../../app/models/job_application.rb
 tags: [vagas, concorrencia]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-24T12:00:00Z
+  at: 2026-11-29T22:00:00Z
 sources:
   - resource: ../../app/models/job_application.rb
   - resource: ../../app/controllers/job_applications_controller.rb
   - resource: ../../app/controllers/job_application_contacts_controller.rb
+  - resource: ../../app/mailers/job_application_mailer.rb
 ---
 
 # Visão geral
@@ -34,6 +35,7 @@ A candidatura liga um [usuário](usuario.md) a uma [vaga](vaga.md). Não tem men
 - Não há candidatura repetida (erro `:already_applied` em `:base`, para a mensagem sair inteira).
 - Só se candidata a vaga aberta (`job_posting.open?`, erro `:job_posting_closed` em `:base`, só ao criar): a candidatura antiga segue válida depois que a vaga fecha.
 - Scope `visible`: esconde as candidaturas de contas suspensas.
+- Avisos por e-mail: a candidatura nova avisa o dono da vaga, e a vaga encerrada pelo dono ou vencida avisa cada candidato ([notificações](../funcionalidades/notificacoes.md)).
 
 # Rotas
 

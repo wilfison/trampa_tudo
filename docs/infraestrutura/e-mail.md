@@ -6,7 +6,7 @@ resource: ../../app/mailers/
 tags: [e-mail, config]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T21:00:00Z
+  at: 2026-11-29T22:00:00Z
 sources:
   - resource: ../../app/mailers/
   - resource: ../../app/views/layouts/mailer.html.haml
@@ -14,6 +14,8 @@ sources:
   - resource: ../../app/helpers/mailer_helper.rb
   - resource: ../../config/environments/development.rb
   - resource: ../../test/mailers/previews/
+  - resource: ../../app/mailers/job_posting_mailer.rb
+  - resource: ../../app/mailers/job_application_mailer.rb
 ---
 
 # Mailers
@@ -23,14 +25,21 @@ sources:
 | `EmailVerificationMailer#code` | "Confirme seu e-mail no Trampa Tudo" | cadastro, reenvio e troca de e-mail ([verificação](../funcionalidades/verificacao-de-email.md)) |
 | `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no Trampa Tudo foi trocado" | troca de e-mail, para o endereço antigo |
 | `PasswordsMailer#reset` | "Redefina sua senha no Trampa Tudo" | "esqueci a senha" ([autenticação](../funcionalidades/autenticacao.md)) |
+| `JobPostingMailer#new_application` | "Nova candidatura na vaga \"…\"" | candidatura, para o dono ([notificações](../funcionalidades/notificacoes.md)) |
+| `JobPostingMailer#deadline_approaching` | "Sua vaga \"…\" vence em breve" | job diário, até 3 dias antes do prazo |
+| `JobPostingMailer#expired` | "Sua vaga \"…\" venceu" | job diário, depois do prazo |
+| `JobPostingMailer#closed_by_admin` | "Sua vaga \"…\" foi encerrada pela moderação" | encerramento pelo admin |
+| `JobApplicationMailer#job_posting_closed` | "A vaga \"…\" foi encerrada" | vaga encerrada pelo dono ou vencida, para cada candidato |
 
-Todos são enviados com `deliver_later` e cada um tem versão HTML e texto, com o layout `mailer`.
+Todos são enviados com `deliver_later` e cada um tem versão HTML e texto, com o layout `mailer`. Os avisos de vaga e candidatura conferem o estado de novo na hora do envio e não mandam nada se o aviso não vale mais (ver [notificações](../funcionalidades/notificacoes.md#conferido-na-hora-do-envio)).
 
 As views de todos os mailers ficam juntas em `app/views/mailers/<mailer>/` (por exemplo, `app/views/mailers/passwords_mailer/reset.html.haml`), ao lado dos componentes. O `ApplicationMailer` aponta para lá com `default template_path:`. O `bin/rails g mailer` ainda cria as views em `app/views/<mailer>/`: mova-as para `app/views/mailers/`. O `test/mailers/previews_test.rb` falha se sobrar alguma pasta `app/views/*_mailer`.
 
 # Layout e componentes
 
-O layout `layouts/mailer.html.haml` monta a página: fundo cinza-claro, coluna de 600 px com o logo, cartão branco com o `yield` e rodapé ("Trampa Tudo · vagas e carreiras" e o link para o site). O `layouts/mailer.text.haml` põe o mesmo rodapé, em texto, depois do `yield`.
+O layout `layouts/mailer.html.haml` monta a página: fundo cinza-claro, coluna de 600 px com o logo, cartão branco com o `yield` e rodapé ("Trampa Tudo · vagas e carreiras" e o link para o site). O `layouts/mailer.text.erb` põe o mesmo rodapé, em texto, depois do `yield`.
+
+A versão texto de cada e-mail (`<action>.text.erb`) é ERB, não HAML: o Rails não escapa o ERB de `text/plain`, e o HAML escaparia o conteúdo do usuário (um título com `&` ou aspas sairia como `&amp;` e `&quot;`).
 
 - **Estilo inline, sem gem.** Cliente de e-mail ignora boa parte do `<style>`, então todo estilo vai em `style=`. Os estilos ficam no `MailerHelper` (hash `MAIL_STYLES`), aplicados com `%td{ **mail_attrs(:nome) }`, que põe o `style` e a classe `mail-<nome>`. Só o layout e os partials da raiz de `app/views/mailers/` os usam. A view de cada e-mail não leva estilo. O `<style>` do layout só ajusta o celular (abaixo de 620 px) e o [modo escuro](#modo-escuro). O `InlineStyles` do haml-lint fica desligado só nesses arquivos (`.haml-lint.yml`).
 - **Tabela no lugar de `div`** para estrutura e botão (`mail_table`), porque o Outlook só respeita largura e espaçamento em tabela.
@@ -46,6 +55,7 @@ O layout `layouts/mailer.html.haml` monta a página: fundo cinza-claro, coluna d
 | `render "mailers/code", code:` | código de 6 dígitos em destaque |
 | `render layout: "mailers/notice", locals: { tone: :info } do` | caixa com borda à esquerda. `tone: :warning` é para aviso de segurança |
 | `render "mailers/divider"` | separador |
+| `mail_link label, url` | link no meio do texto. É helper do `MailerHelper`, e não partial: o partial deixa uma quebra de linha que vira espaço antes da pontuação seguinte |
 
 E-mail novo: monte a view só com esses partials. Precisou de outro visual, crie um partial em `app/views/mailers/` com o estilo em `MAIL_STYLES` e, se tiver cor, o par escuro em `MAIL_DARK_STYLES`. Os componentes `ui.*` ([componentes de UI](../componentes-ui.md)) são do app, que tem Bootstrap, e não servem para e-mail.
 

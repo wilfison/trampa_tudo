@@ -1,0 +1,6 @@
+Olá, <%= @owner.name %>.
+
+<%= @applicant.name %>, de <%= @applicant.locality.name %>, se candidatou à vaga "<%= @job_posting.title %>".
+
+Na página da vaga você vê o perfil de cada candidato e os botões para ligar ou mandar WhatsApp:
+<%= job_posting_url(@job_posting) %>

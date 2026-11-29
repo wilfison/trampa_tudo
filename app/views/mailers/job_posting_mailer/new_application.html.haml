@@ -1,0 +1,12 @@
+- content_for :preheader, "#{@applicant.name} se candidatou à sua vaga."
+= render "mailers/heading", text: "Nova candidatura"
+= render layout: "mailers/paragraph" do
+  Olá, #{@owner.name}.
+  = succeed "," do
+    %strong= @applicant.name
+  de #{@applicant.locality.name}, se candidatou à vaga
+  = succeed "." do
+    %strong= @job_posting.title
+= render layout: "mailers/paragraph" do
+  Na página da vaga você vê o perfil de cada candidato e os botões para ligar ou mandar WhatsApp.
+= render "mailers/button", label: "Ver candidatos", url: job_posting_url(@job_posting)

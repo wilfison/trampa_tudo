@@ -178,10 +178,11 @@ Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e ac
   - [x] Manifest com nome, cores e ícones do app (192 e 512 px, com versão maskable) e atalhos "Ver vagas" e "Publicar vaga"
   - [x] Service worker com página offline simples; sem cache de páginas com dado do usuário
   - [x] Faixa "Instalar o app" em todas as telas, só no celular, que pode ser dispensada por 30 dias (`beforeinstallprompt`, com instrução manual no iOS)
-- [ ] Notificações por e-mail (Solid Queue, `deliver_later`)
-  - [ ] Nova candidatura, para o dono da vaga
-  - [ ] Vaga encerrada ou com prazo vencendo, para o dono (com link para renovar)
-  - [ ] Vaga encerrada, para os candidatos
+- [x] Notificações por e-mail (Solid Queue, `deliver_later`)
+  - [x] Nova candidatura, para o dono da vaga
+  - [x] Vaga encerrada ou com prazo vencendo, para o dono (com link para renovar)
+  - [x] Vaga encerrada, para os candidatos
+  - Lembrete 3 dias antes do prazo e aviso no vencimento; o encerramento pela moderação avisa só o dono ([notificações](funcionalidades/notificacoes.md))
 - [ ] Notificações push (Web Push com chaves VAPID, sem serviço pago)
   - [ ] `PushSubscription` (`user_id`, `endpoint`, chaves), pedida só depois de uma ação do usuário
   - [ ] Os mesmos eventos do e-mail; assinatura expirada (410) é apagada

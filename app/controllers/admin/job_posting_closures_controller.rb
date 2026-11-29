@@ -4,6 +4,7 @@ class Admin::JobPostingClosuresController < Admin::BaseController
   def create
     unless @job_posting.closed_by_admin?
       AuditEvent.record("job_posting.close_by_admin", subject: @job_posting) { @job_posting.close!(by_admin: true) }
+      JobPostingMailer.closed_by_admin(@job_posting).deliver_later
     end
     redirect_back_to_job_postings notice: "Vaga \"#{@job_posting.title}\" encerrada."
   end

@@ -463,6 +463,57 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_equal "Vaga encerrada.", flash[:notice]
     assert @job_posting.reload.closed?
+    assert_enqueued_with job: NotifyApplicantsOfClosureJob, args: [ @job_posting ]
+  end
+
+  test "encerrar e renovar em laço avisa os candidatos uma vez por prazo" do
+    sign_in_as @owner
+
+    3.times do
+      patch close_job_posting_path(@job_posting)
+      patch renew_job_posting_path(@job_posting)
+    end
+
+    # O primeiro renovar muda o prazo; os seguintes, no mesmo dia, o mantêm.
+    assert_enqueued_jobs 2, only: NotifyApplicantsOfClosureJob
+  end
+
+  test "encerrar de novo não avisa os candidatos de novo" do
+    sign_in_as users(:maria)
+
+    patch close_job_posting_path(job_postings(:encerrada))
+
+    assert_redirected_to job_posting_path(job_postings(:encerrada))
+    assert_no_enqueued_jobs only: NotifyApplicantsOfClosureJob
+  end
+
+  test "encerrar a vaga que venceu ontem, antes do job diário, avisa os candidatos" do
+    sign_in_as users(:joao)
+
+    patch close_job_posting_path(job_postings(:vencida))
+
+    assert_enqueued_with job: NotifyApplicantsOfClosureJob, args: [ job_postings(:vencida) ]
+  end
+
+  test "encerrar a vaga vencida há muito tempo não avisa os candidatos" do
+    sign_in_as users(:joao)
+    job_postings(:vencida).update_columns(deadline_on: Date.current - JobPosting::EXPIRATION_NOTICE_WINDOW - 1)
+
+    patch close_job_posting_path(job_postings(:vencida))
+
+    assert job_postings(:vencida).reload.closed?
+    assert_no_enqueued_jobs only: NotifyApplicantsOfClosureJob
+  end
+
+  test "encerrar a vaga vencida não repete o aviso de vencimento aos candidatos" do
+    sign_in_as users(:joao)
+    job_posting = job_postings(:vencida)
+    job_posting.update_columns(closure_notified_for: job_posting.deadline_on)
+
+    patch close_job_posting_path(job_posting)
+
+    assert job_posting.reload.closed?
+    assert_no_enqueued_jobs only: NotifyApplicantsOfClosureJob
   end
 
   test "o dono renova e reabre a vaga encerrada" do

@@ -74,7 +74,14 @@ class JobPostingsController < ApplicationController
   end
 
   def close
-    @job_posting.close! unless @job_posting.closed?
+    unless @job_posting.closed?
+      notify_applicants = @job_posting.closure_notice_due?
+      @job_posting.close!
+      if notify_applicants
+        @job_posting.closure_notified!
+        NotifyApplicantsOfClosureJob.perform_later(@job_posting)
+      end
+    end
     redirect_to @job_posting, notice: "Vaga encerrada.", status: :see_other
   end
 
