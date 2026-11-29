@@ -77,6 +77,14 @@ class InstallBannerAndroidTest < ApplicationSystemTestCase
     assert_selector ".site-install-banner", visible: :hidden
   end
 
+  test "some quando o app é instalado pelo menu do navegador" do
+    offer_install
+    assert_selector ".site-install-banner", text: "Instale o Trampa Tudo"
+
+    page.execute_script("window.dispatchEvent(new Event('appinstalled'))")
+    assert_selector ".site-install-banner", visible: :hidden
+  end
+
   test "reserva espaço no fim da página enquanto aparece" do
     offer_install
     assert_selector ".site-install-banner", text: "Instale o Trampa Tudo"

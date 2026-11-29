@@ -17,8 +17,10 @@ window.addEventListener('beforeinstallprompt', (event) => {
   window.dispatchEvent(new CustomEvent(INSTALLABLE_EVENT))
 })
 
+// Instalado pelo menu do navegador, sem a faixa: o evento faz a faixa sumir.
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null
+  window.dispatchEvent(new CustomEvent(INSTALLABLE_EVENT))
 })
 
 if ('serviceWorker' in navigator) {

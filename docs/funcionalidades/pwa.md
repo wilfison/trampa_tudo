@@ -39,7 +39,7 @@ O `link rel="manifest"` fica em `layouts/_head`, então vale também no admin.
 
 # Service worker
 
-Guarda em cache **só** `/offline.html` e `/icon.svg` (cache `tt-offline-v<N>`). Nas navegações busca na rede e, sem rede, devolve a página offline. O resto (CSS, JS, imagens, pedidos do Turbo) passa direto, sem cache.
+Guarda em cache **só** `/offline.html` e `/icon.svg` (cache `tt-offline-v<N>`). Nas navegações GET busca na rede e, sem rede, devolve a página offline (um POST sem rede fica com a página de erro do navegador, que oferece reenviar o formulário); o `/icon.svg` também vem da rede e, sem ela, do cache. O resto (CSS, JS, imagens, pedidos do Turbo) passa direto, sem cache.
 
 - **Por que nada mais vai para o cache**: as páginas têm dados do usuário (perfil, candidatos, telefone pelo contato), e um aparelho compartilhado não pode guardá-las.
 - **Mudou a página offline ou a lista do cache**: suba a versão em `CACHE`. Mudar só o `offline.html` não chega a quem já tem o service worker: o navegador só o reinstala (e refaz o cache) quando o próprio `service-worker.js` muda. O `activate` apaga os caches de outras versões. O precache pede os arquivos com `cache: 'reload'`, que pula o cache HTTP: em produção o `public/` vai com `max-age` de um ano, e sem isso a versão nova guardaria a página antiga.
@@ -68,6 +68,7 @@ Guarda em cache **só** `/offline.html` e `/icon.svg` (cache `tt-offline-v<N>`).
 - A dispensa fica no `localStorage` (`install-banner-dismissed-at`), por navegador, sem nada no servidor.
 - **O evento fica fora do controller**: o `beforeinstallprompt` chega uma vez por carga de página, e o Turbo troca o `<body>` a cada navegação. O `pwa.js` guarda o evento e avisa por `pwa:installable`; o controller lê o estado a cada `connect`. Por isso a faixa continua nas páginas seguintes.
 - O prompt nativo só pode ser usado uma vez. Depois de "Instalar", a faixa some. Recusar no prompt (`userChoice` com `dismissed`) vale como "Agora não" e grava a dispensa: sem isso, o navegador manda outro evento na carga seguinte e a faixa voltaria toda vez.
+- Instalado pelo menu do navegador, e não pela faixa: o `appinstalled` limpa o evento guardado e avisa por `pwa:installable`, e a faixa some.
 
 # Testes e verificação
 

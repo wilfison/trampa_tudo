@@ -79,7 +79,7 @@ No app, o modo claro e o escuro trocam no navegador sem recarregar a página. Po
 | Rodapé (`layouts/application`) | simbolo-mono + simbolo-mono-branco, com opacidade 0,6 e o nome em texto ao lado | 20 px de altura |
 | Aba do navegador (`layouts/_head`) | `favicon.ico` (16, 32, 48 px) e `icon.svg` | — |
 | Tela inicial do iPhone | `apple-touch-icon.png` (maskable, 180 px) | — |
-| Manifest PWA (`pwa/manifest.json.erb`, rota ainda desligada) | `icon.png`, `icon-maskable.png`, `icon.svg` | 512 px |
+| Manifest PWA (`pwa/manifest.json.erb`) | `icon.png`, `icon-maskable.png` (512 e 192 px), `icon.svg` | 512 e 192 px |
 | Link de vaga compartilhado (`job_postings/_seo`) | `trampatudo-compartilhamento.png` | 1200x630 |
 | Topo dos e-mails (`layouts/mailer`, anexo inline) | `trampatudo-horizontal-email.png` | 28 px de altura |
 

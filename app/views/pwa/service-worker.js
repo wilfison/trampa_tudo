@@ -29,7 +29,20 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return
+  const { request } = event
+  // POST fica com a página de erro do navegador, que oferece reenviar: o "Tentar de
+  // novo" da página offline recarregaria o endereço com GET e perderia o formulário.
+  if (request.method !== 'GET') return
 
-  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)))
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)))
+  } else if (isPrecached(request)) {
+    // O logo da página offline: sem rede, só o cache o tem.
+    event.respondWith(fetch(request).catch(() => caches.match(request, { ignoreSearch: true })))
+  }
 })
+
+function isPrecached(request) {
+  const url = new URL(request.url)
+  return url.origin === self.location.origin && PRECACHE.includes(url.pathname)
+}

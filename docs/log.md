@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-29
+* **Update**: [PWA](/funcionalidades/pwa.md) — sem rede, o service worker serve o `/icon.svg` da página offline pelo cache (só da própria origem) e deixa POST com a página de erro do navegador; a faixa some ao instalar pelo menu do navegador. [Guia da marca](/guia-da-marca.md): manifest ligado, com ícones de 192.
 * **Update**: [e-mail](/infraestrutura/e-mail.md#layout-e-componentes) — layout dos e-mails com o logo anexado inline, componentes em partials (`app/views/mailer/`, estilos no `MailerHelper`) e previews obrigatórios, cobrados por `test/mailers/previews_test.rb`; [guia da marca](/guia-da-marca.md) e [imagens da marca](/desenvolvimento/marca.md) (PNG `trampatudo-horizontal-email.png`); [componentes de UI](/componentes-ui.md) aponta para os partials de e-mail.
 * **Creation**: [PWA](/funcionalidades/pwa.md) — manifest e service worker ligados (`/manifest.json`, `/service-worker.js`), página offline em `public/offline.html` e faixa "Instalar o app" só no celular (`install-banner`).
 * **Update**: [frontend](/infraestrutura/frontend.md) (`pwa.js`, controllers Stimulus, ícones de 192), [rotas](/funcionalidades/rotas.md), [imagens da marca](/desenvolvimento/marca.md) e [guia da marca](/guia-da-marca.md) (ícones de 192); [plano](/plano.md) marca o PWA da etapa 7.
