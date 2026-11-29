@@ -274,7 +274,9 @@ FileUtils.cp(icons["favicon"], File.join(public_dir, "icon.svg"))
 share = write.call("compartilhamento", svg("Trampa Tudo, vagas e carreiras", [ 0, 0, 1200, 630 ], brand.share))
 
 Inkscape.png(icons["icone"], File.join(public_dir, "icon.png"), 512)
+Inkscape.png(icons["icone"], File.join(public_dir, "icon-192.png"), 192)
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable.png"), 512)
+Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable-192.png"), 192)
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "apple-touch-icon.png"), 180)
 Inkscape.png(share, File.join(brand_dir, "trampatudo-compartilhamento.png"), 1200, 630)
 favicons = [ 48, 32, 16 ].map do |size|

@@ -19,6 +19,7 @@
         %span Trampa Tudo
         = link_to "Termos de uso", terms_path, class: "link-secondary"
         = link_to "Política de privacidade", privacy_path, class: "link-secondary"
+    = render "layouts/install_banner"
     = render "layouts/bottom_nav"
     -# Modais postos pelos componentes (ui.destroy_button), uma vez por página.
     = yield :modals

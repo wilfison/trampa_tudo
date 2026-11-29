@@ -1,0 +1,15 @@
+-# Convite para instalar o app; o install_banner_controller decide se e qual parte aparece.
+%aside.site-install-banner{ hidden: true, "aria-label": "Instalar o app", data: { controller: "install-banner" } }
+  = image_tag "/icon.svg", alt: "", class: "site-install-banner-icon"
+  .site-install-banner-body{ hidden: true, data: { install_banner_target: "prompt" } }
+    %span Instale o Trampa Tudo e abra direto da tela inicial.
+    = ui.button "Instalar", variant: :primary, size: :sm, icon: "download",
+                            data: { action: "install-banner#install" }
+  .site-install-banner-body{ hidden: true, data: { install_banner_target: "ios" } }
+    %span
+      Para instalar, toque em Compartilhar
+      = ui.icon "box-arrow-up"
+      e depois em
+      %strong Adicionar à Tela de Início.
+  %button.btn-close{ type: "button", title: "Agora não", data: { action: "install-banner#dismiss" } }
+    %span.visually-hidden Agora não

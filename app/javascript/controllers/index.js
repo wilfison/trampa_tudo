@@ -12,3 +12,6 @@ application.register('destroy-confirm', DestroyConfirmController)
 
 import HelloController from './hello_controller'
 application.register('hello', HelloController)
+
+import InstallBannerController from './install_banner_controller'
+application.register('install-banner', InstallBannerController)

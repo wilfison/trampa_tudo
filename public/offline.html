@@ -1,0 +1,95 @@
+<!doctype html>
+
+<html lang="pt-BR">
+
+  <head>
+
+    <title>Sem conexão - Trampa Tudo</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Mudou esta página? Suba a versão de CACHE em app/views/pwa/service-worker.js. -->
+    <style>
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      * {
+        margin: 0;
+      }
+
+      body {
+        background: #F8FAFC;
+        color: #1E293B;
+        display: grid;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.5;
+        min-height: 100dvh;
+        padding: 1.5rem;
+        place-items: center;
+        text-align: center;
+      }
+
+      main {
+        display: grid;
+        gap: 1rem;
+        justify-items: center;
+        max-width: 22rem;
+      }
+
+      img {
+        border-radius: 22%;
+        height: 4.5rem;
+        width: 4.5rem;
+      }
+
+      h1 {
+        color: #1A2F66;
+        font-size: 1.5rem;
+      }
+
+      a {
+        background: #1A2F66;
+        border-radius: 0.5rem;
+        color: #FFF;
+        font-weight: 600;
+        padding: 0.625rem 1.25rem;
+        text-decoration: none;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #1C1C1C;
+          color: #E2E8F0;
+        }
+
+        h1 {
+          color: #F8FAFC;
+        }
+
+        a {
+          background: #F8FAFC;
+          color: #1A2F66;
+        }
+      }
+
+    </style>
+
+  </head>
+
+  <body>
+
+    <main>
+      <img src="/icon.svg" alt="">
+      <h1>Sem conexão</h1>
+      <p>Não deu para abrir a página. Confira a internet do celular e tente de novo.</p>
+      <!-- href vazio recarrega o endereço pedido: o service worker serve esta página no lugar dele. -->
+      <a href="">Tentar de novo</a>
+    </main>
+
+  </body>
+
+</html>
