@@ -1,0 +1,37 @@
+:ruby
+  reason_counts = pending_reports.map(&:reason).tally
+  selected = reason_counts.max_by { |_reason, count| count }&.first
+  title_id = "#{modal_id}-title"
+.modal.fade.admin-closure-modal{ id: modal_id, tabindex: "-1", aria: { hidden: "true", labelledby: title_id } }
+  .modal-dialog
+    .modal-content
+      = form_with url: admin_job_posting_closure_path(job_posting), method: :post do |form|
+        .modal-header
+          %h5.modal-title{ id: title_id } Encerrar a vaga
+          %button.btn-close{ type: "button", aria: { label: "Fechar" }, data: { bs_dismiss: "modal" } }
+        .modal-body
+          %p.fw-semibold.text-break= job_posting.title
+          %fieldset.mb-3
+            %legend.form-label.fs-6= JobPosting.human_attribute_name(:moderation_reason)
+            - admin_closure_reason_options(reason_counts).each do |label, value|
+              .form-check
+                = form.radio_button :reason, value, checked: value == selected, required: true,
+                                                        id: "#{modal_id}-reason-#{value}", class: "form-check-input"
+                = form.label :reason, label, for: "#{modal_id}-reason-#{value}", class: "form-check-label"
+          .mb-3
+            = form.label :note, JobPosting.human_attribute_name(:moderation_note), for: "#{modal_id}-note",
+                                                                                  class: "form-label"
+            = form.text_area :note, rows: 3, maxlength: Report::DETAILS_MAX_LENGTH, id: "#{modal_id}-note",
+                                    class: "form-control", aria: { describedby: "#{modal_id}-note-help" }
+            .form-text{ id: "#{modal_id}-note-help" } Opcional. O dono da vaga vê o motivo e esta observação.
+          - if pending_reports.any?
+            = form.hidden_field :until_id, value: pending_reports.map(&:id).max
+            = ui.alert "#{pluralize(pending_reports.size, 'denúncia pendente será marcada como resolvida',
+                                    plural: 'denúncias pendentes serão marcadas como resolvidas')}.",
+                       variant: :info, class: "mb-0"
+          %p.small.text-body-secondary.mb-0.mt-2
+            A vaga sai das listas, e o dono não a reabre nem vê mais os candidatos.
+        .modal-footer.justify-content-between
+          = ui.button "Cancelar", variant: :secondary, data: { bs_dismiss: "modal" }
+          = ui.button "Encerrar vaga", type: :submit, variant: :danger, icon: "lock",
+                                       data: { turbo_submits_with: "Encerrando..." }

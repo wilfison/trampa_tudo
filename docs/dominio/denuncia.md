@@ -6,7 +6,7 @@ resource: ../../app/models/report.rb
 tags: [abuso, vagas]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-25T20:00:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../../app/models/report.rb
   - resource: ../../app/controllers/reports_controller.rb
@@ -34,7 +34,7 @@ A denúncia liga um [usuário](usuario.md) a uma [vaga](vaga.md) de outro, com u
 - Índice em `(status, job_posting_id)` para a fila.
 - O dono não denuncia a própria vaga (`not_own_job_posting`).
 - Scopes: `pending` (do enum), `reviewed` (resolvidas e descartadas) e `queued`, as pendentes de contas ativas que a fila mostra. Quem foi suspenso por abusar das denúncias sai da fila e do badge, e reativar a conta devolve as denúncias.
-- `Report.review!(job_posting, outcome, until_id:)` marca de uma vez as pendentes da vaga com `id <= until_id`, com `update_all`. Só aceita `resolved` e `dismissed`. O `until_id` é a denúncia mais nova que o admin viu: uma que chega depois de a fila abrir fica pendente, em vez de ser revisada sem ninguém ler.
+- `Report.review!(job_posting, outcome, until_id:)` marca de uma vez as pendentes da fila (`queued`, sem as de contas suspensas, que reativar devolve) com `id <= until_id`, com `update_all`. Só aceita `resolved` e `dismissed`. O `until_id` é a denúncia mais nova que o admin viu: uma que chega depois de a fila abrir fica pendente, em vez de ser revisada sem ninguém ler.
 - `dependent: :delete_all` em `JobPosting` e `User`: remover a vaga ou excluir a conta ([LGPD](../funcionalidades/lgpd.md)) apaga as denúncias.
 
 # Denunciar

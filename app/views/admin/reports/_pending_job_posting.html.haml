@@ -30,6 +30,6 @@
           .text-break= report.details
 
   .d-flex.flex-wrap.gap-2
-    = admin_job_posting_closure_button(job_posting, size: :sm)
+    = admin_job_posting_closure_button(job_posting, pending_reports: reports, size: :sm)
     = admin_user_suspension_button(job_posting.user, suffix: "autor", size: :sm)
     = ui.destroy_button admin_job_posting_path(job_posting), label: "Remover vaga", size: :sm

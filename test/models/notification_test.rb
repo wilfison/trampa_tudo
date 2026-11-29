@@ -78,8 +78,9 @@ class NotificationTest < ActiveSupport::TestCase
     assert_equal "Ajudante de pedreiro foi encerrada pelo dono e não recebe mais candidaturas.", message[:body]
     assert_equal "/minhas-candidaturas", message[:path]
 
-    @job_posting.close!(by_admin: true)
-    assert_equal "A moderação encerrou Ajudante de pedreiro.", Notification::ClosedByAdmin.new(@job_posting).push_message[:body]
+    @job_posting.close_by_admin!(reason: "spam")
+    assert_equal "A moderação encerrou Ajudante de pedreiro: Spam ou propaganda.",
+                 Notification::ClosedByAdmin.new(@job_posting).push_message[:body]
     assert_not Notification::JobPostingClosed.new(@job_application.reload).deliverable_by_push?
   end
 

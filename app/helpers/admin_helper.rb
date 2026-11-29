@@ -2,7 +2,7 @@ module AdminHelper
   AUDIT_METADATA_LABELS = {
     "count" => "Denúncias revisadas", "reports" => "Denúncias", "author_id" => "Autor (id)", "from" => "De",
     "to" => "Para", "name" => "Nome", "slug" => "Slug", "position" => "Posição",
-    "moderated_job_postings" => "Vagas encerradas pela moderação"
+    "moderated_job_postings" => "Vagas encerradas pela moderação", "reason" => "Motivo"
   }.freeze
 
   # Vagas com denúncia na fila, para o badge da sidebar.
@@ -40,14 +40,25 @@ module AdminHelper
     else ui.badge("Ativa", variant: :success)
     end
   end
-  def admin_job_posting_closure_button(job_posting, **options)
-    url = admin_job_posting_closure_path(job_posting)
+  # pending_reports: as denúncias pendentes que o admin vê. Encerrar pelo modal as resolve,
+  # e o motivo mais denunciado vem marcado.
+  def admin_job_posting_closure_button(job_posting, pending_reports: [], **options)
     if job_posting.closed_by_admin?
-      ui.button "Reabrir", url:, method: :delete, icon: "unlock", confirm: "Reabrir a vaga \"#{job_posting.title}\"?",
-                           **options
+      ui.button "Reabrir", url: admin_job_posting_closure_path(job_posting), method: :delete, icon: "unlock",
+                           confirm: "Reabrir a vaga \"#{job_posting.title}\"?", **options
     else
-      ui.button "Encerrar", url:, method: :post, variant: :danger, icon: "lock", **options,
-                            confirm: "Encerrar a vaga \"#{job_posting.title}\"? Ela sai das listas e o autor não reabre."
+      modal_id = "closure-modal-#{job_posting.id}"
+      content_for :modals, render("admin/job_postings/closure_modal", job_posting:, modal_id:, pending_reports:)
+      ui.button "Encerrar", variant: :danger, icon: "lock", data: { bs_toggle: "modal", bs_target: "##{modal_id}" },
+                            **options
+    end
+  end
+
+  # Pares [rótulo, valor] dos motivos, com a contagem dos denunciados.
+  def admin_closure_reason_options(reason_counts)
+    enum_options(Report, :reason).map do |label, value|
+      count = reason_counts[value]
+      [ count ? "#{label} (#{pluralize(count, 'denúncia', plural: 'denúncias')})" : label, value ]
     end
   end
 

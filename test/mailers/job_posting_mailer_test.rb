@@ -27,7 +27,7 @@ class JobPostingMailerTest < ActionMailer::TestCase
   end
 
   test "não avisa candidatura em vaga que a moderação encerrou antes do envio" do
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
 
     assert_no_mail { JobPostingMailer.new_application(job_applications(:ana_pedreiro)) }
   end
@@ -79,11 +79,16 @@ class JobPostingMailerTest < ActionMailer::TestCase
   end
 
   test "avisa o encerramento pela moderação, se não foi reaberta" do
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam", note: "Propaganda de loja.")
 
     mail = JobPostingMailer.closed_by_admin(@job_posting)
     assert_equal "Sua vaga \"Ajudante de pedreiro\" foi encerrada pela moderação", mail.subject
     assert_not_includes mail.text_part.body.to_s, "Renovar"
+    [ mail.text_part, mail.html_part ].each do |part|
+      assert_includes part.body.to_s, "Spam ou propaganda"
+      assert_includes part.body.to_s, "Propaganda de loja."
+      assert_includes part.body.to_s, "não tem mais acesso aos candidatos"
+    end
 
     @job_posting.reopen!
     assert_no_mail { JobPostingMailer.closed_by_admin(@job_posting) }

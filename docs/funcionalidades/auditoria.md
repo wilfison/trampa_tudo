@@ -6,7 +6,7 @@ resource: ../../app/models/audit_event.rb
 tags: [admin, seguranca, lgpd]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-28T18:00:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../../app/models/audit_event.rb
   - resource: ../../app/controllers/admin/audit_events_controller.rb
@@ -51,9 +51,9 @@ Ação nova de admin ou de segurança da conta: acrescente a chave em `ACTIONS`,
 | Ação | Onde | Detalhes |
 |---|---|---|
 | `user.suspend`, `user.reactivate` | `Admin::SuspensionsController` | só quando muda de fato |
-| `job_posting.close_by_admin`, `job_posting.reopen_by_admin` | `Admin::JobPostingClosuresController` | só quando muda de fato |
+| `job_posting.close_by_admin`, `job_posting.reopen_by_admin` | `Admin::JobPostingClosuresController` | só quando muda de fato; o encerramento guarda `reason` (o rótulo do motivo) |
 | `job_posting.remove` | `Admin::JobPostingsController#destroy` | `author_id`, `reports` |
-| `reports.resolve`, `reports.dismiss` | `Admin::ReportReviewsController` | alvo é a vaga; `count` |
+| `reports.resolve`, `reports.dismiss` | `Admin::ReportReviewsController`; `reports.resolve` também no `Admin::JobPostingClosuresController`, ao encerrar com denúncias pendentes | alvo é a vaga; `count` |
 | `category.create`, `category.update`, `category.destroy` | `Admin::CategoriesController` | no `update`, o antes e o depois de nome, slug e posição |
 | `session.create` | `start_new_session_for` (`Authentication`) | login e o primeiro acesso do cadastro |
 | `password.reset` | `PasswordsController#update` | |

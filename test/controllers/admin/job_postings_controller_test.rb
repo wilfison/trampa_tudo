@@ -36,7 +36,7 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "oferece encerrar ou reabrir conforme quem encerrou" do
-    job_postings(:cozinheira).close!(by_admin: true)
+    job_postings(:cozinheira).close_by_admin!(reason: "spam")
 
     get admin_job_postings_path
 
@@ -44,6 +44,16 @@ class Admin::JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button", admin_job_posting_closure_path(job_postings(:encerrada)), text: /Encerrar/
     assert_select "form[action=?] button", admin_job_posting_closure_path(job_postings(:cozinheira)), text: /Reabrir/
     assert_select ".admin-job-posting", text: /Cozinheira.*Encerrada pela moderação/m
+  end
+
+  test "show mostra o motivo e a observação da moderação" do
+    job_posting = job_postings(:cozinheira)
+    job_posting.close_by_admin!(reason: "golpe", note: "Pede pix.")
+
+    get admin_job_posting_path(job_posting)
+
+    assert_select ".admin-job-posting-dates", /Golpe ou fraude/
+    assert_select ".admin-job-posting-dates", /Pede pix\./
   end
 
   test "remove a vaga de qualquer usuário" do

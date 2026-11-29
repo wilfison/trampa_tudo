@@ -81,7 +81,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "vaga escondida dá 404" do
-    job_postings(:cozinheira).close!(by_admin: true)
+    job_postings(:cozinheira).close_by_admin!(reason: "spam")
     sign_in_as users(:ana)
 
     get new_job_posting_report_path(job_postings(:cozinheira))

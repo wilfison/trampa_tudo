@@ -31,7 +31,9 @@ class JobPostingsController < ApplicationController
     @admin = Current.user.admin?
     @owner = @job_posting.user == Current.user
     if @owner
-      @job_applications = @job_posting.job_applications.visible.includes(user: :locality).order(:created_at).load
+      unless @job_posting.closed_by_admin?
+        @job_applications = @job_posting.job_applications.visible.includes(user: :locality).order(:created_at).load
+      end
     else
       @job_application = @job_posting.job_applications.find_by(user: Current.user)
       @report = @job_posting.reports.find_by(user: Current.user) unless @admin

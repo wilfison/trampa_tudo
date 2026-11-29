@@ -5,8 +5,15 @@
   = succeed "." do
     %strong= @job_posting.title
   Ela saiu da lista e não recebe mais candidaturas.
+- if @job_posting.moderation_reason
+  = render layout: "mailers/paragraph" do
+    %strong Motivo:
+    = enum_label(@job_posting, :moderation_reason)
+- if @job_posting.moderation_note
+  = render layout: "mailers/paragraph" do
+    = @job_posting.moderation_note
 = render layout: "mailers/paragraph" do
-  Os candidatos que você já recebeu continuam na página da vaga.
+  A vaga não pode mais ser editada nem reaberta, e você não tem mais acesso aos candidatos dela.
 = render "mailers/button", label: "Ver a vaga", url: job_posting_url(@job_posting)
 = render layout: "mailers/paragraph", locals: { muted: true } do
   As regras para publicar vagas estão nos

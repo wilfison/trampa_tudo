@@ -4,7 +4,7 @@ class Admin::DashboardTest < ActiveSupport::TestCase
   setup { @dashboard = Admin::Dashboard.new }
 
   test "conta as vagas por situação, com a moderação dentro das encerradas" do
-    job_postings(:cozinheira).close!(by_admin: true)
+    job_postings(:cozinheira).close_by_admin!(reason: "spam")
 
     assert_equal({ open: 2, closed: 2, expired: 1, closed_by_admin: 1 }, @dashboard.job_posting_counts)
   end

@@ -29,6 +29,21 @@ class Admin::ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-form-action=?]", admin_job_posting_path(job_posting)
   end
 
+  test "o modal de encerrar marca o motivo mais denunciado e resolve as denúncias vistas" do
+    job_posting = job_postings(:pedreiro)
+    reports(:golpe_pedreiro).update!(reason: "spam")
+
+    get admin_reports_path
+
+    until_id = reports(:spam_pedreiro, :golpe_pedreiro).map(&:id).max
+    assert_select "#closure-modal-#{job_posting.id}" do
+      assert_select "input[name=reason][value=spam][checked]"
+      assert_select "label", text: "Spam ou propaganda (2 denúncias)"
+      assert_select "input[name=until_id][value=?]", until_id.to_s
+      assert_select ".alert", /2 denúncias pendentes serão marcadas como resolvidas/
+    end
+  end
+
   test "denúncia de conta suspensa sai da fila e do badge" do
     users(:maria).suspend!
 

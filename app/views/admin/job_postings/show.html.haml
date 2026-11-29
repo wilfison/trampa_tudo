@@ -2,7 +2,7 @@
 = ui.page_header(title: @job_posting.title, icon: "briefcase", tab_title: "#{@job_posting.title} · Admin") do |header|
   - header.actions do
     = ui.button "Página pública", url: job_posting_path(@job_posting), icon: "box-arrow-up-right"
-    = admin_job_posting_closure_button(@job_posting)
+    = admin_job_posting_closure_button(@job_posting, pending_reports: @pending_reports)
     = ui.destroy_button admin_job_posting_path(@job_posting, from: "show"), label: "Remover"
 
 - if author.suspended?
@@ -47,6 +47,12 @@
             = @job_posting.closed_by_admin? ? "pela moderação" : "pelo autor"
           - else
             Não
+        - if @job_posting.moderation_reason
+          %dt= JobPosting.human_attribute_name(:moderation_reason)
+          %dd= enum_label(@job_posting, :moderation_reason)
+        - if @job_posting.moderation_note
+          %dt Observação
+          %dd.text-break= @job_posting.moderation_note
         %dt Candidaturas
         %dd= @job_posting.job_applications_count
 

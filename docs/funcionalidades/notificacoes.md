@@ -6,7 +6,7 @@ resource: ../../app/models/notification.rb
 tags: [e-mail, vagas, pwa]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T23:30:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../../app/models/notification.rb
   - resource: ../../app/models/notification/
@@ -54,7 +54,7 @@ A preferência por canal, quando vier, entra aqui: é a camada que já sabe o ev
 | Encerrada pelo dono | candidatos | `JobApplicationMailer#job_posting_closed` | `JobPostingsController#close`, pelo `NotifyApplicantsOfClosureJob` |
 | Encerrada pela moderação | só o dono | `JobPostingMailer#closed_by_admin` | `Admin::JobPostingClosuresController#create` |
 
-- Quem clicou em "Encerrar" não recebe e-mail. O encerramento pela moderação não avisa os candidatos (decisão de produto: a moderação fala só com o dono).
+- Quem clicou em "Encerrar" não recebe e-mail. O encerramento pela moderação não avisa os candidatos (decisão de produto: a moderação fala só com o dono). O aviso ao dono traz o motivo e a observação da moderação e diz que ele não tem mais acesso aos candidatos; o push termina com o motivo ("A moderação encerrou <título>: Spam ou propaganda.").
 - O e-mail ao dono sobre a candidatura traz nome e localidade do candidato, nunca o telefone; os botões de contato ficam na página da vaga.
 - Os e-mails de prazo levam à página da vaga, onde fica o botão "Renovar prazo" (renovar é um PATCH, que o link do e-mail não faz).
 - Os candidatos ouvem do fim da vaga **uma vez por prazo**, venha do dono ou do job diário: `closure_notified_for` guarda o prazo já avisado, e `closure_notified!` o grava. `JobPosting#closure_notice_due?` decide no encerramento pelo dono: vaga aberta, ou vencida há até 7 dias, e ainda sem aviso para o prazo atual.

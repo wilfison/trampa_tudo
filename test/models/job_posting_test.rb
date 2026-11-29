@@ -146,7 +146,7 @@ class JobPostingTest < ActiveSupport::TestCase
   test "encerrada pelo admin não é renovável e só reopen! reabre, com o mesmo prazo" do
     job_posting = job_postings(:vencida)
 
-    job_posting.close!(by_admin: true)
+    job_posting.close_by_admin!(reason: "spam")
     assert job_posting.closed_by_admin?
     assert_not job_posting.renewable?
 
@@ -160,7 +160,7 @@ class JobPostingTest < ActiveSupport::TestCase
     job_posting = job_postings(:encerrada)
     closed_at = job_posting.closed_at
 
-    job_posting.close!(by_admin: true)
+    job_posting.close_by_admin!(reason: "spam")
 
     assert_equal closed_at, job_posting.reload.closed_at
     assert_not_includes JobPosting.visible, job_posting
@@ -168,11 +168,54 @@ class JobPostingTest < ActiveSupport::TestCase
 
   test "encerrar como dono não tira a trava da moderação" do
     job_posting = job_postings(:pedreiro)
-    job_posting.close!(by_admin: true)
+    job_posting.close_by_admin!(reason: "spam")
 
     job_posting.close!
 
     assert job_posting.reload.closed_by_admin?
+  end
+
+  test "a moderação encerra com o motivo e a observação, e reabrir ou renovar os limpa" do
+    job_posting = job_postings(:pedreiro)
+
+    job_posting.close_by_admin!(reason: "golpe", note: "  Pede pix adiantado.  ")
+    assert job_posting.reload.moderation_golpe?
+    assert_equal "Pede pix adiantado.", job_posting.moderation_note
+
+    job_posting.reopen!
+    assert_nil job_posting.moderation_reason
+    assert_nil job_posting.moderation_note
+
+    job_posting.close_by_admin!(reason: "spam", note: "Loja.")
+    job_posting.renew!
+    assert_nil job_posting.reload.moderation_reason
+    assert_nil job_posting.moderation_note
+  end
+
+  test "a observação da moderação conta a quebra de linha do textarea como um caractere" do
+    job_posting = job_postings(:pedreiro)
+    note = "#{'a' * 249}\r\n#{'b' * 250}"
+
+    job_posting.close_by_admin!(reason: "golpe", note:)
+    assert_equal Report::DETAILS_MAX_LENGTH, job_posting.reload.moderation_note.length
+  end
+
+  test "a moderação não encerra sem motivo, nem com observação longa demais" do
+    job_posting = job_postings(:pedreiro)
+
+    assert_raises(ActiveRecord::RecordInvalid) { job_posting.close_by_admin!(reason: nil) }
+    assert_raises(ActiveRecord::RecordInvalid) { job_posting.close_by_admin!(reason: "chato") }
+    assert_raises(ActiveRecord::RecordInvalid) do
+      job_posting.close_by_admin!(reason: "spam", note: "a" * (Report::DETAILS_MAX_LENGTH + 1))
+    end
+    assert_not job_posting.reload.closed?
+  end
+
+  test "vaga encerrada pela moderação antes do motivo continua válida" do
+    job_posting = job_postings(:pedreiro)
+    job_posting.update_columns(closed_at: Time.current, closed_by_admin: true)
+
+    assert job_posting.reload.valid?
   end
 
   test "finished pega as encerradas e as vencidas" do

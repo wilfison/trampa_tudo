@@ -6,7 +6,7 @@ resource: ../../app/models/job_posting.rb
 tags: [vagas, localizacao]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T22:00:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../../app/models/job_posting.rb
   - resource: ../../app/controllers/job_postings_controller.rb
@@ -38,6 +38,8 @@ O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Activ
 | `deadline_on` | date | obrigatório; padrão hoje + 30 (`DEFAULT_DURATION`); ao mudar, de hoje até hoje + 60 (`MAX_DURATION`) |
 | `closed_at` | datetime | preenchido quando o dono ou o admin encerra |
 | `closed_by_admin` | boolean | `true` quando quem encerrou foi a moderação (padrão `false`) |
+| `moderation_reason` | string | motivo do encerramento pela moderação, enum com os valores de `Report::REASONS` (prefixo `moderation_`); obrigatório ao encerrar, nulo nas vagas encerradas antes dele |
+| `moderation_note` | text | observação opcional da moderação, até 500 caracteres; o dono a vê |
 | `deadline_reminded_for` | date | prazo para o qual saiu o lembrete de prazo acabando ([notificações](../funcionalidades/notificacoes.md#job-diário-de-prazos)) |
 | `expiration_notified_for` | date | prazo para o qual o dono já recebeu o aviso de vencimento ([job diário](../funcionalidades/notificacoes.md#job-diário-de-prazos)) |
 | `closure_notified_for` | date | prazo para o qual os candidatos já foram avisados do fim da vaga (vencida ou encerrada pelo dono); `closure_notice_due?` diz se o encerramento pelo dono ainda deve avisá-los |
@@ -51,8 +53,8 @@ Scopes: `recent` (mais novas primeiro, com índice em `created_at`), `visible` (
 
 - `status` devolve `:open`, `:closed` (encerrada pelo dono) ou `:expired` (prazo vencido); o encerramento vence o prazo. `open?`, `closed?` e `expired?` dizem o mesmo. O selo da tela vem de `JobPostingsHelper#job_posting_status_badge`.
 - A validação do intervalo do prazo só roda quando `deadline_on` muda: editar o título de uma vaga vencida não falha pelo prazo antigo.
-- `close!(by_admin: false)` grava `closed_at` e `closed_by_admin`. `renew!` limpa `closed_at` e põe o prazo em hoje + 30, então também reabre a vaga encerrada.
-- Vaga encerrada pelo [admin](../funcionalidades/admin.md#encerrar-vaga) fica travada: sai de `visible` (some das listas e dá 404 na página para quem não é dono nem admin), `renewable?` dá `false`, o dono não renova nem edita nem apaga (`edit`/`update`/`renew`/`destroy` redirecionam com alert), e `close!` mantém o `closed_at` de quando o dono já tinha encerrado. Só o admin reabre (`reopen!`, que limpa os dois campos e mantém o prazo). O badge mostra "Encerrada pela moderação" e o dono vê um alerta na página.
+- `close!` grava `closed_at` (mantém o de quem encerrou primeiro). `close_by_admin!(reason:, note:)` grava também `closed_by_admin`, o motivo e a observação. `renew!` limpa `closed_at` e põe o prazo em hoje + 30, então também reabre a vaga encerrada.
+- Vaga encerrada pelo [admin](../funcionalidades/admin.md#encerrar-vaga) fica travada: sai de `visible` (some das listas e dá 404 na página para quem não é dono nem admin), `renewable?` dá `false`, o dono não renova nem edita nem apaga (`edit`/`update`/`renew`/`destroy` redirecionam com alert), e `close_by_admin!` mantém o `closed_at` de quando o dono já tinha encerrado. Só o admin reabre (`reopen!`, que limpa a trava, o motivo e a observação e mantém o prazo). O badge mostra "Encerrada pela moderação" e o dono vê um alerta com o motivo e a observação. Ele não vê mais os candidatos nem os contata (o `JobApplicationContactsController` recusa); "Minhas vagas" continua mostrando a contagem de candidaturas.
 - `renewable?` (encerrada, mas não pelo admin, ou com prazo antes de hoje + 30) controla o botão "Renovar prazo": renovar nunca encurta um prazo mais longo.
 - As vagas criadas antes da coluna ganharam, na migração, a data de criação (no fuso do app) + 30 dias.
 - `Date.current` segue o fuso `Brasilia` (`config.time_zone`): a vaga vence à meia-noite de Brasília.

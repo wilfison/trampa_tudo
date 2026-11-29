@@ -57,8 +57,16 @@
               publicada em #{l(@job_posting.created_at, format: :long)}
 
     - if @owner && @job_posting.closed_by_admin?
-      = ui.alert "A moderação encerrou esta vaga: ela saiu das listas e não pode ser editada nem excluída.",
-                 variant: :danger, icon: true
+      = ui.alert(variant: :danger, icon: true, class: "d-flex align-items-baseline job-posting-moderated") do
+        %div
+          %p.mb-1
+            %strong A moderação encerrou esta vaga.
+            - if @job_posting.moderation_reason
+              Motivo: #{enum_label(@job_posting, :moderation_reason)}.
+          - if @job_posting.moderation_note
+            %p.mb-1.text-break= @job_posting.moderation_note
+          %p.mb-0
+            Ela saiu das listas e não pode ser editada, excluída nem reaberta. Os candidatos não ficam mais disponíveis.
     - elsif @owner && !deletable
       -# Explica o botão ausente, inclusive quando a única candidatura é de conta suspensa e a lista sai vazia.
       %p.small.text-body-secondary.job-posting-undeletable
@@ -70,7 +78,7 @@
       = ui.alert "A conta do autor está suspensa: a vaga está escondida e não recebe candidaturas.",
                  variant: :warning, icon: true
     - elsif @owner
-      = render "applicants", job_applications: @job_applications
+      = render "applicants", job_applications: @job_applications unless @job_posting.closed_by_admin?
     - else
       = render "application", job_posting: @job_posting, job_application: @job_application
 

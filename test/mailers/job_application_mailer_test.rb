@@ -26,7 +26,7 @@ class JobApplicationMailerTest < ActionMailer::TestCase
   test "não avisa se a vaga reabriu, foi encerrada pela moderação ou alguém está suspenso" do
     assert_nil JobApplicationMailer.job_posting_closed(@job_application).message.to
 
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
     assert_nil JobApplicationMailer.job_posting_closed(@job_application).message.to
 
     @job_posting.update!(closed_by_admin: false)

@@ -1,6 +1,8 @@
 # Avisos ao dono da vaga. A regra de cada um (quando ainda vale e quem recebe)
 # fica na Notification do evento, a mesma que o push usa.
 class JobPostingMailer < ApplicationMailer
+  helper JobPostingsHelper
+
   def new_application(job_application)
     return unless Notification::NewApplication.new(job_application).deliverable_by_email?
 

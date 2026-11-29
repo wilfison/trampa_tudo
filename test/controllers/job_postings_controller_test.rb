@@ -364,7 +364,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
   test "o dono não apaga a vaga encerrada pela moderação, e as denúncias ficam" do
     sign_in_as @owner
     @job_posting.job_applications.delete_all
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
 
     assert_no_changes -> { [ JobPosting.count, Report.count ] } do
       delete job_posting_path(@job_posting)
@@ -540,7 +540,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "o dono não renova a vaga encerrada pelo admin" do
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
     sign_in_as @owner
 
     get job_posting_path(@job_posting)
@@ -554,8 +554,22 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert @job_posting.reload.closed_by_admin?
   end
 
+  test "o dono da vaga moderada vê o motivo e não vê os candidatos" do
+    @job_posting.close_by_admin!(reason: "golpe", note: "Pede pix adiantado.")
+    sign_in_as @owner
+
+    get job_posting_path(@job_posting)
+
+    assert_select ".job-posting-moderated", /Motivo: Golpe ou fraude\./
+    assert_select ".job-posting-moderated", /Pede pix adiantado\./
+    assert_select ".card-title", text: "Candidatos", count: 0
+    assert_select "form[action^='/candidaturas/']", count: 0
+    assert_select "form[action=?]", close_job_posting_path(@job_posting), count: 0
+    assert_select "[data-form-action]", count: 0
+  end
+
   test "vaga encerrada pela moderação some das listas e da página pública" do
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
 
     get job_postings_path(status: "all")
     assert_select ".list-group-item", text: /Ajudante de pedreiro/, count: 0
@@ -569,7 +583,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "o dono não edita a vaga encerrada pela moderação" do
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
     sign_in_as @owner
 
     get job_posting_path(@job_posting)
@@ -585,7 +599,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
 
   test "o admin vê o link para o admin, e a moderação fica lá" do
     sign_in_as users(:carla)
-    @job_posting.close!(by_admin: true)
+    @job_posting.close_by_admin!(reason: "spam")
 
     get job_posting_path(@job_posting)
 
@@ -598,7 +612,7 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
       title: "Faxina", description: "Casa.", category: categories(:outros), locality: localities(:sede),
       employment_type: "bico", work_mode: "presencial"
     )
-    job_posting.close!(by_admin: true)
+    job_posting.close_by_admin!(reason: "spam")
     sign_in_as users(:carla)
 
     get job_posting_path(job_posting)

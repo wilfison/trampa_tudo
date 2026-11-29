@@ -48,7 +48,7 @@ class PushNotificationJobTest < ActiveJob::TestCase
 
     with_push_sender do |sender|
       PushNotificationJob.perform_now("Notification::DeadlineApproaching", job_posting)
-      job_posting.close!(by_admin: true)
+      job_posting.close_by_admin!(reason: "spam")
       PushNotificationJob.perform_now("Notification::NewApplication", @job_application)
 
       assert_empty sender.deliveries

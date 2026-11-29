@@ -2,7 +2,7 @@
 # discador ou o WhatsApp. O número não aparece na tela, mas o destino do
 # redirect o revela no momento do clique.
 class JobApplicationContactsController < ApplicationController
-  before_action :set_job_application, :set_channel, :require_contactable_applicant
+  before_action :set_job_application, :refuse_moderated_job_posting, :set_channel, :require_contactable_applicant
   # Depois das checagens: pedido recusado não gasta o limite.
   rate_limit to: 30, within: 1.hour, by: -> { Current.user.id },
              with: -> { redirect_to @job_application.job_posting, status: :see_other,
@@ -33,6 +33,13 @@ class JobApplicationContactsController < ApplicationController
     def set_channel
       @channel = params[:channel]
       raise ActionController::BadRequest, "canal de contato inválido" unless @channel.in?(JobApplication::CONTACT_CHANNELS)
+    end
+
+    def refuse_moderated_job_posting
+      return unless @job_application.job_posting.closed_by_admin?
+
+      redirect_to @job_application.job_posting, status: :see_other,
+                                                alert: "A vaga foi encerrada pela moderação: o contato com os candidatos não está disponível."
     end
 
     def require_contactable_applicant

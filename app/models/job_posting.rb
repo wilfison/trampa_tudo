@@ -16,6 +16,7 @@ class JobPosting < ApplicationRecord
   SEARCH_VECTOR_SQL = "setweight(to_tsvector('portuguese', unaccent(coalesce(title, ''))), 'A') || " \
                       "setweight(to_tsvector('portuguese', unaccent(coalesce(description, ''))), 'B')".freeze
   SEARCH_QUERY_SQL = "websearch_to_tsquery('portuguese', unaccent(?))".freeze
+  NOT_MODERATED = { closed_by_admin: false, moderation_reason: nil, moderation_note: nil }.freeze
 
   belongs_to :user
   belongs_to :locality
@@ -31,14 +32,20 @@ class JobPosting < ApplicationRecord
   enum :employment_type, { clt: "clt", temporario: "temporario", freela: "freela", bico: "bico", diaria: "diaria" },
        validate: true
   enum :work_mode, { presencial: "presencial", remoto: "remoto", hibrido: "hibrido" }, validate: true
+  enum :moderation_reason, Report::REASONS.index_by(&:itself), prefix: :moderation, validate: { allow_nil: true }
 
   normalizes :title, with: ->(title) { title.squish }
   normalizes :description, with: ->(description) { description.strip }
   normalizes :salary, with: ->(salary) { salary.strip.presence }
+  # O navegador manda a quebra de linha do textarea como \r\n, mas o maxlength conta 1.
+  normalizes :moderation_note, with: ->(note) { note.gsub("\r\n", "\n").strip.presence }
 
   validates :title, presence: true, length: { maximum: TITLE_MAX_LENGTH }
   validates :description, presence: true, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :salary, length: { maximum: SALARY_MAX_LENGTH }
+  # Só ao encerrar: as vagas encerradas pela moderação antes do motivo existir ficam sem ele.
+  validates :moderation_reason, presence: true, if: -> { closed_by_admin? && closed_by_admin_changed? }
+  validates :moderation_note, length: { maximum: Report::DETAILS_MAX_LENGTH }
 
   attribute :deadline_on, :date, default: -> { Date.current + DEFAULT_DURATION }
   validates :deadline_on, presence: true
@@ -135,18 +142,23 @@ class JobPosting < ApplicationRecord
     !closed_by_admin? && job_applications.none?
   end
 
-  # Mantém a data de quem encerrou primeiro e nunca tira a trava da moderação.
-  def close!(by_admin: false)
-    update!(closed_at: closed_at || Time.current, closed_by_admin: closed_by_admin? || by_admin)
+  # Mantém a data de quem encerrou primeiro.
+  def close!
+    update!(closed_at: closed_at || Time.current)
+  end
+
+  def close_by_admin!(reason:, note: nil)
+    update!(closed_at: closed_at || Time.current, closed_by_admin: true, moderation_reason: reason,
+            moderation_note: note)
   end
 
   # Mantém o prazo: vaga reaberta com prazo vencido fica vencida.
   def reopen!
-    update!(closed_at: nil, closed_by_admin: false)
+    update!(closed_at: nil, **NOT_MODERATED)
   end
 
   def renew!
-    update!(closed_at: nil, closed_by_admin: false, deadline_on: Date.current + DEFAULT_DURATION)
+    update!(closed_at: nil, deadline_on: Date.current + DEFAULT_DURATION, **NOT_MODERATED)
   end
 
   private

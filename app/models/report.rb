@@ -2,11 +2,13 @@
 # de uma vaga de uma vez (review!), na fila /admin/denuncias.
 class Report < ApplicationRecord
   DETAILS_MAX_LENGTH = 500
+  # Também os motivos do encerramento pela moderação (JobPosting#moderation_reason).
+  REASONS = %w[ golpe ofensivo discriminacao falsa spam outro ].freeze
 
   belongs_to :job_posting
   belongs_to :user
 
-  enum :reason, %w[ golpe ofensivo discriminacao falsa spam outro ].index_by(&:itself), validate: { allow_nil: true }
+  enum :reason, REASONS.index_by(&:itself), validate: { allow_nil: true }
   enum :status, %w[ pending resolved dismissed ].index_by(&:itself), default: "pending"
 
   scope :reviewed, -> { where.not(status: :pending) }
@@ -22,12 +24,13 @@ class Report < ApplicationRecord
   validate :not_already_reported
 
   # until_id: a denúncia mais nova que o admin viu. Uma que chegue depois de a
-  # fila abrir fica pendente, em vez de ser revisada sem ninguém ler.
+  # fila abrir fica pendente, em vez de ser revisada sem ninguém ler. As de contas
+  # suspensas, fora da fila, também: reativar a conta as devolve.
   def self.review!(job_posting, outcome, until_id:)
     raise ArgumentError, "resultado inválido: #{outcome.inspect}" unless outcome.in?(%w[ resolved dismissed ])
 
     now = Time.current
-    job_posting.reports.pending.where(id: ..until_id).update_all(status: outcome, reviewed_at: now, updated_at: now)
+    job_posting.reports.queued.where(id: ..until_id).update_all(status: outcome, reviewed_at: now, updated_at: now)
   end
 
   private

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -80,6 +80,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.date "deadline_reminded_for"
     t.date "closure_notified_for"
     t.date "expiration_notified_for"
+    t.string "moderation_reason"
+    t.text "moderation_note"
     t.index ["category_id"], name: "index_job_postings_on_category_id"
     t.index ["created_at"], name: "index_job_postings_on_created_at"
     t.index ["deadline_on"], name: "index_job_postings_on_deadline_on_open", where: "(closed_at IS NULL)"

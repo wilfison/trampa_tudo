@@ -35,6 +35,17 @@ class JobApplicationContactsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "tel:+5593993456789"
   end
 
+  test "não contata candidato de vaga encerrada pela moderação" do
+    job_postings(:pedreiro).close_by_admin!(reason: "spam")
+    sign_in_as users(:maria)
+
+    post contact_job_application_path(@job_application, channel: "whatsapp")
+
+    assert_redirected_to job_posting_path(job_postings(:pedreiro))
+    assert_equal "A vaga foi encerrada pela moderação: o contato com os candidatos não está disponível.", flash[:alert]
+    assert_equal 0, @job_application.reload.contact_attempts_count
+  end
+
   test "sem login vai para o login e volta para a vaga" do
     post contact_job_application_path(@job_application, channel: "phone")
 

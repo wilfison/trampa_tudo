@@ -28,11 +28,12 @@ class AuditTrailTest < ActionDispatch::IntegrationTest
     sign_in_as @admin
     job_posting = job_postings(:cozinheira)
 
-    post admin_job_posting_closure_path(job_posting)
-    assert_event "job_posting.close_by_admin", actor: @admin, subject: job_posting, label: job_posting.title
+    post admin_job_posting_closure_path(job_posting), params: { reason: "falsa" }
+    event = assert_event "job_posting.close_by_admin", actor: @admin, subject: job_posting, label: job_posting.title
+    assert_equal({ "reason" => "Vaga falsa ou já preenchida" }, event.metadata)
 
     assert_no_difference -> { AuditEvent.count } do
-      post admin_job_posting_closure_path(job_posting)
+      post admin_job_posting_closure_path(job_posting), params: { reason: "falsa" }
     end
 
     delete admin_job_posting_closure_path(job_posting)
@@ -143,7 +144,7 @@ class AuditTrailTest < ActionDispatch::IntegrationTest
   end
 
   test "excluir a conta com vaga encerrada pela moderação guarda a contagem" do
-    job_postings(:pedreiro).close!(by_admin: true)
+    job_postings(:pedreiro).close_by_admin!(reason: "spam")
     sign_in_as users(:maria)
 
     delete profile_path, params: { current_password: "password" }

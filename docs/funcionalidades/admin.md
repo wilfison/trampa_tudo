@@ -6,7 +6,7 @@ resource: ../../app/controllers/admin/base_controller.rb
 tags: [abuso]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-27T21:00:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../../app/controllers/admin/
   - resource: ../../app/models/admin/dashboard.rb
@@ -43,7 +43,7 @@ O `Admin::BaseController` usa `layout "admin"` (`app/views/layouts/admin.html.ha
 
 - Ações: "Página pública", "Encerrar"/"Reabrir" e "Remover". Remover daqui manda `from=show` e volta para `/admin/vagas`, porque voltar à página apagada daria 404.
 - **Vaga**: situação, categoria (link para a lista filtrada), localidade, tipo, modalidade, salário e descrição.
-- **Datas**: criada, atualizada, prazo, quando foi encerrada e por quem (autor ou moderação), número de candidaturas.
+- **Datas**: criada, atualizada, prazo, quando foi encerrada e por quem (autor ou moderação), o motivo e a observação da moderação, número de candidaturas.
 - **Autor**: e-mail (confirmado ou não), celular, localidade, cadastro, estado da conta, link "N vagas" para `/admin/vagas?user_id=` e o botão de suspender ou reativar.
 - **Candidatos**: todos, inclusive de contas suspensas (com badge), com e-mail, celular, localidade, data e as tentativas de contato do autor (`contact_attempts_count`, `last_contact_attempt_at`).
 - **Denúncias**: pendentes, com "Resolver" e "Descartar" (`admin_report_review_buttons`, o mesmo da fila); as pendentes de contas suspensas, num grupo à parte e sem ação (fora da fila, como em `Report.queued`); e revisadas, com o resultado e a data.
@@ -92,10 +92,13 @@ Suspender e reativar voltam para a página de onde o admin veio (`redirect_back_
 
 `Admin::JobPostingClosuresController` (`/admin/vagas/:id/encerramento`) é a moderação branda: a vaga sai das listas e não recebe candidaturas, mas o histórico fica (remover apaga as candidaturas).
 
-- `POST` chama `close!(by_admin: true)`. Vale também para vaga vencida ou já encerrada pelo dono, que passa a ser da moderação.
+- "Encerrar" abre um modal (partial `admin/job_postings/_closure_modal`, um por vaga, em `content_for :modals`) com o **motivo**, obrigatório e da mesma lista da [denúncia](../dominio/denuncia.md) (`Report::REASONS`), e uma **observação** opcional (até 500 caracteres). O dono vê os dois na página da vaga, no e-mail e no push.
+- `POST` chama `close_by_admin!(reason:, note:)`; sem motivo válido, volta com alert e não encerra. Vale também para vaga vencida ou já encerrada pelo dono, que passa a ser da moderação. Encerrar de novo uma vaga já encerrada pela moderação não muda o motivo nem avisa de novo.
+- Com denúncias pendentes (na fila ou na [tela da vaga](#tela-da-vaga)), o modal marca o motivo mais denunciado, mostra a contagem de cada motivo e manda o `until_id` da denúncia pendente mais nova: o encerramento resolve essas denúncias na mesma transação (`Report.review!`, evento `reports.resolve`).
 - `DELETE` chama `reopen!`, só quando `closed_by_admin?`; senão, alert. O prazo não muda.
 - A vaga sai de `JobPosting.visible`: some das listas públicas (inclusive `/vagas?status=all`) e dá 404 para quem não é dono nem admin.
-- O dono não reabre nem edita: "Renovar prazo" e "Editar" somem, e `renew`, `edit` e `update` recusam (ver [vaga](../dominio/vaga.md#prazo-e-estado)).
+- O dono não reabre nem edita: "Renovar prazo" e "Editar" somem, e `renew`, `edit` e `update` recusam (ver [vaga](../dominio/vaga.md#prazo-e-estado)). Ele também perde os candidatos: a página não mostra a lista, e o contato (`JobApplicationContactsController`) volta para a vaga com alert.
+- `DELETE` (reabrir) limpa o motivo e a observação.
 - O botão "Encerrar"/"Reabrir" (`admin_job_posting_closure_button`, em `AdminHelper`) aparece na lista `/admin/vagas`, na fila de denúncias e na [tela da vaga](#tela-da-vaga) do admin; volta para a página de onde o admin veio. A página pública não tem o botão, nem para o admin dono da vaga.
 
 # Denúncias
@@ -105,10 +108,10 @@ A fila de [denúncias](../dominio/denuncia.md) fica em `Admin::ReportsController
 - **Pendentes:**
   - uma linha por vaga, as mais denunciadas primeiro e, no empate, a denunciada há mais tempo. A consulta agrupa (`group(:id)` com `COUNT` e `MIN(created_at)`), então o total do `pagy` vem à parte (`count:`);
   - cada linha mostra a situação da vaga, o autor (link para as vagas dele no admin), as denúncias (motivo, detalhe, quem e quando) e as ações:
-    - "Resolver" (a denúncia procede) e "Descartar" (sem procedência), que valem para todas as pendentes da vaga (`Admin::ReportReviewsController`, `Report.review!`). O botão leva o `until_id` da denúncia mais nova da linha, e a que chegar depois fica pendente;
+    - "Resolver" (a denúncia procede) e "Descartar" (sem procedência), que valem para todas as pendentes da vaga na fila, sem as de contas suspensas (`Admin::ReportReviewsController`, `Report.review!`). O botão leva o `until_id` da denúncia mais nova da linha, e a que chegar depois fica pendente;
     - "Encerrar"/"Reabrir", "Suspender autor"/"Reativar autor" e "Remover vaga", os mesmos botões das outras telas (`AdminHelper`).
 - **Revisadas:** uma linha por denúncia, as revisadas há menos tempo primeiro, com o badge Resolvida ou Descartada.
-- Agir não resolve sozinho: depois de encerrar ou suspender, o admin clica em "Resolver". Remover a vaga apaga as denúncias dela, e ela some da fila.
+- Encerrar pelo modal resolve as denúncias pendentes que o admin viu (ver [encerrar vaga](#encerrar-vaga)). Suspender não resolve sozinho: depois, o admin clica em "Resolver". Remover a vaga apaga as denúncias dela, e ela some da fila.
 
 # Categorias
 

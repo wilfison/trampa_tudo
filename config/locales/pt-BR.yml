@@ -102,6 +102,8 @@ pt-BR:
         job_applications_count: Candidaturas
         deadline_on: Prazo
         closed_at: Encerrada em
+        moderation_reason: Motivo
+        moderation_note: Observação da moderação
       job_application:
         job_posting: Vaga
         user: Candidato
@@ -113,7 +115,7 @@ pt-BR:
         details: Detalhes
         status: Situação
         reviewed_at: Revisada em
-      report/reason:
+      report/reason: &report_reasons
         golpe: Golpe ou fraude
         ofensivo: Conteúdo ofensivo
         discriminacao: Discriminação
@@ -134,6 +136,7 @@ pt-BR:
         presencial: Presencial
         remoto: Remoto
         hibrido: Híbrido
+      job_posting/moderation_reason: *report_reasons
   invisible_captcha:
     sentence_for_humans: "Se você é uma pessoa, deixe este campo em branco"
   # Tempo abreviado da tela do solid_errors (/admin/erros), que só traz estas chaves em inglês.
