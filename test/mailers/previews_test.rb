@@ -11,6 +11,11 @@ class MailerPreviewsTest < ActionMailer::TestCase
     end
   end
 
+  # O ApplicationMailer procura em app/views/mailers/<mailer>/; o gerador do Rails cria fora.
+  test "as views de mailer ficam em app/views/mailers" do
+    assert_empty Rails.root.glob("app/views/*_mailer").map { |dir| dir.relative_path_from(Rails.root).to_s }
+  end
+
   test "todo preview renderiza HTML e texto com o layout" do
     ActionMailer::Preview.all.each do |preview|
       preview.emails.each do |email|

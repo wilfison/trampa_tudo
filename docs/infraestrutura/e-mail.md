@@ -10,7 +10,7 @@ generated:
 sources:
   - resource: ../../app/mailers/
   - resource: ../../app/views/layouts/mailer.html.haml
-  - resource: ../../app/views/mailer/
+  - resource: ../../app/views/mailers/
   - resource: ../../app/helpers/mailer_helper.rb
   - resource: ../../config/environments/development.rb
   - resource: ../../test/mailers/previews/
@@ -24,13 +24,15 @@ sources:
 | `EmailVerificationMailer#email_changed` | "O e-mail da sua conta no Trampa Tudo foi trocado" | troca de e-mail, para o endereço antigo |
 | `PasswordsMailer#reset` | "Redefina sua senha no Trampa Tudo" | "esqueci a senha" ([autenticação](../funcionalidades/autenticacao.md)) |
 
-Todos são enviados com `deliver_later` e cada um tem versão HTML e texto (`app/views/*_mailer/`, layout `mailer`).
+Todos são enviados com `deliver_later` e cada um tem versão HTML e texto, com o layout `mailer`.
+
+As views de todos os mailers ficam juntas em `app/views/mailers/<mailer>/` (por exemplo, `app/views/mailers/passwords_mailer/reset.html.haml`), ao lado dos componentes. O `ApplicationMailer` aponta para lá com `default template_path:`. O `bin/rails g mailer` ainda cria as views em `app/views/<mailer>/`: mova-as para `app/views/mailers/`. O `test/mailers/previews_test.rb` falha se sobrar alguma pasta `app/views/*_mailer`.
 
 # Layout e componentes
 
 O layout `layouts/mailer.html.haml` monta a página: fundo cinza-claro, coluna de 600 px com o logo, cartão branco com o `yield` e rodapé ("Trampa Tudo · vagas e carreiras" e o link para o site). O `layouts/mailer.text.haml` põe o mesmo rodapé, em texto, depois do `yield`.
 
-- **Estilo inline, sem gem.** Cliente de e-mail ignora boa parte do `<style>`, então todo estilo vai em `style=`. Os estilos ficam no `MailerHelper` (hash `MAIL_STYLES`), aplicados com `%td{ **mail_attrs(:nome) }`, que põe o `style` e a classe `mail-<nome>`. Só o layout e os partials de `app/views/mailer/` os usam. A view de cada e-mail não leva estilo. O `<style>` do layout só ajusta o celular (abaixo de 620 px) e o [modo escuro](#modo-escuro). O `InlineStyles` do haml-lint fica desligado só nesses arquivos (`.haml-lint.yml`).
+- **Estilo inline, sem gem.** Cliente de e-mail ignora boa parte do `<style>`, então todo estilo vai em `style=`. Os estilos ficam no `MailerHelper` (hash `MAIL_STYLES`), aplicados com `%td{ **mail_attrs(:nome) }`, que põe o `style` e a classe `mail-<nome>`. Só o layout e os partials da raiz de `app/views/mailers/` os usam. A view de cada e-mail não leva estilo. O `<style>` do layout só ajusta o celular (abaixo de 620 px) e o [modo escuro](#modo-escuro). O `InlineStyles` do haml-lint fica desligado só nesses arquivos (`.haml-lint.yml`).
 - **Tabela no lugar de `div`** para estrutura e botão (`mail_table`), porque o Outlook só respeita largura e espaçamento em tabela.
 - **Logo** em PNG (`trampatudo-horizontal-email.png` e, para o modo escuro, `trampatudo-horizontal-negativo-email.png`, gerados pelo [bin/marca](../desenvolvimento/marca.md)), anexados inline (`cid:`, `logo.png` e `logo-escuro.png`) pelo `ApplicationMailer` em todo e-mail e mostrados com `mail_logo`. O tamanho de exibição (`LOGO_SIZE`) é a metade do PNG, lida do cabeçalho do arquivo. Não usa URL porque muitos clientes não mostram SVG e o Outlook bloqueia imagem externa ([guia da marca](../guia-da-marca.md)).
 - **Preheader:** `content_for :preheader, "..."` na view define o texto que a caixa de entrada mostra ao lado do assunto (fica oculto no corpo).
@@ -38,14 +40,14 @@ O layout `layouts/mailer.html.haml` monta a página: fundo cinza-claro, coluna d
 
 | Partial | Uso |
 |---|---|
-| `render "mailer/heading", text:` | título do e-mail |
-| `render layout: "mailer/paragraph", locals: { muted: false } do` | parágrafo. `muted: true` deixa cinza e menor, para o "se não foi você, ignore" |
-| `render "mailer/button", label:, url:` | botão (link dentro de célula com fundo) e, embaixo, a URL para copiar |
-| `render "mailer/code", code:` | código de 6 dígitos em destaque |
-| `render layout: "mailer/notice", locals: { tone: :info } do` | caixa com borda à esquerda. `tone: :warning` é para aviso de segurança |
-| `render "mailer/divider"` | separador |
+| `render "mailers/heading", text:` | título do e-mail |
+| `render layout: "mailers/paragraph", locals: { muted: false } do` | parágrafo. `muted: true` deixa cinza e menor, para o "se não foi você, ignore" |
+| `render "mailers/button", label:, url:` | botão (link dentro de célula com fundo) e, embaixo, a URL para copiar |
+| `render "mailers/code", code:` | código de 6 dígitos em destaque |
+| `render layout: "mailers/notice", locals: { tone: :info } do` | caixa com borda à esquerda. `tone: :warning` é para aviso de segurança |
+| `render "mailers/divider"` | separador |
 
-E-mail novo: monte a view só com esses partials. Precisou de outro visual, crie um partial em `app/views/mailer/` com o estilo em `MAIL_STYLES` e, se tiver cor, o par escuro em `MAIL_DARK_STYLES`. Os componentes `ui.*` ([componentes de UI](../componentes-ui.md)) são do app, que tem Bootstrap, e não servem para e-mail.
+E-mail novo: monte a view só com esses partials. Precisou de outro visual, crie um partial em `app/views/mailers/` com o estilo em `MAIL_STYLES` e, se tiver cor, o par escuro em `MAIL_DARK_STYLES`. Os componentes `ui.*` ([componentes de UI](../componentes-ui.md)) são do app, que tem Bootstrap, e não servem para e-mail.
 
 # Modo escuro
 

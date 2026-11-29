@@ -10,6 +10,9 @@ class ApplicationMailer < ActionMailer::Base
   # O PNG é 2x: exibido na metade da largura e da altura do cabeçalho IHDR.
   LOGO_SIZE = LOGOS["logo.png"].byteslice(16, 8).unpack("NN").map { |pixels| pixels / 2 }.freeze
 
+  # Views de todo mailer juntas em app/views/mailers/<mailer>/, com os componentes.
+  default template_path: -> { "mailers/#{mailer_name}" }
+
   layout "mailer"
   helper MailerHelper
 

@@ -1,10 +1,10 @@
 - content_for :preheader, "Seu código de confirmação é #{@code}."
-= render "mailer/heading", text: "Confirme seu e-mail"
-= render layout: "mailer/paragraph" do
+= render "mailers/heading", text: "Confirme seu e-mail"
+= render layout: "mailers/paragraph" do
   Olá, #{@user.name}. Use este código para confirmar seu e-mail no Trampa Tudo:
-= render "mailer/code", code: @code
-= render layout: "mailer/paragraph" do
+= render "mailers/code", code: @code
+= render layout: "mailers/paragraph" do
   O código vale por #{distance_of_time_in_words(0, User::EmailVerification::CODE_EXPIRES_IN)}.
   Se você pediu mais de um código, só o mais recente vale.
-= render layout: "mailer/paragraph", locals: { muted: true } do
+= render layout: "mailers/paragraph", locals: { muted: true } do
   Se você não criou conta nem trocou o e-mail no Trampa Tudo, ignore esta mensagem.

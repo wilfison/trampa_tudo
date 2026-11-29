@@ -8,7 +8,7 @@ linters:
   InlineStyles:
     exclude:
       - "app/views/layouts/mailer.html.haml"
-      - "app/views/mailer/**/*"
+      - "app/views/mailers/_*"
 
 # Sem isso, no CI o haml-lint varre as gems instaladas em vendor/bundle.
 exclude:

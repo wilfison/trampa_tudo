@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-11-29
+* **Update**: [e-mail](/infraestrutura/e-mail.md#mailers) — as views dos mailers e os componentes passam para `app/views/mailers/` (`default template_path:` no `ApplicationMailer`); [componentes de UI](/componentes-ui.md) com o caminho novo.
 * **Update**: [e-mail](/infraestrutura/e-mail.md#modo-escuro) — modo escuro: `prefers-color-scheme` e `[data-ogsc]` com as cores do app (`MAIL_DARK_STYLES`, `mail_attrs`), logo negativo no escuro e logo claro sobre placa para o Gmail e o Outlook; [guia da marca](/guia-da-marca.md) e [imagens da marca](/desenvolvimento/marca.md) com os dois PNGs de e-mail.
 * **Update**: [PWA](/funcionalidades/pwa.md) — sem rede, o service worker serve o `/icon.svg` da página offline pelo cache (só da própria origem) e deixa POST com a página de erro do navegador; a faixa some ao instalar pelo menu do navegador. [Guia da marca](/guia-da-marca.md): manifest ligado, com ícones de 192.
 * **Update**: [e-mail](/infraestrutura/e-mail.md#layout-e-componentes) — layout dos e-mails com o logo anexado inline, componentes em partials (`app/views/mailer/`, estilos no `MailerHelper`) e previews obrigatórios, cobrados por `test/mailers/previews_test.rb`; [guia da marca](/guia-da-marca.md) e [imagens da marca](/desenvolvimento/marca.md) (PNG `trampatudo-horizontal-email.png`); [componentes de UI](/componentes-ui.md) aponta para os partials de e-mail.
