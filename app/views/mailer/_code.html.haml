@@ -1,4 +1,4 @@
 -# locals: (code:)
-= mail_table(style: mail_style(:code_wrap)) do
+= mail_table(**mail_attrs(:code_wrap)) do
   %tr
-    %td{ style: mail_style(:code) }= code
+    %td{ **mail_attrs(:code) }= code

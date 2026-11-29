@@ -1,2 +1,2 @@
 -# locals: (tone: :info)
-%div{ style: mail_style(:"notice_#{tone}") }= yield
+%div{ **mail_attrs(:"notice_#{tone}") }= yield

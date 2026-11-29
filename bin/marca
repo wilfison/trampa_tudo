@@ -22,6 +22,9 @@ NAVY = "#1A2F66"
 PINK = "#F43F5E"
 WHITE = "#FFFFFF"
 ICON_LIGHT = "#F8FAFC"
+# Respiro do logo dos e-mails em cada lado, em alturas do logo, e altura do PNG (2x da exibida).
+EMAIL_LOGO_PAD = 0.3
+EMAIL_LOGO_HEIGHT = 88
 
 SCHEMES = {
   "" => { body: NAVY, accent: PINK, word1: NAVY, word2: PINK, tag: NAVY },
@@ -203,6 +206,19 @@ class Brand
     background + placed(symbol_markup(ICON_LIGHT, PINK), 256 - (cx * k), 256 - (box.cy * k), k)
   end
 
+  # Logo dos e-mails: a horizontal com respiro em volta. No claro, sobre uma placa da cor do
+  # fundo do e-mail, que some no modo claro e segura o contraste onde o cliente escurece o
+  # fundo sem trocar a imagem (Gmail, Outlook). O negativo vai sem placa, no mesmo tamanho,
+  # para o modo escuro dos clientes que leem prefers-color-scheme.
+  def email_logo(horizontal, plate:)
+    body, box = horizontal
+    pad = box.h * EMAIL_LOGO_PAD
+    view_box = [ box.x1 - pad, box.y1 - pad, box.w + (2 * pad), box.h + (2 * pad) ]
+    x, y, w, h = view_box.map { |n| fmt(n) }
+    background = plate ? %(<rect x="#{x}" y="#{y}" width="#{w}" height="#{h}" rx="#{fmt(pad)}" fill="#{ICON_LIGHT}"/>) : ""
+    [ view_box, background + body ]
+  end
+
   # og:image, 1200x630: horizontal com slogan, negativo, centrada.
   def share
     body, box = horizontal(SCHEMES["-negativo"], slogan: true)
@@ -264,7 +280,8 @@ SCHEMES.each do |suffix, scheme|
   body, box = brand.symbol(scheme)
   write.call("simbolo#{suffix}", svg("Trampa Tudo", box.padded(1), body))
   body, box = brand.horizontal(scheme, slogan: false)
-  horizontals[suffix] = write.call("horizontal#{suffix}", svg("Trampa Tudo", box.padded(1), body))
+  horizontals[suffix] = [ body, box ]
+  write.call("horizontal#{suffix}", svg("Trampa Tudo", box.padded(1), body))
   body, box = brand.horizontal(scheme, slogan: true)
   write.call("horizontal-slogan#{suffix}", svg("Trampa Tudo, vagas e carreiras", box.padded(1), body))
   body, box = brand.vertical(scheme)
@@ -281,8 +298,13 @@ Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable.png")
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable-192.png"), 192)
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "apple-touch-icon.png"), 180)
 Inkscape.png(share, File.join(brand_dir, "trampatudo-compartilhamento.png"), 1200, 630)
-# E-mail não mostra SVG em muitos clientes. Exibido com 28 px, exportado em 2x para tela retina.
-Inkscape.png(horizontals[""], File.join(brand_dir, "trampatudo-horizontal-email.png"), nil, 56)
+# E-mail não mostra SVG em muitos clientes: o logo dos e-mails é PNG, em 2x para tela retina.
+{ "" => true, "-negativo" => false }.each do |suffix, plate|
+  view_box, body = brand.email_logo(horizontals[suffix], plate:)
+  source = File.join(WORK, "email#{suffix}.svg")
+  File.write(source, svg("Trampa Tudo", view_box, body))
+  Inkscape.png(source, File.join(brand_dir, "trampatudo-horizontal#{suffix}-email.png"), nil, EMAIL_LOGO_HEIGHT)
+end
 favicons = [ 48, 32, 16 ].map do |size|
   File.join(WORK, "favicon-#{size}.png").tap { |png| Inkscape.png(icons["favicon"], png, size) }
 end

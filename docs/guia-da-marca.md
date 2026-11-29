@@ -6,7 +6,7 @@ resource: ../app/assets/images/brand/
 tags: [marca, frontend]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T19:00:00Z
+  at: 2026-11-29T21:00:00Z
 sources:
   - resource: ../app/assets/images/brand/
   - resource: ../design/marca/
@@ -39,7 +39,7 @@ Todas as imagens são geradas por [bin/marca](desenvolvimento/marca.md) a partir
 | Ícone maskable | `trampatudo-icone-maskable.svg` / `public/icon-maskable.png`, `public/icon-maskable-192.png` | Só PWA (Android recorta a forma) e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
 | Favicon | `trampatudo-favicon.svg` / `public/icon.svg`, `public/favicon.ico` | Aba do navegador. O símbolo vai quase até a borda para ainda ler em 16 px |
 | Compartilhamento | `trampatudo-compartilhamento.png` | `og:image` (1200x630) de links compartilhados. Tem que ser PNG, porque as redes não aceitam SVG |
-| E-mail | `trampatudo-horizontal-email.png` | Topo dos e-mails. É a horizontal em PNG, com 56 px de altura (2x de 28 px), porque cliente de e-mail não mostra SVG |
+| E-mail | `trampatudo-horizontal-email.png` / `trampatudo-horizontal-negativo-email.png` | Topo dos e-mails. É a horizontal em PNG em 2x, porque cliente de e-mail não mostra SVG, com respiro em volta. A normal vem sobre uma placa `#F8FAFC` de cantos arredondados (ver abaixo); a negativo, sem placa, é a do modo escuro |
 
 Na dúvida, use a horizontal. A vertical e a versão com slogan são para quando há espaço e a marca é o assunto. Dentro do app, onde a pessoa já sabe onde está, a horizontal sem slogan basta.
 
@@ -81,7 +81,7 @@ No app, o modo claro e o escuro trocam no navegador sem recarregar a página. Po
 | Tela inicial do iPhone | `apple-touch-icon.png` (maskable, 180 px) | — |
 | Manifest PWA (`pwa/manifest.json.erb`) | `icon.png`, `icon-maskable.png` (512 e 192 px), `icon.svg` | 512 e 192 px |
 | Link de vaga compartilhado (`job_postings/_seo`) | `trampatudo-compartilhamento.png` | 1200x630 |
-| Topo dos e-mails (`layouts/mailer`, anexo inline) | `trampatudo-horizontal-email.png` | 28 px de altura |
+| Topo dos e-mails (`layouts/mailer`, anexo inline) | `trampatudo-horizontal-email.png` e, no modo escuro, `trampatudo-horizontal-negativo-email.png` | 44 px de altura com o respiro (o logo, cerca de 28 px) |
 
 # Tamanho e respiro
 
@@ -111,5 +111,5 @@ No app, o modo claro e o escuro trocam no navegador sem recarregar a página. Po
 - **Separar ou rearranjar as peças**: mudar a faísca de lugar, girar o símbolo, trocar a ordem das palavras, montar o logo com o "T" da fonte ao lado do símbolo grande.
 - **Escrever o logo em texto**, com "Trampa Tudo" em HTML e a fonte do sistema no lugar da imagem. No texto corrido, o nome é texto normal. Na posição de logo, é a imagem.
 - **Aplicar efeitos**: sombra, contorno, brilho, 3D, transparência sobre o desenho. A exceção é o rodapé, onde o símbolo mono com opacidade é discreto de propósito.
-- **Usar SVG em e-mail**: muitos clientes de e-mail não mostram SVG. Logo em e-mail usa o PNG `trampatudo-horizontal-email.png`, anexado inline ([e-mail](infraestrutura/e-mail.md#layout-e-componentes)).
+- **Usar SVG em e-mail**: muitos clientes de e-mail não mostram SVG. Logo em e-mail usa os PNGs `trampatudo-horizontal-email.png` e `-negativo-email.png`, anexados inline ([e-mail](infraestrutura/e-mail.md#layout-e-componentes)). A placa clara atrás do logo de e-mail não é contorno nem efeito: é um fundo liso da cor do e-mail, que some no modo claro e mantém o logo legível quando o Gmail ou o Outlook escurecem o fundo sem trocar a imagem ([modo escuro](infraestrutura/e-mail.md#modo-escuro)).
 - **Usar o ícone (quadrado azul) como logo** em página ou documento: ele existe para ícone de app e avatar. Dentro de página, use a horizontal ou o símbolo.

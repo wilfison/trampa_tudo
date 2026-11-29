@@ -1,10 +1,10 @@
 -# locals: (label:, url:)
-= mail_table(style: mail_style(:button_wrap)) do
+= mail_table(**mail_attrs(:button_wrap)) do
   %tr
     -# Fundo na célula, e não só no <a>: o Outlook ignora padding e border-radius no link.
-    %td{ bgcolor: "#1A2F66", style: mail_style(:button_cell) }
-      = link_to label, url, style: mail_style(:button), target: "_blank", rel: "noopener"
-%p{ style: mail_style(:button_fallback) }
+    %td{ bgcolor: "#1A2F66", **mail_attrs(:button_cell) }
+      = link_to label, url, target: "_blank", rel: "noopener", **mail_attrs(:button)
+%p{ **mail_attrs(:button_fallback) }
   Se o botão não funcionar, copie e cole este endereço no navegador:
   %br
-  = link_to url, url, style: mail_style(:long_link)
+  = link_to url, url, **mail_attrs(:long_link)

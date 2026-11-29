@@ -1,40 +1,43 @@
 -#
-  Os estilos ficam em MailerHelper e vão inline. O <style> abaixo só ajusta o
-  celular, e cliente que não o lê fica com a versão de 600 px.
+  Os estilos ficam em MailerHelper e vão inline. O <style> só ajusta o celular
+  e o modo escuro; cliente que não o lê fica com a versão clara de 600 px.
 !!!
 %html{ lang: I18n.locale }
   %head
     %meta{ "http-equiv": "Content-Type", content: "text/html; charset=utf-8" }
     %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
-    %meta{ name: "color-scheme", content: "light" }
+    %meta{ name: "color-scheme", content: "light dark" }
+    %meta{ name: "supported-color-schemes", content: "light dark" }
     %title= message.subject
     :css
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
       @media (max-width: 620px) {
         .mail-container { width: 100% !important; }
         .mail-card { padding: 24px 20px !important; }
       }
+      #{mail_dark_css}
 
-  %body{ style: mail_style(:body) }
+  %body{ **mail_attrs(:body) }
     - if content_for?(:preheader)
-      %div{ style: mail_style(:preheader) }= yield(:preheader)
+      %div{ **mail_attrs(:preheader) }= yield(:preheader)
     = mail_table(width: "100%") do
       %tr
-        %td{ align: "center", style: mail_style(:page) }
-          = mail_table(class: "mail-container", width: 600, style: mail_style(:container)) do
+        %td{ align: "center", **mail_attrs(:page) }
+          = mail_table(width: 600, **mail_attrs(:container)) do
             %tr
-              %td{ style: mail_style(:logo_cell) }
+              %td{ **mail_attrs(:logo_cell) }
                 = link_to root_url do
-                  = image_tag attachments["logo.png"].url, alt: "Trampa Tudo", width: 138, height: 28,
-                                                          style: mail_style(:logo)
+                  %div{ **mail_attrs(:logo) }= mail_logo("logo.png")
+                  %div{ **mail_attrs(:logo_dark) }= mail_logo("logo-escuro.png")
             %tr
-              %td.mail-card{ style: mail_style(:card) }
+              %td{ **mail_attrs(:card) }
                 = yield
             %tr
-              %td{ align: "center", style: mail_style(:footer) }
-                %p{ style: mail_style(:footer_line) }
-                  %strong{ style: mail_style(:brand) } Trampa Tudo
+              %td{ align: "center", **mail_attrs(:footer) }
+                %p{ **mail_attrs(:footer_line) }
+                  %strong{ **mail_attrs(:brand) } Trampa Tudo
                   · vagas e carreiras
-                %p{ style: mail_style(:footer_note) }
+                %p{ **mail_attrs(:footer_note) }
                   Você recebeu este e-mail por causa da sua conta no
                   = succeed "." do
-                    = link_to "Trampa Tudo", root_url, style: mail_style(:footer_link)
+                    = link_to "Trampa Tudo", root_url, **mail_attrs(:footer_link)

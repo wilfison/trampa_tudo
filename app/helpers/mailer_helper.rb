@@ -1,5 +1,10 @@
 # Estilos do e-mail, num lugar só. Vão inline (style=) porque cliente de e-mail
 # ignora boa parte do <style>; as cores seguem o guia da marca e o offline.html.
+#
+# Modo escuro: cada elemento leva também a classe mail-<nome>, e MAIL_DARK_STYLES
+# vira CSS com !important (para vencer o inline) em mail_dark_css. Só vale nos
+# clientes que leem prefers-color-scheme (Apple Mail, iOS) e no Outlook.com; o
+# Gmail e o Outlook do Windows escurecem o e-mail por conta própria.
 module MailerHelper
   MAIL_FONT = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", ' \
               '"Helvetica Neue", Arial, sans-serif'.freeze
@@ -10,8 +15,9 @@ module MailerHelper
     preheader: "display: none; max-height: 0; overflow: hidden; mso-hide: all;",
     page: "background-color: #F8FAFC; padding: 32px 12px;",
     container: "width: 600px; max-width: 600px;",
-    logo_cell: "padding: 0 4px 20px;",
-    logo: "display: block; border: 0; height: 28px; width: 138px;",
+    logo_cell: "padding: 0 0 12px;",
+    logo: "display: block;",
+    logo_dark: "display: none; mso-hide: all; max-height: 0; overflow: hidden;",
     card: "background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 32px; " \
           "color: #1E293B; font-family: #{MAIL_FONT}; font-size: 16px; line-height: 1.6;",
     footer: "padding: 24px 16px 0; color: #64748B; font-family: #{MAIL_FONT}; font-size: 13px; line-height: 1.5;",
@@ -41,12 +47,59 @@ module MailerHelper
     divider: "height: 1px; margin: 24px 0; border: 0; background-color: #E2E8F0; font-size: 0; line-height: 0;"
   }.freeze
 
-  def mail_style(name)
-    MAIL_STYLES.fetch(name)
+  # Os cinzas do modo escuro do app (parts/_theme). O botão inverte, como no offline.html.
+  MAIL_DARK_STYLES = {
+    body: { "background-color" => "#121212" },
+    page: { "background-color" => "#121212" },
+    logo: { "display" => "none" },
+    logo_dark: { "display" => "block", "max-height" => "none" },
+    card: { "background-color" => "#1C1C1C", "border-color" => "#333333", "color" => "#E5E5E5" },
+    footer: { "color" => "#A3A3A3" },
+    footer_link: { "color" => "#A3A3A3" },
+    brand: { "color" => "#FAFAFA" },
+    heading: { "color" => "#FAFAFA" },
+    paragraph_muted: { "color" => "#A3A3A3" },
+    button_cell: { "background-color" => "#F8FAFC" },
+    button: { "background-color" => "#F8FAFC", "color" => "#1A2F66" },
+    button_fallback: { "color" => "#A3A3A3" },
+    link: { "color" => "#A5B4FC" },
+    long_link: { "color" => "#A5B4FC" },
+    code: { "background-color" => "#2A2A2A", "color" => "#FAFAFA" },
+    notice_info: { "background-color" => "#222222", "border-left-color" => "#A5B4FC" },
+    notice_warning: { "background-color" => "#2A2110", "border-left-color" => "#F59E0B" },
+    divider: { "background-color" => "#333333" }
+  }.freeze
+
+  # Classe (para o modo escuro) e estilo inline de um elemento do e-mail:
+  #   %td{ **mail_attrs(:card) }
+  def mail_attrs(name, style: nil)
+    { class: mail_class(name), style: [ MAIL_STYLES.fetch(name), style ].compact.join(" ") }
+  end
+
+  # O Outlook.com não lê prefers-color-scheme: no modo escuro dele, ele marca os
+  # elementos que recoloriu com data-ogsc, e o seletor com esse atributo vale lá.
+  def mail_dark_css
+    rules = lambda do |prefix|
+      MAIL_DARK_STYLES.map do |name, declarations|
+        "#{prefix}.#{mail_class(name)} { #{declarations.map { |prop, value| "#{prop}: #{value} !important;" }.join(' ')} }"
+      end
+    end
+
+    [ "@media (prefers-color-scheme: dark) {", *rules.call(""), "}", *rules.call("[data-ogsc] ") ].join("\n")
+  end
+
+  # Logo anexado inline pelo ApplicationMailer ("logo.png" ou "logo-escuro.png").
+  def mail_logo(attachment)
+    width, height = ApplicationMailer::LOGO_SIZE
+    image_tag attachments[attachment].url, alt: "Trampa Tudo", width:, height:,
+                                           style: "display: block; border: 0; width: #{width}px; height: #{height}px;"
   end
 
   # Tabela de layout: o Outlook só respeita largura e espaçamento em tabela.
   def mail_table(**attributes, &)
     tag.table(role: "presentation", cellpadding: 0, cellspacing: 0, border: 0, **attributes, &)
   end
+
+  private
+    def mail_class(name) = "mail-#{name.to_s.dasherize}"
 end

@@ -1,2 +1,2 @@
 -# locals: (muted: false)
-%p{ style: mail_style(muted ? :paragraph_muted : :paragraph) }= yield
+%p{ **mail_attrs(muted ? :paragraph_muted : :paragraph) }= yield

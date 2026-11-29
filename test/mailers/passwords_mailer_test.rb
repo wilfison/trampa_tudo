@@ -12,11 +12,23 @@ class PasswordsMailerTest < ActionMailer::TestCase
     assert_includes mail.html_part.body.to_s, link
   end
 
-  test "leva o logo como anexo inline" do
+  test "leva os logos claro e escuro como anexos inline" do
     mail = PasswordsMailer.reset(users(:lucas))
+    html = mail.html_part.body.to_s
 
-    logo = mail.attachments["logo.png"]
-    assert logo.inline?
-    assert_includes mail.html_part.body.to_s, "cid:#{logo.cid}"
+    %w[logo.png logo-escuro.png].each do |name|
+      logo = mail.attachments[name]
+      assert logo.inline?, "#{name} não está inline"
+      assert_includes html, "cid:#{logo.cid}"
+    end
+  end
+
+  test "tem o modo escuro" do
+    html = PasswordsMailer.reset(users(:lucas)).html_part.body.to_s
+
+    assert_includes html, %(<meta content="light dark" name="color-scheme">)
+    assert_includes html, "@media (prefers-color-scheme: dark)"
+    assert_includes html, "[data-ogsc] .mail-card"
+    assert_includes html, %(class="mail-card")
   end
 end
