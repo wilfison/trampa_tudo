@@ -1,8 +1,8 @@
-%p Olá, #{@user.name}.
-%p
-  Para criar uma nova senha no Trampa Tudo, acesse
-  = succeed "." do
-    = link_to "esta página", edit_password_url(@user.password_reset_token)
-%p
+- content_for :preheader, "Use o link para criar uma nova senha."
+= render "mailer/heading", text: "Redefina sua senha"
+= render layout: "mailer/paragraph" do
+  Olá, #{@user.name}. Recebemos um pedido para criar uma nova senha na sua conta do Trampa Tudo.
+= render "mailer/button", label: "Criar nova senha", url: edit_password_url(@token)
+= render layout: "mailer/paragraph", locals: { muted: true } do
   O link vale por #{distance_of_time_in_words(0, @user.password_reset_token_expires_in)}.
   Se você não pediu a troca de senha, ignore este e-mail.

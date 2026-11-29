@@ -4,6 +4,11 @@
 linters:
   LineLength:
     max: 120
+  # E-mail não carrega o CSS do app: o estilo vai inline, vindo do MailerHelper.
+  InlineStyles:
+    exclude:
+      - "app/views/layouts/mailer.html.haml"
+      - "app/views/mailer/**/*"
 
 # Sem isso, no CI o haml-lint varre as gems instaladas em vendor/bundle.
 exclude:

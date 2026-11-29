@@ -1,9 +1,40 @@
+-#
+  Os estilos ficam em MailerHelper e vão inline. O <style> abaixo só ajusta o
+  celular, e cliente que não o lê fica com a versão de 600 px.
 !!!
 %html{ lang: I18n.locale }
   %head
     %meta{ "http-equiv": "Content-Type", content: "text/html; charset=utf-8" }
+    %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
+    %meta{ name: "color-scheme", content: "light" }
+    %title= message.subject
     :css
-      /* Email styles need to be inline */
+      @media (max-width: 620px) {
+        .mail-container { width: 100% !important; }
+        .mail-card { padding: 24px 20px !important; }
+      }
 
-  %body
-    = yield
+  %body{ style: mail_style(:body) }
+    - if content_for?(:preheader)
+      %div{ style: mail_style(:preheader) }= yield(:preheader)
+    = mail_table(width: "100%") do
+      %tr
+        %td{ align: "center", style: mail_style(:page) }
+          = mail_table(class: "mail-container", width: 600, style: mail_style(:container)) do
+            %tr
+              %td{ style: mail_style(:logo_cell) }
+                = link_to root_url do
+                  = image_tag attachments["logo.png"].url, alt: "Trampa Tudo", width: 138, height: 28,
+                                                          style: mail_style(:logo)
+            %tr
+              %td.mail-card{ style: mail_style(:card) }
+                = yield
+            %tr
+              %td{ align: "center", style: mail_style(:footer) }
+                %p{ style: mail_style(:footer_line) }
+                  %strong{ style: mail_style(:brand) } Trampa Tudo
+                  · vagas e carreiras
+                %p{ style: mail_style(:footer_note) }
+                  Você recebeu este e-mail por causa da sua conta no
+                  = succeed "." do
+                    = link_to "Trampa Tudo", root_url, style: mail_style(:footer_link)

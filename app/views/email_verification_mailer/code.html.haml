@@ -1,9 +1,10 @@
-%p Olá, #{@user.name}.
-%p Use este código para confirmar seu e-mail no Trampa Tudo:
--# haml-lint:disable InlineStyles (e-mail não carrega o CSS do app: o estilo vai inline)
-%p{ style: "font-size: 28px; font-weight: bold; letter-spacing: 4px;" }= @code
--# haml-lint:enable InlineStyles
-%p
+- content_for :preheader, "Seu código de confirmação é #{@code}."
+= render "mailer/heading", text: "Confirme seu e-mail"
+= render layout: "mailer/paragraph" do
+  Olá, #{@user.name}. Use este código para confirmar seu e-mail no Trampa Tudo:
+= render "mailer/code", code: @code
+= render layout: "mailer/paragraph" do
   O código vale por #{distance_of_time_in_words(0, User::EmailVerification::CODE_EXPIRES_IN)}.
   Se você pediu mais de um código, só o mais recente vale.
+= render layout: "mailer/paragraph", locals: { muted: true } do
   Se você não criou conta nem trocou o e-mail no Trampa Tudo, ignore esta mensagem.

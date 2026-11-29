@@ -27,7 +27,8 @@ O sistema veio do labvida, adaptado para Bootstrap Icons, Turbo e Minitest.
 
 ## Quando usar
 
-- Toda view usa `ui.*` quando existe o componente. Não escreva `.card`, `btn btn-*`, `.dropdown-toggle` nem `.alert` à mão.
+- Toda view usa `ui.*` quando existe o componente.
+- E-mail não usa `ui.*`: o HTML de e-mail não tem Bootstrap e precisa de estilo inline. Use os partials de `app/views/mailer/` ([e-mail](infraestrutura/e-mail.md#layout-e-componentes)). Não escreva `.card`, `btn btn-*`, `.dropdown-toggle` nem `.alert` à mão.
 
 ## Componentes
 

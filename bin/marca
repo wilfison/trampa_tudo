@@ -86,7 +86,8 @@ module Inkscape
   end
 
   def png(svg, out, width, height = width, export_id: nil)
-    args = [ svg, "--export-type=png", "--export-filename=#{out}", "-w", width ]
+    args = [ svg, "--export-type=png", "--export-filename=#{out}" ]
+    args += [ "-w", width ] if width
     args += [ "-h", height ] if height
     args += [ "--export-id=#{export_id}", "--export-id-only" ] if export_id
     run(*args)
@@ -258,11 +259,12 @@ write = lambda do |name, content|
 end
 
 brand = Brand.new
+horizontals = {}
 SCHEMES.each do |suffix, scheme|
   body, box = brand.symbol(scheme)
   write.call("simbolo#{suffix}", svg("Trampa Tudo", box.padded(1), body))
   body, box = brand.horizontal(scheme, slogan: false)
-  write.call("horizontal#{suffix}", svg("Trampa Tudo", box.padded(1), body))
+  horizontals[suffix] = write.call("horizontal#{suffix}", svg("Trampa Tudo", box.padded(1), body))
   body, box = brand.horizontal(scheme, slogan: true)
   write.call("horizontal-slogan#{suffix}", svg("Trampa Tudo, vagas e carreiras", box.padded(1), body))
   body, box = brand.vertical(scheme)
@@ -279,6 +281,8 @@ Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable.png")
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "icon-maskable-192.png"), 192)
 Inkscape.png(icons["icone-maskable"], File.join(public_dir, "apple-touch-icon.png"), 180)
 Inkscape.png(share, File.join(brand_dir, "trampatudo-compartilhamento.png"), 1200, 630)
+# E-mail não mostra SVG em muitos clientes. Exibido com 28 px, exportado em 2x para tela retina.
+Inkscape.png(horizontals[""], File.join(brand_dir, "trampatudo-horizontal-email.png"), nil, 56)
 favicons = [ 48, 32, 16 ].map do |size|
   File.join(WORK, "favicon-#{size}.png").tap { |png| Inkscape.png(icons["favicon"], png, size) }
 end

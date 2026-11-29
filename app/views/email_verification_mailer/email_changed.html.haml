@@ -1,7 +1,8 @@
-%p Olá, #{@user.name}.
-%p
-  O e-mail da sua conta no Trampa Tudo foi trocado para
+- content_for :preheader, "O e-mail da sua conta foi trocado para #{@user.email_address}."
+= render "mailer/heading", text: "Seu e-mail foi trocado"
+= render layout: "mailer/paragraph" do
+  Olá, #{@user.name}. O e-mail da sua conta no Trampa Tudo foi trocado para
   = succeed "." do
     %strong= @user.email_address
-%p
+= render layout: "mailer/notice", locals: { tone: :warning } do
   Se foi você, não precisa fazer nada. Se não foi, alguém entrou na sua conta com a sua senha.
