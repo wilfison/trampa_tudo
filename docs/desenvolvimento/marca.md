@@ -44,7 +44,7 @@ As posições saem das caixas que o `inkscape --query-all` devolve para cada `id
 - **Ícones** (`ICONS`): altura do símbolo em fração do lado de 512 e raio do canto; o símbolo fica um pouco à esquerda do centro da caixa, porque os raios pesam pouco no olho.
 - **Compartilhamento**: a horizontal com slogan, negativo, centrada em 1200x630.
 
-Os PNGs (`icon.png`, `icon-maskable.png`, `apple-touch-icon.png`, `trampatudo-compartilhamento.png`) são exportados pelo Inkscape; o `favicon.ico` junta 48, 32 e 16 px com o ImageMagick; `public/icon.svg` é cópia de `trampatudo-favicon.svg`.
+Os PNGs (`icon.png` e `icon-maskable.png` em 512 e em 192 px, `apple-touch-icon.png`, `trampatudo-compartilhamento.png`) são exportados pelo Inkscape; o `favicon.ico` junta 48, 32 e 16 px com o ImageMagick; `public/icon.svg` é cópia de `trampatudo-favicon.svg`.
 
 # Armadilhas
 

@@ -34,8 +34,8 @@ Todas as imagens são geradas por [bin/marca](desenvolvimento/marca.md) a partir
 | Horizontal com slogan | `trampatudo-horizontal-slogan.svg` | Quando a marca se apresenta para quem não conhece: materiais de divulgação, apresentação, imagem de compartilhamento |
 | Vertical | `trampatudo-vertical.svg` | Espaço quadrado ou estreito: tela de login em destaque, cartaz, capa, perfil em rede social |
 | Símbolo | `trampatudo-simbolo.svg` | Onde o nome já aparece ao lado ou o espaço é muito pequeno (rodapé, selo, marca d'água) |
-| Ícone de app | `trampatudo-icone.svg` / `public/icon.png` | Ícone do app e avatar com cantos arredondados (fundo azul, símbolo claro) |
-| Ícone maskable | `trampatudo-icone-maskable.svg` / `public/icon-maskable.png` | Só PWA (Android recorta a forma) e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
+| Ícone de app | `trampatudo-icone.svg` / `public/icon.png`, `public/icon-192.png` | Ícone do app e avatar com cantos arredondados (fundo azul, símbolo claro) |
+| Ícone maskable | `trampatudo-icone-maskable.svg` / `public/icon-maskable.png`, `public/icon-maskable-192.png` | Só PWA (Android recorta a forma) e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
 | Favicon | `trampatudo-favicon.svg` / `public/icon.svg`, `public/favicon.ico` | Aba do navegador. O símbolo vai quase até a borda para ainda ler em 16 px |
 | Compartilhamento | `trampatudo-compartilhamento.png` | `og:image` (1200x630) de links compartilhados. Tem que ser PNG, porque as redes não aceitam SVG |
 

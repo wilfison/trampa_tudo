@@ -34,7 +34,7 @@ No `bin/dev`, cada etapa tem o próprio `--watch` (processos `js`, `css` e `css_
 
 - Paginação com o gem `pagy` (43): 20 por página, nav do Bootstrap pelo componente `ui.pagination`, textos pelo I18n do Rails (`config/initializers/pagy.rb`). Página além da última levanta `Pagy::RangeError`, que o `ApplicationController` redireciona para a última página, com os mesmos parâmetros. As listas paginadas ordenam com `id` de desempate (`recent`), porque OFFSET sobre `created_at` repetido repete ou pula registros.
 - Bootstrap 5 e Bootstrap Icons via npm, importados em `app/assets/stylesheets/application.bootstrap.scss`; as classes do projeto ficam em `app/assets/stylesheets/parts/` (`_animations`, `_buttons`, `_layout`, `_site`, `_admin`, `_jobs`, `_miscs`, `_notification`).
-- Turbo e Stimulus em `app/javascript/`. O único controller Stimulus usado é o `destroy-confirm`, do modal de exclusão; o `hello` do generator ainda está registrado em `controllers/index.js`, sem uso. Não há rails-ujs: confirmação usa `data-turbo-confirm`.
+- Turbo e Stimulus em `app/javascript/`. Os controllers Stimulus usados são `destroy-confirm` (modal de exclusão), `color-mode` (menu de tema) e `install-banner` (faixa de instalar o app); o `hello` do generator ainda está registrado em `controllers/index.js`, sem uso. `app/javascript/pwa.js` registra o service worker e guarda o prompt de instalação ([PWA](../funcionalidades/pwa.md)). Não há rails-ujs: confirmação usa `data-turbo-confirm`.
 
 # Content Security Policy
 
@@ -64,7 +64,7 @@ Os arquivos da marca ficam em `app/assets/images/brand/` (use com `image_tag "br
 
 O modo claro e o escuro trocam no navegador sem recarregar a página, então todo logo vai em par: a versão de fundo claro com a classe `logo-on-light` e a de fundo escuro (`-negativo` ou `-mono-branco`) com `logo-on-dark`. As regras ficam em `parts/_color_modes.scss`.
 
-Em `public/`: `icon.svg` (favicon), `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon.png` e `icon-maskable.png` (512 px, do manifest PWA, ainda desligado nas rotas). E-mail não mostra SVG: logo em mailer precisa de PNG.
+Em `public/`: `icon.svg` (favicon), `favicon.ico` (16, 32 e 48 px), `apple-touch-icon.png` (180 px), `icon.png`, `icon-maskable.png` (512 px), `icon-192.png` e `icon-maskable-192.png` (192 px), do [manifest PWA](../funcionalidades/pwa.md#manifest). E-mail não mostra SVG: logo em mailer precisa de PNG.
 
 # Estilo do código
 

@@ -173,11 +173,11 @@ Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e ac
 
 **Objetivo:** o app pode ser instalado no celular e avisa o usuário do que acontece com as vagas e candidaturas dele.
 
-- [ ] PWA
-  - [ ] Ativar as rotas `manifest` e `service-worker` (`rails/pwa`) e o `link rel="manifest"` no `layouts/_head`
-  - [ ] Manifest com nome, cores e ícones do app (192 e 512 px, com versão maskable)
-  - [ ] Service worker com página offline simples; sem cache de páginas com dado do usuário
-  - [ ] Convite para instalar (`beforeinstallprompt`, com instrução manual no iOS)
+- [x] PWA
+  - [x] Ativar as rotas `manifest` e `service-worker` (`rails/pwa`) e o `link rel="manifest"` no `layouts/_head`
+  - [x] Manifest com nome, cores e ícones do app (192 e 512 px, com versão maskable) e atalhos "Ver vagas" e "Publicar vaga"
+  - [x] Service worker com página offline simples; sem cache de páginas com dado do usuário
+  - [x] Faixa "Instalar o app" em todas as telas, só no celular, que pode ser dispensada por 30 dias (`beforeinstallprompt`, com instrução manual no iOS)
 - [ ] Notificações por e-mail (Solid Queue, `deliver_later`)
   - [ ] Nova candidatura, para o dono da vaga
   - [ ] Vaga encerrada ou com prazo vencendo, para o dono (com link para renovar)

@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-29
+* **Creation**: [PWA](/funcionalidades/pwa.md) — manifest e service worker ligados (`/manifest.json`, `/service-worker.js`), página offline em `public/offline.html` e faixa "Instalar o app" só no celular (`install-banner`).
+* **Update**: [frontend](/infraestrutura/frontend.md) (`pwa.js`, controllers Stimulus, ícones de 192), [rotas](/funcionalidades/rotas.md), [imagens da marca](/desenvolvimento/marca.md) e [guia da marca](/guia-da-marca.md) (ícones de 192); [plano](/plano.md) marca o PWA da etapa 7.
+
 ## 2026-11-28
 * **Update**: [login com Google](/funcionalidades/login-com-google.md) — dados pendentes do Google descartados ao sair do fluxo e o risco de desligar o login com contas sem senha (também em [deploy](/infraestrutura/deploy.md#login-com-google)); [limites de uso](/funcionalidades/limites-de-uso.md): confirmar a senha do vínculo passa a 10 em 15 min.
 * **Creation**: [login com Google](/funcionalidades/login-com-google.md) — OmniAuth com o Google (desligado sem credenciais, modo de teste em test e com `TT_GOOGLE_MOCK`), "Concluir cadastro", vínculo pelo login com senha ou pelo perfil, desvínculo só com senha.

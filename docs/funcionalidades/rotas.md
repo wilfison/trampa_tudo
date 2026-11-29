@@ -46,6 +46,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/admin/auditoria` | `admin/audit_events#index` ([auditoria](auditoria.md)) | admin |
 | `/admin/erros` | engine `SolidErrors::Engine` ([erros](admin.md#erros)) | admin |
 | `/up` | `rails/health#show` | health check |
+| `/manifest.json`, `/service-worker.js` | `rails/pwa` | [PWA](pwa.md) (público) |
 
 Detalhes por área: [autenticação](autenticacao.md), [login com Google](login-com-google.md), [verificação de e-mail](verificacao-de-email.md), [perfil completo](perfil-completo.md), [LGPD](lgpd.md), [vaga](../dominio/vaga.md), [candidatura](../dominio/candidatura.md) e [admin](admin.md).
 
