@@ -1,7 +1,7 @@
 .row.justify-content-center
   .col-lg-8
     = ui.page_header(title: "Política de privacidade", icon: "shield-check",
-                     subtitle: "Última atualização: 28 de novembro de 2026.")
+                     subtitle: "Última atualização: 29 de novembro de 2026.")
 
     = render "legal/draft_notice"
 
@@ -25,12 +25,18 @@
         %li
           %strong Dados de acesso:
           endereço IP e navegador de cada sessão aberta, e a data em que você aceitou estes termos.
+        %li
+          %strong Notificações no aparelho:
+          se você as ativa, guardamos o endereço que o seu navegador cria para recebê-las e o nome do navegador.
       %p Não pedimos CPF, documentos nem currículo.
 
       %h3.h6.fw-semibold.mt-3 2. Para que usamos
       %ul
         %li Criar e manter a sua conta e permitir o login.
         %li Confirmar o seu e-mail e enviar códigos e avisos sobre a conta.
+        %li
+          Avisar, por e-mail e por notificação no aparelho (se você ativar), de candidaturas novas, do prazo
+          das suas vagas e do encerramento das vagas em que você se candidatou.
         %li Mostrar as vagas e permitir que quem publicou uma vaga veja e contate os candidatos.
         %li Evitar abuso: limitar tentativas, investigar denúncias e suspender contas que descumpram os termos.
       %p
@@ -50,7 +56,8 @@
         %li Os administradores do Trampa Tudo veem os dados das contas para moderar o serviço.
       %p
         Não vendemos nem compartilhamos os seus dados com terceiros, a não ser com os serviços que mantêm o app
-        no ar (hospedagem e envio de e-mail) ou quando a lei obrigar.
+        no ar (hospedagem, envio de e-mail e o serviço de notificações do seu navegador, que recebe o aviso
+        cifrado e só o entrega ao seu aparelho) ou quando a lei obrigar.
 
       %h3.h6.fw-semibold.mt-3 4. Cookies
       %p
@@ -64,7 +71,8 @@
         guardar esses dados por um tempo limitado até serem substituídas.
       %p
         Os dados de acesso de cada sessão (endereço IP e navegador) são apagados quando você sai da conta
-        ou depois de 30 dias sem uso daquela sessão.
+        ou depois de 30 dias sem uso daquela sessão. O endereço das notificações do aparelho é apagado junto
+        com a sessão em que foi ativado, ou quando você desativa as notificações.
       %p
         Para investigar acesso indevido, registramos a data e o endereço IP de cada login, redefinição de
         senha, troca de e-mail e vínculo com a conta do Google, por até 6 meses. As ações da moderação

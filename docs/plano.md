@@ -183,9 +183,10 @@ Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e ac
   - [x] Vaga encerrada ou com prazo vencendo, para o dono (com link para renovar)
   - [x] Vaga encerrada, para os candidatos
   - Lembrete 3 dias antes do prazo e aviso no vencimento; o encerramento pela moderação avisa só o dono ([notificações](funcionalidades/notificacoes.md))
-- [ ] Notificações push (Web Push com chaves VAPID, sem serviço pago)
-  - [ ] `PushSubscription` (`user_id`, `endpoint`, chaves), pedida só depois de uma ação do usuário
-  - [ ] Os mesmos eventos do e-mail; assinatura expirada (410) é apagada
+- [x] Notificações push (Web Push com chaves VAPID, sem serviço pago)
+  - [x] `PushSubscription` (`user_id`, `endpoint`, chaves), pedida só depois de uma ação do usuário
+  - [x] Os mesmos eventos do e-mail; assinatura expirada (410) é apagada
+  - Chaves pelo módulo `Vapid` (credentials em production, ENV em dev e test); a assinatura fica presa à sessão de login; ativar no perfil ou no convite depois de publicar ou se candidatar ([push](funcionalidades/notificacoes.md#push))
 - [ ] Preferências no perfil: ligar e desligar cada aviso por canal (e-mail e push)
 
 **Atenção:** e-mail e push de verdade só funcionam no deploy (provedor de e-mail e HTTPS); antes disso, conferir pelo MailHog e pelo `localhost`, que o navegador aceita como contexto seguro.

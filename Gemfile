@@ -58,6 +58,9 @@ gem "omniauth-google-oauth2", "~> 1.2"
 # Exige o token CSRF no POST que inicia o login com Google [https://github.com/cookpad/omniauth-rails_csrf_protection]
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 
+# Envia as notificações push (Web Push com chaves VAPID, sem serviço pago) [https://github.com/pushpad/web-push]
+gem "web-push", "~> 3.1"
+
 group :development, :test do
   # Load environment variables from .env files [https://github.com/bkeepers/dotenv]
   gem "dotenv", "~> 3.2"

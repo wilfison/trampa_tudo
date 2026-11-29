@@ -6,7 +6,7 @@ resource: ../../app/models/user.rb
 tags: [conta, perfil, seguranca]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-28T18:00:00Z
+  at: 2026-11-29T23:30:00Z
 sources:
   - resource: ../../app/models/user.rb
   - resource: ../../app/models/user/email_verification.rb
@@ -36,7 +36,9 @@ A autenticação vem do generator do Rails 8 (`has_secure_password`, model `Sess
 | `suspended_at` | datetime | preenchido quando a conta está suspensa |
 | `terms_accepted_at` | datetime | quando aceitou os termos no cadastro; nulo nas contas criadas por fora do cadastro (ver [LGPD](../funcionalidades/lgpd.md)) |
 
-Associações: `has_many :sessions`, `:identities`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`. É essa cascata que a [exclusão da conta](../funcionalidades/lgpd.md#exclusão-da-conta) usa.
+Associações: `has_many :sessions`, `:identities`, `:job_postings` e `:job_applications`, todas com `dependent: :destroy`. É essa cascata que a [exclusão da conta](../funcionalidades/lgpd.md#exclusão-da-conta) usa. `has_many :push_subscriptions` (`dependent: :delete_all`) guarda as assinaturas de push de cada navegador, presas à sessão de login ([push](../funcionalidades/notificacoes.md#assinatura)).
+
+`notifiable?` (conta ativa e e-mail confirmado) decide se a pessoa recebe os avisos por e-mail ([notificações](../funcionalidades/notificacoes.md)).
 
 O atributo virtual `terms_of_service` (boolean) só é validado nos contextos `:registration` e `:google_registration`.
 

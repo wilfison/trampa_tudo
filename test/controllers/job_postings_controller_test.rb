@@ -254,6 +254,17 @@ class JobPostingsControllerTest < ActionDispatch::IntegrationTest
     assert job_posting.bico?
   end
 
+  test "depois de publicar, a página da vaga traz o convite para ativar o push" do
+    sign_in_as @owner
+
+    post job_postings_path, params: valid_params
+    follow_redirect!
+
+    assert_select "[data-controller=push-invite][hidden]"
+    get job_posting_path(@owner.job_postings.recent.first)
+    assert_select "[data-controller=push-invite]", 0
+  end
+
   test "update troca a categoria" do
     sign_in_as @owner
 

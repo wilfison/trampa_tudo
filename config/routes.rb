@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     post :resend, path: "reenviar"
   end
   resource :profile, only: %i[ edit update destroy ], path: "perfil", path_names: { edit: "" }
+  resource :push_subscription, only: %i[ create destroy ], path: "notificacoes-push"
   resource :google_identity, only: %i[ new create destroy ], path: "perfil/google", path_names: { new: "vincular" }
   get "termos", to: "legal#terms", as: :terms
   get "privacidade", to: "legal#privacy", as: :privacy

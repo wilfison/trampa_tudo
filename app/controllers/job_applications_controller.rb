@@ -11,7 +11,8 @@ class JobApplicationsController < ApplicationController
     job_application = @job_posting.job_applications.new(user: Current.user)
 
     if job_application.save
-      JobPostingMailer.new_application(job_application).deliver_later
+      Notification::NewApplication.deliver_later(job_application)
+      flash[:push_invite] = true
       redirect_to @job_posting, notice: "Candidatura enviada.", status: :see_other
     else
       redirect_to @job_posting, alert: job_application.errors.full_messages.to_sentence, status: :see_other

@@ -15,3 +15,9 @@ application.register('hello', HelloController)
 
 import InstallBannerController from './install_banner_controller'
 application.register('install-banner', InstallBannerController)
+
+import PushInviteController from './push_invite_controller'
+application.register('push-invite', PushInviteController)
+
+import PushToggleController from './push_toggle_controller'
+application.register('push-toggle', PushToggleController)

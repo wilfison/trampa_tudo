@@ -63,7 +63,7 @@ class JobPosting < ApplicationRecord
   }
   scope :awaiting_expiration_notice, -> {
     where(closed_at: nil, deadline_on: (Date.current - EXPIRATION_NOTICE_WINDOW)...Date.current)
-      .where("job_postings.closure_notified_for IS DISTINCT FROM job_postings.deadline_on")
+      .where("job_postings.expiration_notified_for IS DISTINCT FROM job_postings.deadline_on")
   }
   # Mais relevantes primeiro; recent desempata. Termo só de stopwords ("de", "para")
   # dá tsquery vazia, que não casa com nada: aí a busca não filtra.

@@ -8,6 +8,7 @@ import {
   isStandalone,
   promptInstall,
 } from '../pwa'
+import { recentlyDismissed, storeDismissal } from '../dismissal'
 
 const DISMISSED_KEY = 'install-banner-dismissed-at'
 const DISMISS_DAYS = 30
@@ -37,7 +38,8 @@ export default class extends Controller {
   }
 
   refresh() {
-    if (!isPhone() || isStandalone() || recentlyDismissed()) return this.hide()
+    if (!isPhone() || isStandalone() || recentlyDismissed(DISMISSED_KEY, DISMISS_DAYS))
+      return this.hide()
 
     if (isIphone()) {
       if (isInAppBrowser()) this.hide()
@@ -50,11 +52,11 @@ export default class extends Controller {
   // oferece de novo na carga seguinte e a faixa voltaria toda vez.
   async install() {
     this.hide()
-    if ((await promptInstall()) === 'dismissed') storeDismissal()
+    if ((await promptInstall()) === 'dismissed') storeDismissal(DISMISSED_KEY)
   }
 
   dismiss() {
-    storeDismissal()
+    storeDismissal(DISMISSED_KEY)
     this.hide()
   }
 
@@ -73,22 +75,5 @@ export default class extends Controller {
       HEIGHT_PROPERTY,
       `${this.element.hidden ? 0 : this.element.offsetHeight}px`
     )
-  }
-}
-
-function storeDismissal() {
-  try {
-    localStorage.setItem(DISMISSED_KEY, String(Date.now()))
-  } catch {
-    // Navegação privada sem storage: a faixa volta na próxima carga.
-  }
-}
-
-function recentlyDismissed() {
-  try {
-    const dismissedAt = Number(localStorage.getItem(DISMISSED_KEY))
-    return dismissedAt > 0 && Date.now() - dismissedAt < DISMISS_DAYS * 24 * 60 * 60 * 1000
-  } catch {
-    return false
   }
 }

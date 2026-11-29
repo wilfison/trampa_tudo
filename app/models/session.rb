@@ -5,6 +5,8 @@ class Session < ApplicationRecord
   REFRESH_INTERVAL = 1.day
 
   belongs_to :user
+  # O Session.expired.delete_all diário não roda callback: a cascata do banco apaga as assinaturas.
+  has_many :push_subscriptions, dependent: :delete_all
 
   scope :unexpired, -> { where(updated_at: LIFETIME.ago..) }
   scope :expired, -> { where(updated_at: ...LIFETIME.ago) }

@@ -1,0 +1,29 @@
+-#
+  O push-toggle mostra só o bloco do estado deste navegador (app/javascript/push.js).
+  Sem as chaves VAPID não há o que ativar: a seção nem é renderizada (profiles/edit).
+= ui.section(title: "Notificações neste aparelho", class: "mt-4", hidden: true,
+             data: { controller: "push-toggle" }) do
+  %p
+    Receba aqui os mesmos avisos do e-mail: candidatura nova, prazo da vaga acabando e vaga encerrada.
+  %div{ hidden: true, data: { push_toggle_target: "state", state: "off" } }
+    = ui.button "Ativar notificações", variant: :primary, icon: "bell",
+                                       data: { action: "push-toggle#enable", push_toggle_target: "button" }
+  %div{ hidden: true, data: { push_toggle_target: "state", state: "on" } }
+    %p.text-success.mb-3
+      = ui.icon "check-circle", class: "me-1"
+      As notificações estão ativas neste aparelho. Ao sair da conta, elas param.
+    = ui.button "Desativar", variant: :outline_danger, icon: "bell-slash",
+                             data: { action: "push-toggle#disable", push_toggle_target: "button" }
+  %p.mb-0{ hidden: true, data: { push_toggle_target: "state", state: "denied" } }
+    As notificações estão bloqueadas para o Trampa Tudo neste navegador. Para receber, libere nas
+    configurações do site e recarregue a página.
+  %p.mb-0{ hidden: true, data: { push_toggle_target: "state", state: "ios-needs-install" } }
+    No iPhone, as notificações só funcionam com o app instalado: toque em Compartilhar
+    = ui.icon "box-arrow-up"
+    e depois em
+    %strong Adicionar à Tela de Início,
+    e abra o Trampa Tudo por lá.
+  %p.mb-0{ hidden: true, data: { push_toggle_target: "state", state: "unsupported" } }
+    Este navegador não recebe notificações. Os avisos continuam chegando por e-mail.
+  %p.text-danger.mt-3.mb-0{ hidden: true, data: { push_toggle_target: "error" } }
+    Não foi possível mudar as notificações. Tente de novo.

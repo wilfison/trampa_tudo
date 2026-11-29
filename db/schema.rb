@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -79,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.boolean "closed_by_admin", default: false, null: false
     t.date "deadline_reminded_for"
     t.date "closure_notified_for"
+    t.date "expiration_notified_for"
     t.index ["category_id"], name: "index_job_postings_on_category_id"
     t.index ["created_at"], name: "index_job_postings_on_created_at"
     t.index ["deadline_on"], name: "index_job_postings_on_deadline_on_open", where: "(closed_at IS NULL)"
@@ -104,6 +105,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((name)::text), state", name: "index_municipalities_on_lower_name_and_state", unique: true
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "session_id", null: false
+    t.text "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "reports", force: :cascade do |t|
@@ -180,6 +195,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   add_foreign_key "job_postings", "localities"
   add_foreign_key "job_postings", "users"
   add_foreign_key "localities", "municipalities"
+  add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
+  add_foreign_key "push_subscriptions", "users", on_delete: :cascade
   add_foreign_key "reports", "job_postings"
   add_foreign_key "reports", "users"
   add_foreign_key "sessions", "users"

@@ -61,6 +61,9 @@
     - if google_login_enabled?
       = render "profiles/google_identity", user: @user
 
+    - if Vapid.configured?
+      = render "profiles/push_notifications"
+
     - if @user.password_set?
       -# Form separado do perfil: form aninhado é HTML inválido.
       = form_with url: profile_path, method: :delete, class: "mt-4" do |form|

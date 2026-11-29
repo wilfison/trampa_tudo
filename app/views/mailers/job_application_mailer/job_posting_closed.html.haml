@@ -1,10 +1,9 @@
-- reason = @job_posting.closed? ? "foi encerrada pelo dono" : "chegou ao fim do prazo"
-- content_for :preheader, "A vaga #{reason} e não recebe mais candidaturas."
+- content_for :preheader, "A vaga #{@reason} e não recebe mais candidaturas."
 = render "mailers/heading", text: "Uma vaga em que você se candidatou foi encerrada"
 = render layout: "mailers/paragraph" do
   Olá, #{@applicant.name}. A vaga
   %strong= @job_posting.title
-  #{reason} e não recebe mais candidaturas.
+  #{@reason} e não recebe mais candidaturas.
 = render layout: "mailers/paragraph" do
   Sua candidatura continua registrada, e o dono da vaga ainda pode entrar em contato com você.
 = render "mailers/button", label: "Ver outras vagas", url: job_postings_url

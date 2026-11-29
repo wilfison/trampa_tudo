@@ -6,7 +6,7 @@ resource: ../../app/mailers/
 tags: [e-mail, config]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T22:00:00Z
+  at: 2026-11-29T23:30:00Z
 sources:
   - resource: ../../app/mailers/
   - resource: ../../app/views/layouts/mailer.html.haml
@@ -31,7 +31,7 @@ sources:
 | `JobPostingMailer#closed_by_admin` | "Sua vaga \"…\" foi encerrada pela moderação" | encerramento pelo admin |
 | `JobApplicationMailer#job_posting_closed` | "A vaga \"…\" foi encerrada" | vaga encerrada pelo dono ou vencida, para cada candidato |
 
-Todos são enviados com `deliver_later` e cada um tem versão HTML e texto, com o layout `mailer`. Os avisos de vaga e candidatura conferem o estado de novo na hora do envio e não mandam nada se o aviso não vale mais (ver [notificações](../funcionalidades/notificacoes.md#conferido-na-hora-do-envio)).
+Todos são enviados com `deliver_later` e cada um tem versão HTML e texto, com o layout `mailer`. Os avisos de vaga e candidatura saem por `Notification::X.deliver_later`, e cada action confere de novo a regra da `Notification` do evento: se o aviso não vale mais, não manda nada (ver [notificações](../funcionalidades/notificacoes.md#camada-de-notificação)).
 
 As views de todos os mailers ficam juntas em `app/views/mailers/<mailer>/` (por exemplo, `app/views/mailers/passwords_mailer/reset.html.haml`), ao lado dos componentes. O `ApplicationMailer` aponta para lá com `default template_path:`. O `bin/rails g mailer` ainda cria as views em `app/views/<mailer>/`: mova-as para `app/views/mailers/`. O `test/mailers/previews_test.rb` falha se sobrar alguma pasta `app/views/*_mailer`.
 

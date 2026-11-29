@@ -5,13 +5,17 @@ class JobPostingDeadlineNotificationsJob < ApplicationJob
   def perform
     JobPosting.visible.awaiting_deadline_reminder.find_each do |job_posting|
       job_posting.update_columns(deadline_reminded_for: job_posting.deadline_on)
-      JobPostingMailer.deadline_approaching(job_posting).deliver_later
+      Notification::DeadlineApproaching.deliver_later(job_posting)
     end
 
     JobPosting.visible.awaiting_expiration_notice.find_each do |job_posting|
-      job_posting.closure_notified!
-      JobPostingMailer.expired(job_posting).deliver_later
-      NotifyApplicantsOfClosureJob.perform_later(job_posting)
+      # Encerrada e renovada no mesmo dia, a vaga mantém o prazo: os candidatos já
+      # ouviram do encerramento dele, e só o dono recebe o aviso de vencimento.
+      notify_applicants = job_posting.closure_notified_for != job_posting.deadline_on
+      job_posting.update_columns(expiration_notified_for: job_posting.deadline_on,
+                                 closure_notified_for: job_posting.deadline_on)
+      Notification::Expired.deliver_later(job_posting)
+      NotifyApplicantsOfClosureJob.perform_later(job_posting) if notify_applicants
     end
   end
 end

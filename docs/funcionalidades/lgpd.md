@@ -6,7 +6,7 @@ resource: ../../app/controllers/legal_controller.rb
 tags: [conta, lgpd]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-28T18:00:00Z
+  at: 2026-11-29T23:30:00Z
 sources:
   - resource: ../../app/controllers/legal_controller.rb
   - resource: ../../app/views/legal/
@@ -42,6 +42,7 @@ Três peças: os textos legais (`/termos` e `/privacidade`), o aceite deles no c
 - Chama `@user.destroy!` e só depois apaga o cookie: se a exclusão falhar, a pessoa continua logada. Os `dependent: :destroy` do `User` apagam:
   - os vínculos com o Google (`identities`);
   - as sessões (cada uma guarda IP e navegador; fora da exclusão da conta, somem ao sair ou depois de 30 dias sem uso, como diz a política de privacidade);
+  - as assinaturas de [push](notificacoes.md#assinatura) (endereço de notificação e navegador de cada aparelho), que também somem com a sessão em que foram feitas ou ao desativar;
   - as [vagas](../dominio/vaga.md), e com elas as candidaturas que receberam (`dependent: :delete_all` em `JobPosting`);
   - as [candidaturas](../dominio/candidatura.md) da pessoa, uma a uma, para o `counter_cache` das vagas dos outros baixar;
   - as [denúncias](../dominio/denuncia.md) que a pessoa fez (`dependent: :delete_all`).

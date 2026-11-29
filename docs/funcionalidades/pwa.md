@@ -6,7 +6,7 @@ resource: ../../app/views/pwa/service-worker.js
 tags: [frontend, pwa]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-29T18:00:00Z
+  at: 2026-11-29T23:30:00Z
 sources:
   - resource: ../../app/views/pwa/manifest.json.erb
   - resource: ../../app/views/pwa/service-worker.js
@@ -18,7 +18,7 @@ sources:
 
 # Visão geral
 
-O app pode ser instalado no celular como PWA: abre em janela própria, sem a barra do navegador, com o ícone da marca. É a primeira parte da etapa 7 do [plano](../plano.md); as notificações vêm depois.
+O app pode ser instalado no celular como PWA: abre em janela própria, sem a barra do navegador, com o ícone da marca. É a primeira parte da etapa 7 do [plano](../plano.md); as [notificações](notificacoes.md) vieram depois.
 
 # Rotas
 
@@ -45,6 +45,7 @@ Guarda em cache **só** `/offline.html` e `/icon.svg` (cache `tt-offline-v<N>`).
 - **Mudou a página offline ou a lista do cache**: suba a versão em `CACHE`. Mudar só o `offline.html` não chega a quem já tem o service worker: o navegador só o reinstala (e refaz o cache) quando o próprio `service-worker.js` muda. O `activate` apaga os caches de outras versões. O precache pede os arquivos com `cache: 'reload'`, que pula o cache HTTP: em produção o `public/` vai com `max-age` de um ano, e sem isso a versão nova guardaria a página antiga.
 - `public/offline.html` não carrega nada do app: CSS inline, sem JS, logo por `/icon.svg` (que está no cache). Fica em `public/`, fora da CSP do Rails. O service worker a devolve no endereço que falhou, então "Tentar de novo" (`href=""`) recarrega a própria página pedida, não a home.
 - Registrado por `app/javascript/pwa.js` no `load` da página, com escopo `/`. Sem suporte, o app funciona igual, só não instala.
+- Também recebe o **push**: o `push` mostra a notificação e o `notificationclick` abre o caminho do aviso ([notificações](notificacoes.md#no-navegador)).
 
 # Faixa "Instalar o app"
 
@@ -65,7 +66,7 @@ Guarda em cache **só** `/offline.html` e `/icon.svg` (cache `tt-offline-v<N>`).
 - Celular deitado passa da largura `md`, onde a navegação inferior some: lá a faixa desce até a borda.
 - **A faixa não cobre o fim da página**: ela é fixa, e o body reserva espaço para ela (`body:has(.site-install-banner:not([hidden]))` em `parts/_site`). A altura muda com o texto e ao girar o celular (de 62 a 103 px), então o controller a mede com `ResizeObserver` e publica em `--tt-install-banner-height` no `<html>`.
 
-- A dispensa fica no `localStorage` (`install-banner-dismissed-at`), por navegador, sem nada no servidor.
+- A dispensa fica no `localStorage` (`install-banner-dismissed-at`, por `app/javascript/dismissal.js`, que o convite do push também usa), por navegador, sem nada no servidor.
 - **O evento fica fora do controller**: o `beforeinstallprompt` chega uma vez por carga de página, e o Turbo troca o `<body>` a cada navegação. O `pwa.js` guarda o evento e avisa por `pwa:installable`; o controller lê o estado a cada `connect`. Por isso a faixa continua nas páginas seguintes.
 - O prompt nativo só pode ser usado uma vez. Depois de "Instalar", a faixa some. Recusar no prompt (`userChoice` com `dismissed`) vale como "Agora não" e grava a dispensa: sem isso, o navegador manda outro evento na carga seguinte e a faixa voltaria toda vez.
 - Instalado pelo menu do navegador, e não pela faixa: o `appinstalled` limpa o evento guardado e avisa por `pwa:installable`, e a faixa some.

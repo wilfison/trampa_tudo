@@ -5,7 +5,7 @@ description: Mapa das URLs em português do app, com o controller e quem pode ac
 resource: ../../config/routes.rb
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-28T18:00:00Z
+  at: 2026-11-29T23:30:00Z
 ---
 
 # Visão geral
@@ -22,6 +22,7 @@ Os caminhos ficam em português (`path:` e `path_names:` em `config/routes.rb`),
 | `/cadastro` | `registrations#new/create` | só deslogado |
 | `POST /auth/google_oauth2`, `/auth/google_oauth2/callback`, `/auth/failure` | middleware do OmniAuth, `omniauth_callbacks#passthru/create/failure` | livre; com o login com Google desligado o POST responde 404 ([login com Google](login-com-google.md)) |
 | `/cadastro/google` | `google_registrations#new/create` | só deslogado, com os dados do Google na sessão |
+| `POST`/`DELETE /notificacoes-push` | `push_subscriptions#create/destroy` | logado (401 sem login, sem redirect); JSON do `push.js` ([push](notificacoes.md#assinatura)) |
 | `/perfil/google/vincular`, `POST`/`DELETE /perfil/google` | `google_identities#new/create/destroy` | logado; vincular pede a senha atual |
 | `/senhas/esqueci`, `/senhas/:token/redefinir` | `passwords` | livre |
 | `/confirmar-email`, `POST /confirmar-email/reenviar` | `email_verifications#show/create/resend` | logado |

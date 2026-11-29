@@ -46,6 +46,7 @@ class JobPostingsController < ApplicationController
     @job_posting = Current.user.job_postings.new(job_posting_params)
 
     if @job_posting.save
+      flash[:push_invite] = true
       redirect_to @job_posting, notice: "Vaga publicada.", status: :see_other
     else
       render :new, status: :unprocessable_content
@@ -74,14 +75,16 @@ class JobPostingsController < ApplicationController
   end
 
   def close
-    unless @job_posting.closed?
-      notify_applicants = @job_posting.closure_notice_due?
+    # Com a linha travada: dois cliques em "Encerrar" (duas abas) não avisam os candidatos duas vezes.
+    notify_applicants = @job_posting.with_lock do
+      next false if @job_posting.closed?
+
+      due = @job_posting.closure_notice_due?
       @job_posting.close!
-      if notify_applicants
-        @job_posting.closure_notified!
-        NotifyApplicantsOfClosureJob.perform_later(@job_posting)
-      end
+      @job_posting.closure_notified! if due
+      due
     end
+    NotifyApplicantsOfClosureJob.perform_later(@job_posting) if notify_applicants
     redirect_to @job_posting, notice: "Vaga encerrada.", status: :see_other
   end
 

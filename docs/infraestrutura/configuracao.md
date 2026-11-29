@@ -6,11 +6,12 @@ resource: ../../config/app_config.rb
 tags: [config, seguranca]
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-28T18:00:00Z
+  at: 2026-11-29T23:30:00Z
 sources:
   - resource: ../../config/app_config.rb
   - resource: ../../.env.example
   - resource: ../../config/environments/
+  - resource: ../../app/models/vapid.rb
 ---
 
 # AppConfig
@@ -40,6 +41,8 @@ O `.env` (fora do git, modelo em `.env.example`) é lido pela gem `dotenv`, que 
 | `TT_MAILER_FROM` | `mailer.from` | production | remetente dos e-mails; obrigatório no boot |
 | `TT_ERRORS_EMAIL_TO` | `errors.email_to` | production | opcional; destinatário do aviso de erro novo ou reaberto ([erros](../funcionalidades/admin.md#erros)). Sem ele, não há aviso |
 | `TT_GOOGLE_CLIENT_ID`, `TT_GOOGLE_CLIENT_SECRET` | `google.client_id`, `google.client_secret` | todos | opcionais; client OAuth do Google. Sem as duas, o [login com Google](../funcionalidades/login-com-google.md) fica desligado |
+| `TT_VAPID_PUBLIC_KEY`, `TT_VAPID_PRIVATE_KEY` | `vapid.public_key`, `vapid.private_key` | todos | opcionais; chaves do Web Push (gere com `bin/rails vapid:gerar`). Sem as duas, o [push](../funcionalidades/notificacoes.md#push) fica desligado. **Lidas pelo módulo `Vapid`, não pelo `AppConfig`, e na ordem inversa:** credentials primeiro, só em production; ENV depois (e só o ENV em development e test) |
+| `TT_VAPID_SUBJECT` | `vapid.subject` | todos | opcional; contato do app para o serviço de push (`mailto:` ou `https:`). Padrão: `mailto:` do remetente dos e-mails |
 | `TT_GOOGLE_MOCK` | | development | opcional; e-mail da conta do Google simulada, sem falar com o Google ([dev-browser](../desenvolvimento/dev-browser.md#login-com-google)) |
 | `SOLID_QUEUE_IN_PUMA` | | production, `bin/dev-browser` | roda o Solid Queue dentro do Puma |
 

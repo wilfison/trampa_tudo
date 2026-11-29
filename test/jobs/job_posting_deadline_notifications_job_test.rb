@@ -47,6 +47,7 @@ class JobPostingDeadlineNotificationsJobTest < ActiveJob::TestCase
       end
     end
     assert_equal Date.yesterday, @job_posting.reload.closure_notified_for
+    assert_equal Date.yesterday, @job_posting.expiration_notified_for
     assert_not @job_posting.closure_notice_due?
 
     assert_no_enqueued_jobs { JobPostingDeadlineNotificationsJob.perform_now }
@@ -59,5 +60,17 @@ class JobPostingDeadlineNotificationsJobTest < ActiveJob::TestCase
     job_postings(:vencida).update_columns(deadline_on: Date.current - JobPosting::EXPIRATION_NOTICE_WINDOW - 1)
 
     assert_no_enqueued_jobs { JobPostingDeadlineNotificationsJob.perform_now }
+  end
+
+  test "vaga encerrada e renovada no mesmo dia avisa o dono quando vencer, sem repetir aos candidatos" do
+    deadline = Date.current + JobPosting::DEFAULT_DURATION
+    @job_posting.update_columns(deadline_on: deadline, closure_notified_for: deadline)
+
+    travel_to deadline + 1 do
+      assert_enqueued_email_with JobPostingMailer, :expired, args: [ @job_posting ] do
+        JobPostingDeadlineNotificationsJob.perform_now
+      end
+    end
+    assert_no_enqueued_jobs only: NotifyApplicantsOfClosureJob
   end
 end

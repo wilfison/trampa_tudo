@@ -1,0 +1,15 @@
+-#
+  Convite para ativar o push depois de publicar ou se candidatar (flash[:push_invite]);
+  o push-invite só o mostra se o push ainda não foi ativado nem recusado. O flex fica
+  num div de dentro: o d-flex no alerta venceria o [hidden] (os dois são !important).
+= ui.alert(variant: :info, class: "site-push-invite", hidden: true, data: { controller: "push-invite" }) do
+  .d-flex.align-items-start.gap-2
+    = ui.icon "bell", class: "mt-1"
+    %div{ data: { push_invite_target: "offer" } }
+      %p.mb-2 Quer saber na hora das novidades das suas vagas e candidaturas? Ative as notificações neste aparelho.
+      .d-flex.flex-wrap.gap-2
+        = ui.button "Ativar notificações", variant: :primary, size: :sm, icon: "bell",
+                                           data: { action: "push-invite#enable" }
+        = ui.button "Agora não", size: :sm, data: { action: "push-invite#dismiss" }
+    %p.mb-0{ hidden: true, data: { push_invite_target: "done" } }
+      Pronto! As notificações estão ativas neste aparelho.

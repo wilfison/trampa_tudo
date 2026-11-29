@@ -26,6 +26,11 @@
 = content_for(:head)
 
 = tag.link rel: "manifest", href: pwa_manifest_path(format: :json)
+-# Só com login: a assinatura push é da conta (app/javascript/push.js).
+- if authenticated? && Vapid.configured?
+  %meta{ name: "push-public-key", content: Vapid.public_key,
+         data: { url: push_subscription_path, user: Current.user.id,
+                subscribed: Current.session.push_subscriptions.exists?.to_s } }
 
 %link{ rel: "icon", href: "/favicon.ico", sizes: "48x48" }
 %link{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }

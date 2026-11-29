@@ -39,6 +39,7 @@ O nome `JobPosting` (e não `Job`) evita confusão com `ApplicationJob` do Activ
 | `closed_at` | datetime | preenchido quando o dono ou o admin encerra |
 | `closed_by_admin` | boolean | `true` quando quem encerrou foi a moderação (padrão `false`) |
 | `deadline_reminded_for` | date | prazo para o qual saiu o lembrete de prazo acabando ([notificações](../funcionalidades/notificacoes.md#job-diário-de-prazos)) |
+| `expiration_notified_for` | date | prazo para o qual o dono já recebeu o aviso de vencimento ([job diário](../funcionalidades/notificacoes.md#job-diário-de-prazos)) |
 | `closure_notified_for` | date | prazo para o qual os candidatos já foram avisados do fim da vaga (vencida ou encerrada pelo dono); `closure_notice_due?` diz se o encerramento pelo dono ainda deve avisá-los |
 | `search_vector` | tsvector | vetor da busca, com índice GIN; preenchido no `before_save` (ver [Busca e filtros](#busca-e-filtros)) |
 

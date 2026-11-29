@@ -21,6 +21,7 @@ class User < ApplicationRecord
   has_many :job_postings, dependent: :destroy
   has_many :job_applications, dependent: :destroy
   has_many :reports, dependent: :delete_all
+  has_many :push_subscriptions, dependent: :delete_all
   belongs_to :locality
 
   # O ON DELETE da FK zeraria só o actor_id: o IP e o nome ficariam no evento.

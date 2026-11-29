@@ -12,6 +12,7 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "candidata o usuário logado" do
+    create_push_subscription(@job_posting.user)
     sign_in_as users(:maria)
 
     assert_difference -> { @job_posting.job_applications.count }, 1 do
@@ -23,6 +24,8 @@ class JobApplicationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Candidatura enviada.", flash[:notice]
     assert_equal 1, @job_posting.reload.job_applications_count
     assert_enqueued_email_with JobPostingMailer, :new_application, args: [ @job_posting.job_applications.last ]
+    assert_enqueued_with job: PushNotificationJob, args: [ "Notification::NewApplication", @job_posting.job_applications.last ]
+    assert flash[:push_invite]
   end
 
   test "não candidata duas vezes" do

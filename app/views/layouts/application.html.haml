@@ -11,6 +11,8 @@
         = ui.alert(variant: :warning, icon: true, class: "site-complete-profile") do
           = profile_pending_message(Current.user)
           = link_to "Completar perfil", next_profile_step_path(Current.user), class: "alert-link"
+      - if flash[:push_invite] && Vapid.configured?
+        = render "layouts/push_invite"
       = yield
     %footer.site-footer
       .container.d-flex.flex-wrap.align-items-center.gap-3
