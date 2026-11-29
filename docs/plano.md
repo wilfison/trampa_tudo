@@ -2,6 +2,9 @@
 type: Plan
 title: Plano de desenvolvimento
 description: Ideia inicial, decisões e etapas planejadas do Trampa Tudo; é um guia, não uma especificação, e qualquer decisão pode mudar antes da implementação.
+generated:
+  by: claude-code/claude-opus-5-5
+  at: 2026-11-29T12:00:00Z
 ---
 
 # Trampa Tudo - Plano de desenvolvimento
@@ -166,6 +169,26 @@ Por enquanto o projeto é uma prova de conceito: o deploy em produção fica par
 
 Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e aceite dos termos), vincular pelo perfil também pede a senha, e a conta sem senha define uma pelo link de redefinição antes de trocar o e-mail ou excluir a conta ([login com Google](funcionalidades/login-com-google.md)). O login real no Google fica para conferir com as credenciais de verdade.
 
+## Etapa 7 - PWA e notificações
+
+**Objetivo:** o app pode ser instalado no celular e avisa o usuário do que acontece com as vagas e candidaturas dele.
+
+- [ ] PWA
+  - [ ] Ativar as rotas `manifest` e `service-worker` (`rails/pwa`) e o `link rel="manifest"` no `layouts/_head`
+  - [ ] Manifest com nome, cores e ícones do app (192 e 512 px, com versão maskable)
+  - [ ] Service worker com página offline simples; sem cache de páginas com dado do usuário
+  - [ ] Convite para instalar (`beforeinstallprompt`, com instrução manual no iOS)
+- [ ] Notificações por e-mail (Solid Queue, `deliver_later`)
+  - [ ] Nova candidatura, para o dono da vaga
+  - [ ] Vaga encerrada ou com prazo vencendo, para o dono (com link para renovar)
+  - [ ] Vaga encerrada, para os candidatos
+- [ ] Notificações push (Web Push com chaves VAPID, sem serviço pago)
+  - [ ] `PushSubscription` (`user_id`, `endpoint`, chaves), pedida só depois de uma ação do usuário
+  - [ ] Os mesmos eventos do e-mail; assinatura expirada (410) é apagada
+- [ ] Preferências no perfil: ligar e desligar cada aviso por canal (e-mail e push)
+
+**Atenção:** e-mail e push de verdade só funcionam no deploy (provedor de e-mail e HTTPS); antes disso, conferir pelo MailHog e pelo `localhost`, que o navegador aceita como contexto seguro.
+
 ---
 
 ## Futuro
@@ -174,5 +197,4 @@ Concluída: a conta nova passa por uma tela "Concluir cadastro" (localidade e ac
 - Deploy em produção (Kamal já vem configurado no Rails 8); exige contratar hospedagem e um provedor de envio de e-mail
 - Verificação do celular por SMS ou WhatsApp (`users.phone_verified_at`)
 - CPF, se houver validação em serviço externo que justifique coletar o dado
-- Notificações por e-mail (nova candidatura, vaga encerrada)
 - Contato sem revelar o número (chat interno ou número mascarado)
