@@ -5,7 +5,7 @@ gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
@@ -51,7 +51,7 @@ gem "invisible_captcha", "~> 2.3"
 
 # Guarda no banco as exceções de requisição e de job, com tela de consulta em /admin/erros
 # [https://github.com/fractaledmind/solid_errors]
-gem "solid_errors", "~> 0.9"
+gem "solid_errors", "~> 0.11"
 
 # Login com Google (OAuth 2) [https://github.com/zquestz/omniauth-google-oauth2]
 gem "omniauth-google-oauth2", "~> 1.2"
